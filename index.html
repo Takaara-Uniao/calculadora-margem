@@ -106,6 +106,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(3vw,14px) 40px}
     <nav class="tabs" id="tabs">
       <button data-v="sup" id="tabSup" hidden>Suporte</button>
       <button data-v="dir" id="tabDir" hidden>Diretoria</button>
+      <button data-v="usu" id="tabUsu" hidden>Usuários</button>
       <button data-v="pedido" class="on">Conferir pedido</button>
       <button data-v="calc">Calculadora</button>
       <button data-v="rel">Relatórios</button>
@@ -352,6 +353,25 @@ tr.fora td{background:#fff6e5}
 .rkpi .r{color:var(--r)}.rkpi .g{color:var(--g6)}
 @media(max-width:700px){.rkpi{grid-template-columns:repeat(2,minmax(0,1fr))}.rbar .inp{min-width:0;width:100%}.rbar label{flex:1 1 100%}}
 </style>
+<section class="view" id="v-usu">
+  <div class="card res" style="margin-bottom:14px">
+    <h3 style="margin:0 0 4px">Novo usuário</h3>
+    <p class="aviso" style="margin:0 0 12px">Só o Administrador/Suporte cria usuários. A senha precisa ter pelo menos 8 caracteres.</p>
+    <div class="rbar" style="align-items:flex-end">
+      <label><span>Nome</span><input class="inp" id="uNome" placeholder="Nome do usuário" autocomplete="off"></label>
+      <label><span>E-mail</span><input class="inp" id="uEmail" type="email" placeholder="email@empresa.com" autocomplete="off"></label>
+      <label><span>Senha</span><span style="display:block;position:relative"><input class="inp" id="uSenha" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password" style="padding-right:46px"><button type="button" id="uOlho" aria-label="Mostrar senha" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;padding:4px;line-height:0"><svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line class="risco" x1="3" y1="3" x2="21" y2="21" style="display:none"/></svg></button></span></label>
+      <label><span>Perfil</span><select class="inp" id="uPapel"><option value="diretoria">Diretoria</option><option value="admin">Administrador/Suporte</option></select></label>
+      <button class="btn" id="uCriar" type="button">Criar usuário</button>
+    </div>
+    <div id="uMsg" role="status" style="margin-top:8px;font-size:14px"></div>
+  </div>
+  <div class="card res">
+    <h3 style="margin:0 0 10px">Usuários</h3>
+    <div style="overflow:auto"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead><tbody id="uBody"></tbody></table></div>
+  </div>
+</section>
+
 <section class="view" id="v-tabela">
   <div class="card tab">
     <div class="bar"><input class="inp" id="busca" placeholder="Buscar produto ou código"><span id="tabInfo"></span></div>
@@ -444,14 +464,14 @@ const DB=(()=>{
     msg(error?'Não salvou a meta: '+error.message:'Meta salva às '+hora(),!!error);
   }
   async function iniciar(user){
-    const {data:p,error}=await sb.from('perfis').select('nome,papel').eq('id',user.id).maybeSingle();
-    if(error||!p){await sb.auth.signOut();$('#erro').textContent='Usuário sem permissão. Peça ao administrador.';return false}
+    const {data:p,error}=await sb.from('perfis').select('nome,papel,ativo').eq('id',user.id).maybeSingle();
+    if(error||!p||p.ativo===false){await sb.auth.signOut();$('#erro').textContent='Usuário sem permissão. Peça ao administrador.';return false}
     perfil=p;pode=p.papel==='admin';
     await carregarRegras();await carregarPrecos();
     usuario=pode?'suporte':'diretoria';
     $('#erro').textContent='';$('#nome').textContent='Olá, '+(p.nome||user.email);
     $('#login').style.display='none';$('#app').style.display='block';
-    $('#tabDir').hidden=false;$('#tabSup').hidden=!pode;
+    $('#tabDir').hidden=false;$('#tabSup').hidden=!pode;$('#tabUsu').hidden=!pode;
     refresh();pctUI();abrir(pode?'sup':'dir');msg('');
     return true;
   }
@@ -462,15 +482,37 @@ const DB=(()=>{
     if(error||!data.user){$('#erro').textContent='E-mail ou senha inválidos.';return}
     await iniciar(data.user);
   }
+  /* usuários (só administrador) */
+  const um=(t,erro)=>{const e=$('#uMsg');e.textContent=t||'';e.style.color=erro?'#c4211c':'#0a7238'};
+  const rpcMsg=async(nome,args,ok)=>{const {error}=await sb.rpc(nome,args);if(error){um(error.message,true);return false}um(ok);return true};
+  const escU=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  async function usuarios(){
+    const {data,error}=await sb.rpc('admin_listar_usuarios');
+    if(error){um(error.message,true);return}
+    const bt='class="btn sec" style="height:34px;padding:0 10px"';
+    $('#uBody').innerHTML=(data||[]).map(u=>`<tr><td>${escU(u.nome)}</td><td>${escU(u.email)}</td><td>${u.papel==='admin'?'Administrador/Suporte':'Diretoria'}</td><td>${u.ativo?'Ativo':'<b style="color:#c4211c">Desativado</b>'}</td><td>${u.ultimo_acesso?new Date(u.ultimo_acesso).toLocaleString('pt-BR'):'—'}</td><td style="white-space:nowrap"><button ${bt} data-uacao="senha" data-id="${u.id}">Trocar senha</button> <button ${bt} data-uacao="ativo" data-id="${u.id}" data-nome="${escU(u.nome)}" data-papel="${u.papel}" data-ativo="${u.ativo}">${u.ativo?'Desativar':'Ativar'}</button> <button class="btn sec" style="height:34px;padding:0 10px;color:#c4211c" data-uacao="del" data-id="${u.id}" data-nome="${escU(u.nome)}">Excluir</button></td></tr>`).join('')||'<tr><td colspan="6">Nenhum usuário.</td></tr>';
+  }
+  $('#uOlho').onclick=e=>{const i=$('#uSenha'),v=i.type==='password';i.type=v?'text':'password';e.currentTarget.querySelector('.risco').style.display=v?'block':'none'};
+  $('#uCriar').onclick=async()=>{
+    const nome=$('#uNome').value.trim(),email=$('#uEmail').value.trim(),senha=$('#uSenha').value;
+    if(!nome||!email||!senha){um('Preencha nome, e-mail e senha.',true);return}
+    if(await rpcMsg('admin_criar_usuario',{p_email:email,p_senha:senha,p_nome:nome,p_papel:$('#uPapel').value},'Usuário criado: '+email+'. Passe a senha a ele pessoalmente.')){$('#uNome').value=$('#uEmail').value=$('#uSenha').value='';usuarios()}
+  };
+  $('#uBody').onclick=async e=>{
+    const b=e.target.closest('[data-uacao]');if(!b)return;const id=b.dataset.id,a=b.dataset.uacao;
+    if(a==='senha'){const n=prompt('Nova senha (mínimo 8 caracteres):');if(!n)return;await rpcMsg('admin_trocar_senha',{p_id:id,p_senha:n},'Senha trocada.')}
+    else if(a==='ativo'){const at=b.dataset.ativo==='true';if(await rpcMsg('admin_alterar_usuario',{p_id:id,p_nome:b.dataset.nome,p_papel:b.dataset.papel,p_ativo:!at},at?'Usuário desativado.':'Usuário ativado.'))usuarios()}
+    else if(a==='del'){if(!confirm('Excluir o usuário '+b.dataset.nome+'? Não pode ser desfeito.'))return;if(await rpcMsg('admin_excluir_usuario',{p_id:id},'Usuário excluído.'))usuarios()}
+  };
   async function sair(){try{await sb.auth.signOut()}catch(e){}perfil=null;pode=false;msg('')}
   $('#selTab').onchange=async()=>{tabela=$('#selTab').value;clearTimeout(tmr);await carregarPrecos();refresh()};
   sb.auth.getSession().then(({data})=>{if(data&&data.session&&data.session.user)iniciar(data.session.user)});
-  return{entrar,sair,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
+  return{entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
 })();
 
 /* abas */
 let usuario='',atual=null;const ehDir=()=>/^(diretoria|suporte)$/i.test(usuario);const SESS=[];
-function abrir(v){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='tabela')drawTab();if(v==='dir')drawDir();if(v==='rel')drawRel();if(v==='sup')drawSup()}
+function abrir(v){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='tabela')drawTab();if(v==='dir')drawDir();if(v==='rel')drawRel();if(v==='sup')drawSup();if(v==='usu')DB.usuarios()}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)abrir(b.dataset.v)};
 
 /* regra: a meta é da margem do PEDIDO inteiro */
