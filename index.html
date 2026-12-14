@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjMwMCAyMjAgNDEwIDM4MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJnIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY3g9IjUwOC4yIiBjeT0iMjg0LjQiIHI9IjMwMi44Ij4KPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjAzNjJCIi8+PHN0b3Agb2Zmc2V0PSIwLjI4IiBzdG9wLWNvbG9yPSIjRDUyQTIwIi8+PHN0b3Agb2Zmc2V0PSIwLjYyIiBzdG9wLWNvbG9yPSIjQTMxRTE1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOEMxQTEyIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PGNpcmNsZSBjeD0iNTI5IiBjeT0iNDA5IiByPSIxNzMiIGZpbGw9InVybCgjZykiLz48cGF0aCBkPSJNMzE0LjA5LDQ3OC4zNkMzMTUuMzUsNDc4LjE1IDMxNy42MSw0NzcuNzYgMzE5LjEyLDQ3Ny40OUMzMjAuNjQsNDc3LjIyIDMyMi4yOSw0NzcuMDAgMzIyLjc5LDQ3Ny4wMEMzMjMuMzAsNDc3LjAwIDMyNC44NSw0NzYuNzcgMzI2LjI1LDQ3Ni41MEMzMjcuNjUsNDc2LjIzIDMyOS42Nyw0NzYuMDAgMzMwLjc1LDQ3Ni4wMEMzMzEuODMsNDc2LjAwIDMzMy44NSw0NzUuNzcgMzM1LjI1LDQ3NS41MEMzMzYuNjUsNDc1LjIzIDMzOC4yMiw0NzUuMDAgMzM4Ljc1LDQ3NS4wMEMzMzkuMjgsNDc1LjAwIDM0MC44NSw0NzQuNzcgMzQyLjI1LDQ3NC41MEMzNDMuNjUsNDc0LjIzIDM0NS43MSw0NzQuMDAgMzQ2LjgzLDQ3NC4wMEMzNDcuOTYsNDczLjk5IDM0OS42Niw0NzMuODIgMzUwLjYyLDQ3My42MkMzNTEuNTksNDczLjQyIDM1My4zMCw0NzMuMTMgMzU0LjQzLDQ3Mi45OUMzNjIuNDQsNDcyLjAwIDM2OC4xNSw0NjcuODQgMzc5LjAxLDQ1NS4xMkMzODIuNzEsNDUwLjc5IDQwMS45MCw0MzEuNTggNDA0LjEyLDQyOS45OUM0MDQuOTUsNDI5LjQwIDQwNy44OCw0MjYuNzEgNDEwLjYyLDQyNC4wMEM0MTMuMzgsNDIxLjI5IDQxNi4zMCw0MTguNTkgNDE3LjEyLDQxNy45OUM0MTcuOTUsNDE3LjM5IDQxOS41Miw0MTYuMDUgNDIwLjYyLDQxNS4wMEM0MjEuNzMsNDEzLjk1IDQyMy4zMCw0MTIuNjAgNDI0LjEyLDQxMi4wMEM0MjQuOTUsNDExLjM5IDQyNi4zMCw0MTAuMjcgNDI3LjEyLDQwOS41MEM0MjcuOTUsNDA4LjczIDQyOS4zMCw0MDcuNjEgNDMwLjEyLDQwNy4wMEM0MzAuOTUsNDA2LjQwIDQzMi4yNCw0MDUuMzIgNDMzLjAwLDQwNC42MkM0MzMuNzYsNDAzLjkxIDQzNS4xNiw0MDIuNzMgNDM2LjEyLDQwMi4wMEM0MzcuMDksNDAxLjI4IDQzOC4yMSw0MDAuMzcgNDM4LjYyLDM5OS45OUM0MzkuMDQsMzk5LjYyIDQ0MS4wNiwzOTguMDUgNDQzLjEyLDM5Ni41MEM0NDUuMTksMzk0Ljk1IDQ0Ny4yMSwzOTMuMzggNDQ3LjYyLDM5My4wMEM0NDguNzQsMzkxLjk4IDQ1My4zNCwzODguNTMgNDU1LjYyLDM4Ny4wMUM0NTYuNzMsMzg2LjI3IDQ1OC4zMCwzODUuMTQgNDU5LjEyLDM4NC41MEM0NjEuMDEsMzgzLjAyIDQ4My40MywzNjguMDcgNDg2LjEyLDM2Ni40OUM0ODkuMTIsMzY0LjczIDQ5MS45NSwzNjMuMDQgNDkzLjYyLDM2MS45OUM0OTQuNDUsMzYxLjQ4IDQ5Ni41OSwzNjAuMzAgNDk4LjM4LDM1OS4zNkM1MDAuMTYsMzU4LjQzIDUwMi4xMiwzNTcuMzMgNTAyLjczLDM1Ni45MkM1MDQuMjcsMzU1Ljg3IDUyMy4yMSwzNDYuNDEgNTI1LjU3LDM0NS41MEM1MjYuNjUsMzQ1LjA5IDUyOC41MCwzNDQuMzEgNTI5LjcwLDM0My43N0M1MzIuMTYsMzQyLjY2IDUzNS45NSwzNDEuMDMgNTQwLjM4LDMzOS4yMEM1NDYuOTUsMzM2LjQ4IDU2OS40OSwzMjkuMTYgNTc2LjI1LDMyNy41NEM1ODcuODMsMzI0Ljc4IDU5MC40NSwzMjQuMjIgNTkyLjY4LDMyNC4wMEM1OTMuODksMzIzLjg5IDU5NS44MywzMjMuNjIgNTk3LjAwLDMyMy40MEM1OTguMTcsMzIzLjE5IDYwMC41MywzMjIuNzggNjAyLjI1LDMyMi41MEM2MDMuOTcsMzIyLjIxIDYwNi42MSwzMjEuNzYgNjA4LjEyLDMyMS40OUM2MDkuNjQsMzIxLjIyIDYxMS4yNywzMjEuMDAgNjExLjc1LDMyMS4wMEM2MTIuMjMsMzIxLjAwIDYxMy44NiwzMjAuNzggNjE1LjM4LDMyMC41MUM2MTYuODksMzIwLjI0IDYxOS41MywzMTkuNzkgNjIxLjI1LDMxOS41MEM2MjIuOTcsMzE5LjIxIDYyNS42MSwzMTguNzYgNjI3LjEyLDMxOC40OUM2MjguNjQsMzE4LjIyIDYzMC4zMywzMTguMDAgNjMwLjg4LDMxOC4wMEM2MzEuNDIsMzE3Ljk5IDYzMi44OSwzMTcuNzggNjM0LjEyLDMxNy41M0M2MzUuMzYsMzE3LjI3IDYzNi45MCwzMTYuOTggNjM3LjU0LDMxNi44OUM2NDEuOTksMzE2LjI2IDY0MC4wNSwzMTMuMDQgNjM0LjczLDMxMi4yM0M2MzMuNzEsMzEyLjA3IDYzMS43MSwzMTEuNzMgNjMwLjI5LDMxMS40N0M2MjguODYsMzExLjIxIDYyNy4wNCwzMTEuMDAgNjI2LjI0LDMxMS4wMEM2MjUuNDQsMzExLjAwIDYyMy42NSwzMTAuNzcgNjIyLjI1LDMxMC41MEM2MjAuNTgsMzEwLjE3IDYxOC43MCwzMTAuMDAgNjE2Ljc1LDMxMC4wMEM2MTQuODAsMzEwLjAwIDYxMi45MiwzMDkuODMgNjExLjI1LDMwOS41MEM2MDkuMDIsMzA5LjA2IDYwNy43MCwzMDkuMDAgNjAwLjI1LDMwOS4wMEM1OTIuODAsMzA5LjAwIDU5MS40OCwzMDguOTQgNTg5LjI1LDMwOC41MEM1ODYuODAsMzA4LjAyIDU4NS43MCwzMDguMDAgNTU3LjAwLDMwOC4wMEM1MjguMzAsMzA4LjAwIDUyNy4yMCwzMDguMDIgNTI0Ljc1LDMwOC41MEM1MjIuNTYsMzA4LjkzIDUyMS4yMCwzMDkuMDAgNTE0Ljc1LDMwOS4wMEM1MDguMzAsMzA5LjAwIDUwNi45NCwzMDkuMDcgNTA0Ljc1LDMwOS41MEM1MDMuMDgsMzA5LjgzIDUwMS4yMCwzMTAuMDAgNDk5LjI1LDMxMC4wMEM0OTcuMzAsMzEwLjAwIDQ5NS40MiwzMTAuMTcgNDkzLjc1LDMxMC41MEM0OTEuOTUsMzEwLjg1IDQ5MC4yMCwzMTEuMDAgNDg3Ljc1LDMxMS4wMEM0ODUuMzAsMzExLjAwIDQ4My41NSwzMTEuMTUgNDgxLjc1LDMxMS41MEM0ODAuMjYsMzExLjc5IDQ3OC4yMCwzMTIuMDAgNDc2Ljc1LDMxMi4wMEM0NzUuMzAsMzEyLjAwIDQ3My4yNCwzMTIuMjEgNDcxLjc1LDMxMi41MEM0NzAuMzUsMzEyLjc3IDQ2OC41NSwzMTMuMDAgNDY3Ljc1LDMxMy4wMEM0NjYuOTUsMzEzLjAwIDQ2NS4xNSwzMTMuMjMgNDYzLjc1LDMxMy41MEM0NjIuMzUsMzEzLjc3IDQ2MC41NSwzMTQuMDAgNDU5Ljc1LDMxNC4wMEM0NTguOTUsMzE0LjAwIDQ1Ny4xNSwzMTQuMjMgNDU1Ljc1LDMxNC41MEM0NTQuMzUsMzE0Ljc3IDQ1Mi43OCwzMTUuMDAgNDUyLjI1LDMxNS4wMEM0NTEuNzIsMzE1LjAwIDQ1MC4xNSwzMTUuMjMgNDQ4Ljc1LDMxNS41MEM0NDcuMzUsMzE1Ljc3IDQ0NS43OCwzMTYuMDAgNDQ1LjI1LDMxNi4wMEM0NDQuNzIsMzE2LjAwIDQ0My4xNSwzMTYuMjMgNDQxLjc1LDMxNi41MEM0NDAuMzUsMzE2Ljc3IDQzOC44MCwzMTcuMDAgNDM4LjI5LDMxNy4wMEM0MzcuNzksMzE3LjAwIDQzNS4wMSwzMTcuNDQgNDMyLjEyLDMxNy45OUM0MjkuMjQsMzE4LjU0IDQyNS40NywzMTkuMjIgNDIzLjc1LDMxOS41MEM0MjIuMDMsMzE5Ljc5IDQxOC4xNSwzMjAuNDcgNDE1LjEyLDMyMS4wMkM0MTIuMTAsMzIxLjU3IDQwOC4zMywzMjIuMjUgNDA2Ljc1LDMyMi41NEM0MDQuMDgsMzIzLjAxIDQwMC45MSwzMjMuNzAgMzkxLjM4LDMyNS44OUMzODkuMzEsMzI2LjM2IDM4NS42MCwzMjcuMTQgMzgzLjEzLDMyNy42M0MzODAuNjYsMzI4LjExIDM3Ny43OSwzMjguNzggMzc2Ljc0LDMyOS4xMUMzNzUuNjksMzI5LjQ0IDM3My44OSwzMjkuODQgMzcyLjczLDMzMC4wMEMzNzAuNTcsMzMwLjMwIDM1My43NiwzMzQuNDAgMzUxLjc1LDMzNS4xMkMzNTEuMTMsMzM1LjM1IDM0OC44MiwzMzUuOTcgMzQ2LjYyLDMzNi41MkMzNDQuNDMsMzM3LjA2IDM0MS43OCwzMzcuNzggMzQwLjc1LDMzOC4xMkMzMzkuNzIsMzM4LjQ2IDMzOC4xNCwzMzguOTEgMzM3LjI1LDMzOS4xMUMzMzYuMzYsMzM5LjMyIDMzNC45NSwzMzkuNzIgMzM0LjEyLDM0MC4wMEMzMzMuMzAsMzQwLjI5IDMzMC42MCwzNDEuMDMgMzI4LjEyLDM0MS42NEMzMTkuNzYsMzQzLjcyIDMxNC43NCwzNDcuMTYgMzE3LjkyLDM0OC42NEMzMTkuMDIsMzQ5LjE2IDMzMi4zNiwzNDkuMDYgMzM1LjE1LDM0OC41MkMzMzYuNzMsMzQ4LjIxIDMzOC43OSwzNDguMDAgMzQwLjI2LDM0OC4wMEMzNDEuNzAsMzQ4LjAwIDM0My43NiwzNDcuNzkgMzQ1LjI1LDM0Ny41MEMzNDYuOTIsMzQ3LjE3IDM0OC44MCwzNDcuMDAgMzUwLjc1LDM0Ny4wMEMzNTIuNzAsMzQ3LjAwIDM1NC41OCwzNDYuODMgMzU2LjI1LDM0Ni41MEMzNTcuOTIsMzQ2LjE3IDM1OS44MCwzNDYuMDAgMzYxLjc1LDM0Ni4wMEMzNjMuNzAsMzQ2LjAwIDM2NS41OCwzNDUuODMgMzY3LjI1LDM0NS41MEMzNjguNjUsMzQ1LjIyIDM3MC40NSwzNDUuMDAgMzcxLjI1LDM0NS4wMEMzNzIuMDUsMzQ1LjAwIDM3My44NSwzNDQuNzcgMzc1LjI1LDM0NC41MEMzNzcuNDYsMzQ0LjA2IDM3OC44MCwzNDQuMDAgMzg1Ljc1LDM0NC4wMEMzOTIuNzAsMzQ0LjAwIDM5NC4wNCwzNDMuOTQgMzk2LjI1LDM0My41MEMzOTkuMTgsMzQyLjkyIDQ0Mi41NywzNDIuNzEgNDQ0LjU2LDM0My4yNkM0NDcuMTgsMzQzLjk5IDQ0Ni43MCwzNDUuNDEgNDQyLjcwLDM0OC42N0M0NDEuMDUsMzUwLjAyIDQzOC45OCwzNTEuNzIgNDM4LjEwLDM1Mi40NUM0MzcuMjIsMzUzLjE3IDQzMy45NCwzNTUuNjkgNDMwLjgxLDM1OC4wNEM0MjcuNjgsMzYwLjM4IDQyNC43OSwzNjIuNjIgNDI0LjM4LDM2My4wMEM0MjMuOTYsMzYzLjM4IDQyMS45NSwzNjQuOTUgNDE5LjkwLDM2Ni41MEM0MTcuODUsMzY4LjA0IDQxNS40NywzNjkuODggNDE0LjYxLDM3MC41OUM0MTIuMTUsMzcyLjYyIDQwOS43OCwzNzQuNTEgNDA3Ljg4LDM3NS45N0M0MDYuOTIsMzc2LjcxIDQwNS4yOCwzNzguMTMgNDA0LjI1LDM3OS4xMkM0MDMuMjIsMzgwLjEwIDQwMS43MCwzODEuNDAgNDAwLjg4LDM4Mi4wMEM0MDAuMDUsMzgyLjU5IDM5OC4wOCwzODQuMzQgMzk2LjUwLDM4NS44OEMzOTQuOTIsMzg3LjQyIDM5Mi44NCwzODkuMjggMzkxLjg4LDM5MC4wMUMzOTAuOTEsMzkwLjc1IDM4Ni4wNywzOTUuMzEgMzgxLjEyLDQwMC4xNUMzNzYuMTgsNDA0Ljk5IDM3MC45NCw0MDkuOTYgMzY5LjUwLDQxMS4yMEMzNjUuOTQsNDE0LjI1IDMzOC4wMyw0NDIuMzEgMzM2Ljk5LDQ0My44OEMzMzYuNTQsNDQ0LjU2IDMzMy4wMCw0NDguMzMgMzI5LjEyLDQ1Mi4yNUMzMjUuMjUsNDU2LjE3IDMyMS41OSw0NjAuMDUgMzIwLjk5LDQ2MC44OEMzMjAuMzksNDYxLjcwIDMxOS4wNSw0NjMuMjcgMzE4LjAwLDQ2NC4zOEMzMTYuOTYsNDY1LjQ4IDMxNS43OCw0NjYuODIgMzE1LjM3LDQ2Ny4zOEMzMTQuOTcsNDY3LjkzIDMxMy45MCw0NjkuMjcgMzEyLjk4LDQ3MC4zOEMzMDcuNTAsNDc2Ljk2IDMwNy44NCw0NzkuNDIgMzE0LjA5LDQ3OC4zNloiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzQxM0U4QiIgc3Ryb2tlLXdpZHRoPSIyLjYwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+">
+<title>Calculadora de Margem</title>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta de trabalho do comercial Takaara, direta e limpa
+   IDEA: a tabela de preço impressa do Ceasa, conferida item a item
+   PICTURE: o resultado verde/vermelho grande, e a lista do pedido conferido
+   COLOUR and TYPE: Takaara Design System, Urbanist, verde #0E8F45, fundo #DEE9F4, vermelho #C4211C
+   LAYOUT: barra verde com abas; conteúdo em cartões; empilha no celular */
+:root{color-scheme:light;--app:#dee9f4;--card:#f4f7fb;--line:#dee7f1;--in:#cfdae8;--ink:#191c18;--mut:#5b6675;--g6:#0e8f45;--g7:#0a7238;--gb:#169b4f;--gl:#e3f3ea;--r:#c4211c;--rl:#fbe7e6;--y:#a86a00;--yl:#fff3d6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--app);color:var(--ink);font:16px/1.5 Urbanist,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 16px rgba(23,37,60,.06),0 32px 64px -16px rgba(23,37,60,.22)}
+.lbl{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+.inp{width:100%;height:48px;border:1px solid var(--in);border-radius:10px;background:#fff;padding:0 14px;font-size:16px;outline:none;color:var(--ink)}
+.inp:focus{border-color:var(--gb);box-shadow:0 0 0 2px var(--card),0 0 0 4px rgba(22,155,79,.55)}
+.btn{height:48px;border:0;border-radius:10px;background:var(--g6);color:#fff;font-weight:600;font-size:15px;cursor:pointer;padding:0 18px}
+.btn:hover{background:var(--g7)}
+.btn.sec{background:#fff;color:var(--g7);border:1px solid var(--in)}
+.btn.sec:hover{background:var(--gl)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+#login form{width:min(380px,100%);padding:32px 28px;text-align:center;animation:sobe .22s ease-out}
+@keyframes sobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#login .logo{width:160px}
+.fin{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--g7);font-weight:600;margin-top:4px}
+#login h1{font-size:28px;font-weight:500;line-height:1.18;margin:6px 0 20px}
+#login label{text-align:left}
+.campo{position:relative;margin-bottom:14px}
+.campo .inp{background:var(--card);padding-right:46px}
+.olho{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;padding:4px;line-height:0}
+.erro{color:var(--r);font-size:13px;min-height:18px;text-align:left}
+#login .btn{width:100%;margin-top:8px}
+</style>
+<section id="login">
+  <form class="card" id="flogin" autocomplete="off">
+    <span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="170.0 196.0 718.0 578.0" role="img" aria-label="Takaara Hortifruti">
+
+<defs><radialGradient id="g0" gradientUnits="userSpaceOnUse" cx="508.2" cy="284.4" r="302.8">
+<stop offset="0" stop-color="#F0362B"/><stop offset="0.28" stop-color="#D52A20"/><stop offset="0.62" stop-color="#A31E15"/><stop offset="1" stop-color="#8C1A12"/></radialGradient></defs>
+<circle cx="529" cy="409" r="173" fill="url(#g0)"/>
+<path d="M314.09,478.36C315.35,478.15 317.61,477.76 319.12,477.49C320.64,477.22 322.29,477.00 322.79,477.00C323.30,477.00 324.85,476.77 326.25,476.50C327.65,476.23 329.67,476.00 330.75,476.00C331.83,476.00 333.85,475.77 335.25,475.50C336.65,475.23 338.22,475.00 338.75,475.00C339.28,475.00 340.85,474.77 342.25,474.50C343.65,474.23 345.71,474.00 346.83,474.00C347.96,473.99 349.66,473.82 350.62,473.62C351.59,473.42 353.30,473.13 354.43,472.99C362.44,472.00 368.15,467.84 379.01,455.12C382.71,450.79 401.90,431.58 404.12,429.99C404.95,429.40 407.88,426.71 410.62,424.00C413.38,421.29 416.30,418.59 417.12,417.99C417.95,417.39 419.52,416.05 420.62,415.00C421.73,413.95 423.30,412.60 424.12,412.00C424.95,411.39 426.30,410.27 427.12,409.50C427.95,408.73 429.30,407.61 430.12,407.00C430.95,406.40 432.24,405.32 433.00,404.62C433.76,403.91 435.16,402.73 436.12,402.00C437.09,401.28 438.21,400.37 438.62,399.99C439.04,399.62 441.06,398.05 443.12,396.50C445.19,394.95 447.21,393.38 447.62,393.00C448.74,391.98 453.34,388.53 455.62,387.01C456.73,386.27 458.30,385.14 459.12,384.50C461.01,383.02 483.43,368.07 486.12,366.49C489.12,364.73 491.95,363.04 493.62,361.99C494.45,361.48 496.59,360.30 498.38,359.36C500.16,358.43 502.12,357.33 502.73,356.92C504.27,355.87 523.21,346.41 525.57,345.50C526.65,345.09 528.50,344.31 529.70,343.77C532.16,342.66 535.95,341.03 540.38,339.20C546.95,336.48 569.49,329.16 576.25,327.54C587.83,324.78 590.45,324.22 592.68,324.00C593.89,323.89 595.83,323.62 597.00,323.40C598.17,323.19 600.53,322.78 602.25,322.50C603.97,322.21 606.61,321.76 608.12,321.49C609.64,321.22 611.27,321.00 611.75,321.00C612.23,321.00 613.86,320.78 615.38,320.51C616.89,320.24 619.53,319.79 621.25,319.50C622.97,319.21 625.61,318.76 627.12,318.49C628.64,318.22 630.33,318.00 630.88,318.00C631.42,317.99 632.89,317.78 634.12,317.53C635.36,317.27 636.90,316.98 637.54,316.89C641.99,316.26 640.05,313.04 634.73,312.23C633.71,312.07 631.71,311.73 630.29,311.47C628.86,311.21 627.04,311.00 626.24,311.00C625.44,311.00 623.65,310.77 622.25,310.50C620.58,310.17 618.70,310.00 616.75,310.00C614.80,310.00 612.92,309.83 611.25,309.50C609.02,309.06 607.70,309.00 600.25,309.00C592.80,309.00 591.48,308.94 589.25,308.50C586.80,308.02 585.70,308.00 557.00,308.00C528.30,308.00 527.20,308.02 524.75,308.50C522.56,308.93 521.20,309.00 514.75,309.00C508.30,309.00 506.94,309.07 504.75,309.50C503.08,309.83 501.20,310.00 499.25,310.00C497.30,310.00 495.42,310.17 493.75,310.50C491.95,310.85 490.20,311.00 487.75,311.00C485.30,311.00 483.55,311.15 481.75,311.50C480.26,311.79 478.20,312.00 476.75,312.00C475.30,312.00 473.24,312.21 471.75,312.50C470.35,312.77 468.55,313.00 467.75,313.00C466.95,313.00 465.15,313.23 463.75,313.50C462.35,313.77 460.55,314.00 459.75,314.00C458.95,314.00 457.15,314.23 455.75,314.50C454.35,314.77 452.78,315.00 452.25,315.00C451.72,315.00 450.15,315.23 448.75,315.50C447.35,315.77 445.78,316.00 445.25,316.00C444.72,316.00 443.15,316.23 441.75,316.50C440.35,316.77 438.80,317.00 438.29,317.00C437.79,317.00 435.01,317.44 432.12,317.99C429.24,318.54 425.47,319.22 423.75,319.50C422.03,319.79 418.15,320.47 415.12,321.02C412.10,321.57 408.33,322.25 406.75,322.54C404.08,323.01 400.91,323.70 391.38,325.89C389.31,326.36 385.60,327.14 383.13,327.63C380.66,328.11 377.79,328.78 376.74,329.11C375.69,329.44 373.89,329.84 372.73,330.00C370.57,330.30 353.76,334.40 351.75,335.12C351.13,335.35 348.82,335.97 346.62,336.52C344.43,337.06 341.78,337.78 340.75,338.12C339.72,338.46 338.14,338.91 337.25,339.11C336.36,339.32 334.95,339.72 334.12,340.00C333.30,340.29 330.60,341.03 328.12,341.64C319.76,343.72 314.74,347.16 317.92,348.64C319.02,349.16 332.36,349.06 335.15,348.52C336.73,348.21 338.79,348.00 340.26,348.00C341.70,348.00 343.76,347.79 345.25,347.50C346.92,347.17 348.80,347.00 350.75,347.00C352.70,347.00 354.58,346.83 356.25,346.50C357.92,346.17 359.80,346.00 361.75,346.00C363.70,346.00 365.58,345.83 367.25,345.50C368.65,345.22 370.45,345.00 371.25,345.00C372.05,345.00 373.85,344.77 375.25,344.50C377.46,344.06 378.80,344.00 385.75,344.00C392.70,344.00 394.04,343.94 396.25,343.50C399.18,342.92 442.57,342.71 444.56,343.26C447.18,343.99 446.70,345.41 442.70,348.67C441.05,350.02 438.98,351.72 438.10,352.45C437.22,353.17 433.94,355.69 430.81,358.04C427.68,360.38 424.79,362.62 424.38,363.00C423.96,363.38 421.95,364.95 419.90,366.50C417.85,368.04 415.47,369.88 414.61,370.59C412.15,372.62 409.78,374.51 407.88,375.97C406.92,376.71 405.28,378.13 404.25,379.12C403.22,380.10 401.70,381.40 400.88,382.00C400.05,382.59 398.08,384.34 396.50,385.88C394.92,387.42 392.84,389.28 391.88,390.01C390.91,390.75 386.07,395.31 381.12,400.15C376.18,404.99 370.94,409.96 369.50,411.20C365.94,414.25 338.03,442.31 336.99,443.88C336.54,444.56 333.00,448.33 329.12,452.25C325.25,456.17 321.59,460.05 320.99,460.88C320.39,461.70 319.05,463.27 318.00,464.38C316.96,465.48 315.78,466.82 315.37,467.38C314.97,467.93 313.90,469.27 312.98,470.38C307.50,476.96 307.84,479.42 314.09,478.36Z" fill="#fff" stroke="#413E8B" stroke-width="2.60" stroke-linejoin="round"/>
+<path d="M222.4 695 235.16 631.47H210L213.74 613.1H287.1L283.36 631.47H258.32L245.57 695ZM275.03 695 327.57 613.1H350.38L370.15 695H347.1L332.48 624.1H341.61L299.49 695ZM297.96 679.09 307.32 662.01H347.34L349.91 679.09ZM406.75 677.22 410.15 650.77 451.8 613.1H479.06L436.36 651.24L420.91 664.46ZM382.3 695 398.68 613.1H421.5L405.12 695ZM438.58 695 416.93 661.19 433.78 645.63 464.44 695ZM465.94 695 518.47 613.1H541.29L561.06 695H538.01L523.38 624.1H532.51L490.39 695ZM488.87 679.09 498.23 662.01H538.24L540.82 679.09ZM563.38 695 615.91 613.1H638.73L658.5 695H635.45L620.83 624.1H629.95L587.83 695ZM586.31 679.09 595.67 662.01H635.68L638.26 679.09ZM670.65 695 687.03 613.1H722.01Q737.81 613.1 746.41 620Q755 626.91 755 639.19Q755 649.49 750.03 657.15Q745.06 664.81 735.93 669.03Q726.81 673.24 714.41 673.24H687.85L700.13 663.29L693.81 695ZM722.01 695 705.28 665.16H729.26L746.23 695ZM699.55 665.98 691.47 655.34H715.46Q723.18 655.34 727.39 651.71Q731.6 648.08 731.6 641.41Q731.6 636.27 728.21 633.81Q724.82 631.35 718.73 631.35H696.39L708.79 620.35ZM752.88 695 805.41 613.1H828.23L848 695H824.95L810.33 624.1H819.45L777.33 695ZM775.81 679.09 785.17 662.01H825.19L827.76 679.09Z" fill="#413E8B"/>
+<path d="M226.69 709.8H229.29L225.65 728H223.05ZM212.6 728H210L213.64 709.8H216.24ZM224.92 719.89H214L214.45 717.63H225.37ZM258.31 728.21Q255.61 728.21 253.68 727.25Q251.76 726.28 250.76 724.56Q249.76 722.83 249.76 720.54Q249.76 718.28 250.54 716.29Q251.32 714.3 252.77 712.79Q254.23 711.28 256.26 710.44Q258.29 709.59 260.81 709.59Q263.54 709.59 265.46 710.55Q267.39 711.52 268.39 713.25Q269.39 714.97 269.39 717.26Q269.39 719.52 268.61 721.51Q267.83 723.5 266.37 725.01Q264.92 726.52 262.88 727.36Q260.83 728.21 258.31 728.21ZM258.55 725.89Q260.42 725.89 261.95 725.23Q263.49 724.57 264.55 723.38Q265.62 722.2 266.19 720.67Q266.76 719.13 266.76 717.42Q266.76 715.78 266.06 714.54Q265.36 713.31 263.98 712.61Q262.6 711.91 260.6 711.91Q258.7 711.91 257.18 712.57Q255.66 713.23 254.58 714.41Q253.5 715.6 252.93 717.13Q252.36 718.67 252.36 720.38Q252.36 722.02 253.07 723.25Q253.79 724.49 255.15 725.19Q256.52 725.89 258.55 725.89ZM289.83 728 293.47 709.8H300.25Q303.45 709.8 305.21 711.2Q306.96 712.61 306.96 715.13Q306.96 717.42 305.94 719.06Q304.91 720.69 302.98 721.57Q301.06 722.44 298.41 722.44H292.45L293.78 721.24L292.45 728ZM302.07 728 298.33 721.4H301.11L304.83 728ZM293.73 721.53 292.84 720.23H298.49Q301.27 720.23 302.81 718.99Q304.36 717.76 304.36 715.36Q304.36 713.73 303.24 712.89Q302.13 712.06 300.02 712.06H294.56L295.89 710.74ZM330.78 728 333.95 712.06H327.74L328.18 709.8H343.24L342.77 712.06H336.55L333.36 728ZM360.87 728 364.51 709.8H367.11L363.47 728ZM391.66 718.41H401.02L400.57 720.64H391.19ZM389.97 728H387.37L391.01 709.8H403.85L403.41 712.06H393.14ZM422.31 728 425.95 709.8H432.74Q435.94 709.8 437.69 711.2Q439.45 712.61 439.45 715.13Q439.45 717.42 438.42 719.06Q437.39 720.69 435.47 721.57Q433.55 722.44 430.89 722.44H424.94L426.27 721.24L424.94 728ZM434.56 728 430.82 721.4H433.6L437.32 728ZM426.21 721.53 425.33 720.23H430.97Q433.75 720.23 435.3 718.99Q436.85 717.76 436.85 715.36Q436.85 713.73 435.73 712.89Q434.61 712.06 432.51 712.06H427.05L428.37 710.74ZM467.4 728.21Q464.91 728.21 463.25 727.22Q461.6 726.23 460.95 724.42Q460.3 722.62 460.8 720.15L462.85 709.8H465.43L463.37 720.12Q462.8 722.98 463.94 724.44Q465.09 725.89 467.66 725.89Q470.08 725.89 471.56 724.5Q473.04 723.11 473.62 720.1L475.7 709.8H478.22L476.14 720.28Q475.33 724.26 473.15 726.23Q470.96 728.21 467.4 728.21ZM501.67 728 504.85 712.06H498.63L499.07 709.8H514.13L513.66 712.06H507.45L504.25 728ZM531.76 728 535.4 709.8H538L534.36 728Z" fill="#2BD900"/>
+</svg>
+</span>
+    <div class="fin">Calculadora de margem</div>
+    <h1>Acesso restrito</h1>
+    <label class="lbl" for="usr">E-mail</label>
+    <div class="campo"><input class="inp" id="usr" type="email" placeholder="Digite o e-mail" autocomplete="username"></div>
+    <label class="lbl" for="pwd">Senha</label>
+    <div class="campo">
+      <input class="inp" id="pwd" type="password" placeholder="Digite a senha" autocomplete="current-password">
+      <button type="button" class="olho" id="olho" aria-label="Mostrar senha"><svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line class="risco" x1="3" y1="3" x2="21" y2="21" style="display:none"/></svg></button>
+    </div>
+    <div class="erro" id="erro"></div>
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+</section>
+
+<style>
+#app{display:none}
+.top{background:var(--g6);color:#fff}
+.topin{max-width:1180px;margin:0 auto;padding:10px max(3vw,14px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top .lg{background:#fff;border-radius:10px;padding:4px 8px;line-height:0}
+.top .lg svg{width:64px;height:auto}
+.top h2{margin:0;font-size:18px;font-weight:600}
+.top small{display:block;font-size:12px;opacity:.9;font-weight:400}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px}
+.who button{background:none;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;padding:5px 12px;cursor:pointer}
+.tabs{max-width:1180px;margin:0 auto;padding:0 max(3vw,14px);display:flex;gap:4px;overflow-x:auto}
+.tabs button{flex:none;background:none;border:0;color:#e3f3ea;padding:10px 16px 12px;font-weight:600;font-size:15px;cursor:pointer;border-bottom:3px solid transparent}
+.tabs button.on{color:#fff;border-bottom-color:#fff}
+main{max-width:1180px;margin:0 auto;padding:20px max(3vw,14px) 40px}
+.aviso{font-size:13px;color:var(--mut);margin:0 0 14px}
+.view{display:none}.view.on{display:block}
+</style>
+<div id="app">
+  <header class="top">
+    <div class="topin">
+      <span class="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="170.0 196.0 718.0 578.0" role="img" aria-label="Takaara Hortifruti">
+
+<defs><radialGradient id="g1" gradientUnits="userSpaceOnUse" cx="508.2" cy="284.4" r="302.8">
+<stop offset="0" stop-color="#F0362B"/><stop offset="0.28" stop-color="#D52A20"/><stop offset="0.62" stop-color="#A31E15"/><stop offset="1" stop-color="#8C1A12"/></radialGradient></defs>
+<circle cx="529" cy="409" r="173" fill="url(#g1)"/>
+<path d="M314.09,478.36C315.35,478.15 317.61,477.76 319.12,477.49C320.64,477.22 322.29,477.00 322.79,477.00C323.30,477.00 324.85,476.77 326.25,476.50C327.65,476.23 329.67,476.00 330.75,476.00C331.83,476.00 333.85,475.77 335.25,475.50C336.65,475.23 338.22,475.00 338.75,475.00C339.28,475.00 340.85,474.77 342.25,474.50C343.65,474.23 345.71,474.00 346.83,474.00C347.96,473.99 349.66,473.82 350.62,473.62C351.59,473.42 353.30,473.13 354.43,472.99C362.44,472.00 368.15,467.84 379.01,455.12C382.71,450.79 401.90,431.58 404.12,429.99C404.95,429.40 407.88,426.71 410.62,424.00C413.38,421.29 416.30,418.59 417.12,417.99C417.95,417.39 419.52,416.05 420.62,415.00C421.73,413.95 423.30,412.60 424.12,412.00C424.95,411.39 426.30,410.27 427.12,409.50C427.95,408.73 429.30,407.61 430.12,407.00C430.95,406.40 432.24,405.32 433.00,404.62C433.76,403.91 435.16,402.73 436.12,402.00C437.09,401.28 438.21,400.37 438.62,399.99C439.04,399.62 441.06,398.05 443.12,396.50C445.19,394.95 447.21,393.38 447.62,393.00C448.74,391.98 453.34,388.53 455.62,387.01C456.73,386.27 458.30,385.14 459.12,384.50C461.01,383.02 483.43,368.07 486.12,366.49C489.12,364.73 491.95,363.04 493.62,361.99C494.45,361.48 496.59,360.30 498.38,359.36C500.16,358.43 502.12,357.33 502.73,356.92C504.27,355.87 523.21,346.41 525.57,345.50C526.65,345.09 528.50,344.31 529.70,343.77C532.16,342.66 535.95,341.03 540.38,339.20C546.95,336.48 569.49,329.16 576.25,327.54C587.83,324.78 590.45,324.22 592.68,324.00C593.89,323.89 595.83,323.62 597.00,323.40C598.17,323.19 600.53,322.78 602.25,322.50C603.97,322.21 606.61,321.76 608.12,321.49C609.64,321.22 611.27,321.00 611.75,321.00C612.23,321.00 613.86,320.78 615.38,320.51C616.89,320.24 619.53,319.79 621.25,319.50C622.97,319.21 625.61,318.76 627.12,318.49C628.64,318.22 630.33,318.00 630.88,318.00C631.42,317.99 632.89,317.78 634.12,317.53C635.36,317.27 636.90,316.98 637.54,316.89C641.99,316.26 640.05,313.04 634.73,312.23C633.71,312.07 631.71,311.73 630.29,311.47C628.86,311.21 627.04,311.00 626.24,311.00C625.44,311.00 623.65,310.77 622.25,310.50C620.58,310.17 618.70,310.00 616.75,310.00C614.80,310.00 612.92,309.83 611.25,309.50C609.02,309.06 607.70,309.00 600.25,309.00C592.80,309.00 591.48,308.94 589.25,308.50C586.80,308.02 585.70,308.00 557.00,308.00C528.30,308.00 527.20,308.02 524.75,308.50C522.56,308.93 521.20,309.00 514.75,309.00C508.30,309.00 506.94,309.07 504.75,309.50C503.08,309.83 501.20,310.00 499.25,310.00C497.30,310.00 495.42,310.17 493.75,310.50C491.95,310.85 490.20,311.00 487.75,311.00C485.30,311.00 483.55,311.15 481.75,311.50C480.26,311.79 478.20,312.00 476.75,312.00C475.30,312.00 473.24,312.21 471.75,312.50C470.35,312.77 468.55,313.00 467.75,313.00C466.95,313.00 465.15,313.23 463.75,313.50C462.35,313.77 460.55,314.00 459.75,314.00C458.95,314.00 457.15,314.23 455.75,314.50C454.35,314.77 452.78,315.00 452.25,315.00C451.72,315.00 450.15,315.23 448.75,315.50C447.35,315.77 445.78,316.00 445.25,316.00C444.72,316.00 443.15,316.23 441.75,316.50C440.35,316.77 438.80,317.00 438.29,317.00C437.79,317.00 435.01,317.44 432.12,317.99C429.24,318.54 425.47,319.22 423.75,319.50C422.03,319.79 418.15,320.47 415.12,321.02C412.10,321.57 408.33,322.25 406.75,322.54C404.08,323.01 400.91,323.70 391.38,325.89C389.31,326.36 385.60,327.14 383.13,327.63C380.66,328.11 377.79,328.78 376.74,329.11C375.69,329.44 373.89,329.84 372.73,330.00C370.57,330.30 353.76,334.40 351.75,335.12C351.13,335.35 348.82,335.97 346.62,336.52C344.43,337.06 341.78,337.78 340.75,338.12C339.72,338.46 338.14,338.91 337.25,339.11C336.36,339.32 334.95,339.72 334.12,340.00C333.30,340.29 330.60,341.03 328.12,341.64C319.76,343.72 314.74,347.16 317.92,348.64C319.02,349.16 332.36,349.06 335.15,348.52C336.73,348.21 338.79,348.00 340.26,348.00C341.70,348.00 343.76,347.79 345.25,347.50C346.92,347.17 348.80,347.00 350.75,347.00C352.70,347.00 354.58,346.83 356.25,346.50C357.92,346.17 359.80,346.00 361.75,346.00C363.70,346.00 365.58,345.83 367.25,345.50C368.65,345.22 370.45,345.00 371.25,345.00C372.05,345.00 373.85,344.77 375.25,344.50C377.46,344.06 378.80,344.00 385.75,344.00C392.70,344.00 394.04,343.94 396.25,343.50C399.18,342.92 442.57,342.71 444.56,343.26C447.18,343.99 446.70,345.41 442.70,348.67C441.05,350.02 438.98,351.72 438.10,352.45C437.22,353.17 433.94,355.69 430.81,358.04C427.68,360.38 424.79,362.62 424.38,363.00C423.96,363.38 421.95,364.95 419.90,366.50C417.85,368.04 415.47,369.88 414.61,370.59C412.15,372.62 409.78,374.51 407.88,375.97C406.92,376.71 405.28,378.13 404.25,379.12C403.22,380.10 401.70,381.40 400.88,382.00C400.05,382.59 398.08,384.34 396.50,385.88C394.92,387.42 392.84,389.28 391.88,390.01C390.91,390.75 386.07,395.31 381.12,400.15C376.18,404.99 370.94,409.96 369.50,411.20C365.94,414.25 338.03,442.31 336.99,443.88C336.54,444.56 333.00,448.33 329.12,452.25C325.25,456.17 321.59,460.05 320.99,460.88C320.39,461.70 319.05,463.27 318.00,464.38C316.96,465.48 315.78,466.82 315.37,467.38C314.97,467.93 313.90,469.27 312.98,470.38C307.50,476.96 307.84,479.42 314.09,478.36Z" fill="#fff" stroke="#413E8B" stroke-width="2.60" stroke-linejoin="round"/>
+<path d="M222.4 695 235.16 631.47H210L213.74 613.1H287.1L283.36 631.47H258.32L245.57 695ZM275.03 695 327.57 613.1H350.38L370.15 695H347.1L332.48 624.1H341.61L299.49 695ZM297.96 679.09 307.32 662.01H347.34L349.91 679.09ZM406.75 677.22 410.15 650.77 451.8 613.1H479.06L436.36 651.24L420.91 664.46ZM382.3 695 398.68 613.1H421.5L405.12 695ZM438.58 695 416.93 661.19 433.78 645.63 464.44 695ZM465.94 695 518.47 613.1H541.29L561.06 695H538.01L523.38 624.1H532.51L490.39 695ZM488.87 679.09 498.23 662.01H538.24L540.82 679.09ZM563.38 695 615.91 613.1H638.73L658.5 695H635.45L620.83 624.1H629.95L587.83 695ZM586.31 679.09 595.67 662.01H635.68L638.26 679.09ZM670.65 695 687.03 613.1H722.01Q737.81 613.1 746.41 620Q755 626.91 755 639.19Q755 649.49 750.03 657.15Q745.06 664.81 735.93 669.03Q726.81 673.24 714.41 673.24H687.85L700.13 663.29L693.81 695ZM722.01 695 705.28 665.16H729.26L746.23 695ZM699.55 665.98 691.47 655.34H715.46Q723.18 655.34 727.39 651.71Q731.6 648.08 731.6 641.41Q731.6 636.27 728.21 633.81Q724.82 631.35 718.73 631.35H696.39L708.79 620.35ZM752.88 695 805.41 613.1H828.23L848 695H824.95L810.33 624.1H819.45L777.33 695ZM775.81 679.09 785.17 662.01H825.19L827.76 679.09Z" fill="#413E8B"/>
+<path d="M226.69 709.8H229.29L225.65 728H223.05ZM212.6 728H210L213.64 709.8H216.24ZM224.92 719.89H214L214.45 717.63H225.37ZM258.31 728.21Q255.61 728.21 253.68 727.25Q251.76 726.28 250.76 724.56Q249.76 722.83 249.76 720.54Q249.76 718.28 250.54 716.29Q251.32 714.3 252.77 712.79Q254.23 711.28 256.26 710.44Q258.29 709.59 260.81 709.59Q263.54 709.59 265.46 710.55Q267.39 711.52 268.39 713.25Q269.39 714.97 269.39 717.26Q269.39 719.52 268.61 721.51Q267.83 723.5 266.37 725.01Q264.92 726.52 262.88 727.36Q260.83 728.21 258.31 728.21ZM258.55 725.89Q260.42 725.89 261.95 725.23Q263.49 724.57 264.55 723.38Q265.62 722.2 266.19 720.67Q266.76 719.13 266.76 717.42Q266.76 715.78 266.06 714.54Q265.36 713.31 263.98 712.61Q262.6 711.91 260.6 711.91Q258.7 711.91 257.18 712.57Q255.66 713.23 254.58 714.41Q253.5 715.6 252.93 717.13Q252.36 718.67 252.36 720.38Q252.36 722.02 253.07 723.25Q253.79 724.49 255.15 725.19Q256.52 725.89 258.55 725.89ZM289.83 728 293.47 709.8H300.25Q303.45 709.8 305.21 711.2Q306.96 712.61 306.96 715.13Q306.96 717.42 305.94 719.06Q304.91 720.69 302.98 721.57Q301.06 722.44 298.41 722.44H292.45L293.78 721.24L292.45 728ZM302.07 728 298.33 721.4H301.11L304.83 728ZM293.73 721.53 292.84 720.23H298.49Q301.27 720.23 302.81 718.99Q304.36 717.76 304.36 715.36Q304.36 713.73 303.24 712.89Q302.13 712.06 300.02 712.06H294.56L295.89 710.74ZM330.78 728 333.95 712.06H327.74L328.18 709.8H343.24L342.77 712.06H336.55L333.36 728ZM360.87 728 364.51 709.8H367.11L363.47 728ZM391.66 718.41H401.02L400.57 720.64H391.19ZM389.97 728H387.37L391.01 709.8H403.85L403.41 712.06H393.14ZM422.31 728 425.95 709.8H432.74Q435.94 709.8 437.69 711.2Q439.45 712.61 439.45 715.13Q439.45 717.42 438.42 719.06Q437.39 720.69 435.47 721.57Q433.55 722.44 430.89 722.44H424.94L426.27 721.24L424.94 728ZM434.56 728 430.82 721.4H433.6L437.32 728ZM426.21 721.53 425.33 720.23H430.97Q433.75 720.23 435.3 718.99Q436.85 717.76 436.85 715.36Q436.85 713.73 435.73 712.89Q434.61 712.06 432.51 712.06H427.05L428.37 710.74ZM467.4 728.21Q464.91 728.21 463.25 727.22Q461.6 726.23 460.95 724.42Q460.3 722.62 460.8 720.15L462.85 709.8H465.43L463.37 720.12Q462.8 722.98 463.94 724.44Q465.09 725.89 467.66 725.89Q470.08 725.89 471.56 724.5Q473.04 723.11 473.62 720.1L475.7 709.8H478.22L476.14 720.28Q475.33 724.26 473.15 726.23Q470.96 728.21 467.4 728.21ZM501.67 728 504.85 712.06H498.63L499.07 709.8H514.13L513.66 712.06H507.45L504.25 728ZM531.76 728 535.4 709.8H538L534.36 728Z" fill="#2BD900"/>
+</svg>
+</span>
+      <h2>Calculadora de margem<small>União Distribuidora · tabela de preços que o vendedor deve seguir</small></h2>
+      <div class="who"><label style="font-size:13px">Tabela <select id="selTab" class="inp" style="width:auto;padding:4px 8px;margin-left:4px"></select></label><span id="dbmsg" style="font-size:12px;opacity:.9"></span><span id="nome"></span><button id="sair">Sair</button></div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-v="sup" id="tabSup" hidden>Suporte</button>
+      <button data-v="dir" id="tabDir" hidden>Diretoria</button>
+      <button data-v="pedido" class="on">Conferir pedido</button>
+      <button data-v="calc">Calculadora</button>
+      <button data-v="rel">Relatórios</button>
+      <button data-v="tabela">Tabela de preços</button>
+    </nav>
+  </header>
+  <main>
+
+<style>
+.imp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:20px 22px;margin-bottom:16px}
+.drop{border:2px dashed var(--in);border-radius:14px;padding:18px;text-align:center;background:#fff;cursor:pointer}
+.drop.over{border-color:var(--gb);background:var(--gl)}
+.drop b{display:block;font-size:17px}
+.drop span{font-size:13px;color:var(--mut)}
+.imp .acoes{display:flex;flex-direction:column;gap:8px}
+.modo{display:inline-flex;gap:4px;background:#fff;border:1px solid var(--in);border-radius:12px;padding:4px;margin-bottom:12px}
+.modo button{border:0;background:none;border-radius:9px;padding:9px 16px;font-weight:600;font-size:14px;cursor:pointer;color:var(--mut)}
+.modo button.on{background:var(--g6);color:#fff}
+.man label span{display:block;font-size:13px;font-weight:500;margin-bottom:5px}
+.mr4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.mr6{display:grid;grid-template-columns:minmax(0,2.2fr) 90px 90px minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.mprev{margin-top:10px;font-size:14px;color:var(--mut);min-height:22px}
+.mprev b.ok{color:var(--g7)}.mprev b.fora{color:#b06c00}.mprev .err{color:var(--r)}
+@media(max-width:1100px){.imp{grid-template-columns:1fr!important}.imp .acoes{flex-direction:row!important;flex-wrap:wrap}.imp .acoes .btn{flex:1 1 200px}
+.mr4:not([style]){grid-template-columns:repeat(2,minmax(0,1fr))}
+.mr6{grid-template-columns:repeat(4,minmax(0,1fr))}.mr6 .w2,.mr6 .btn{grid-column:1/-1}}
+@media(max-width:560px){.mr4:not([style]){grid-template-columns:repeat(2,minmax(0,1fr))}.mr4 label:first-child{grid-column:1/-1}.mr6{grid-template-columns:repeat(2,minmax(0,1fr))}.mr6 #mKgL{grid-column:auto}
+.man .inp{font-size:16px}.mr6 .btn{height:48px}.modo{display:flex}.modo button{flex:1}}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left}
+.kpi small{display:block;font-size:13px;color:var(--mut)}
+.kpi b{font-size:clamp(24px,3vw,32px);line-height:1.1}
+.kpi.on{outline:3px solid var(--gb)}
+.kpi.k-fora b{color:var(--r)}.kpi.k-ok b{color:var(--g6)}.kpi.k-conf b{color:var(--y)}
+.res{padding:16px 18px}
+.res h3{margin:0 0 2px;font-size:18px}
+.res p{margin:0 0 12px;font-size:13px;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:10px;overflow:hidden}
+th{background:var(--g6);color:#fff;font-weight:600;text-align:left;padding:9px 10px;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line)}
+tr.fora td{background:var(--rl)}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.p-ok{background:var(--g6)}.p-fora{background:var(--r)}.p-conf{background:var(--y)}.p-sem{background:#7b8594}
+.mini{width:70px;height:34px;border:1px solid var(--in);border-radius:8px;padding:0 6px;text-align:right}
+.vazio{text-align:center;padding:30px 10px;color:var(--mut)}
+.msg{font-size:13px;color:var(--mut);min-height:18px;max-width:230px}
+.msg.err{color:var(--r)}.msg.ok{color:var(--g7)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.acao{height:32px;border:1px solid var(--in);background:#fff;border-radius:8px;padding:0 10px;font-size:13px;font-weight:600;cursor:pointer;color:var(--r);white-space:nowrap}
+.acao.des{color:var(--g7)}
+tr.exc td{background:#eef1f5;color:#8a94a3;text-decoration:line-through}
+tr.exc td:last-child,tr.exc td:nth-last-child(2){text-decoration:none}
+.p-exc{background:#8a94a3}
+.p-fora{background:#d98a00}.p-red{background:var(--r)}
+tr.fora td{background:#fff6e5}
+.ped{border-radius:20px;color:#fff;background:#7b8594;padding:18px 22px;margin-bottom:14px}
+.ped.ok{background:var(--g6)}.ped.fora{background:var(--r)}
+.pst{font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:.02em}
+.pnum{display:flex;gap:28px;flex-wrap:wrap;margin-top:8px}
+.pnum small{display:block;font-size:13px;opacity:.9}.pnum b{font-size:clamp(22px,3vw,30px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pdica{margin-top:8px;font-size:14.5px}
+.nota{font-size:12.5px;color:var(--mut);margin:10px 0 0}
+@media(max-width:700px){.imp{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.imp .acoes{flex-direction:row;flex-wrap:wrap}.imp .acoes .btn{flex:1}.msg{flex-basis:100%;max-width:none}}
+</style>
+<style>
+.dhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.dhead h3{margin:0;font-size:clamp(22px,2.6vw,28px);font-weight:600;line-height:1.15}
+.dhead p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.per{display:flex;gap:4px;background:#fff;border:1px solid var(--in);border-radius:10px;padding:3px}
+.per button{border:0;background:none;border-radius:8px;padding:7px 12px;font-weight:600;font-size:13px;cursor:pointer;color:var(--mut)}
+.per button.on{background:var(--g6);color:#fff}
+.dk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.dk div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.dk small{display:block;font-size:13px;color:var(--mut)}
+.dk b{font-size:clamp(24px,3vw,32px);line-height:1.1}
+.dk .r{color:var(--r)}.dk .g{color:var(--g6)}.dk div small+b+small{margin-top:2px}
+.dg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.dc{padding:16px 18px}
+.dc h4{margin:0 0 2px;font-size:16px;font-weight:600}
+.dc .s{margin:0 0 12px;font-size:12.5px;color:var(--mut)}
+.hb{display:grid;grid-template-columns:110px minmax(0,1fr) 150px;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.hb:last-child{border:0}
+.hb .t{height:14px;background:#e6edf5;border-radius:7px;position:relative}
+.hb .t i{display:block;height:100%;border-radius:7px}
+.hb .t em{position:absolute;top:-4px;bottom:-4px;width:2px;background:#191c18}
+.hb .el{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hb .v small{display:block;font-size:11.5px;color:var(--mut)}
+.amostra{font-size:12px;color:var(--mut);margin:-4px 0 12px}
+.vivo td:first-child{border-left:4px solid var(--g6)}
+.meta{padding:16px 18px;margin-bottom:14px}
+.mh h4{margin:0;font-size:16px;font-weight:600}.mh p{margin:2px 0 12px;font-size:12.5px;color:var(--mut)}
+.mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto auto;gap:12px;align-items:end}
+.mg label span,.tot span{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+.pi{text-align:right;font-weight:600}
+.tot{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 14px;min-width:110px}
+.tot span{margin:0;font-size:12px;color:var(--mut)}.tot b{font-size:22px}
+.mf{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:10px}
+.pmsg.ok{color:var(--g7)}.pmsg.err{color:var(--r)}
+.auto{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12.5px}
+.auto span{background:var(--gl);color:var(--g7);border-radius:6px;padding:3px 8px}
+@media(max-width:800px){.mg{grid-template-columns:repeat(2,minmax(0,1fr))}.mg .btn{grid-column:1/-1}}
+@media(max-width:800px){.dg{grid-template-columns:1fr}.dk{grid-template-columns:repeat(2,minmax(0,1fr))}.hb{grid-template-columns:90px minmax(0,1fr) 128px}}
+</style>
+<section class="view" id="v-dir">
+  <div class="dhead">
+    <div><h3 id="dTit">Margem dos pedidos dos vendedores</h3><p>Pedidos importados e conferidos pelos vendedores contra a tabela do ERP e a meta da diretoria</p></div>
+    <div class="per" id="dPer"><button data-d="1">Hoje</button><button data-d="7" class="on">7 dias</button><button data-d="30">30 dias</button></div>
+  </div>
+  <div class="card meta">
+    <div class="mh"><h4>Meta de margem do pedido</h4><p>A soma dos percentuais é a margem que o pedido inteiro tem que atingir. Um item pode ficar abaixo se outro compensar.</p></div>
+    <div class="mg">
+      <label><span>Margem</span><input class="inp pi" id="pMargem" inputmode="decimal"></label>
+      <label><span>Despesa fixa</span><input class="inp pi" id="pFixa" inputmode="decimal"></label>
+      <label><span>Despesa variável</span><input class="inp pi" id="pVar" inputmode="decimal"></label>
+      <div class="tot"><span>Meta do pedido</span><b id="pSoma"></b></div>
+      <button class="btn" id="pSalvar">Salvar meta</button>
+    </div>
+    <div class="mf"><span id="pForm"></span><span id="pMsg" class="pmsg" role="status"></span></div>
+    <div class="auto"><b>Automático do ERP, quando ligar ao SQL:</b><span>Desconto do cliente · cadastro</span><span>Devolução do cliente · mês anterior</span><span>Frete da linha · mês anterior</span></div>
+  </div>
+  <p class="amostra">Dados de exemplo para a apresentação. Os pedidos que você conferir nesta sessão entram na lista com a marca verde.</p>
+  <div class="dk" id="dK"></div>
+  <div class="dg">
+    <div class="card dc"><h4>Margem dos pedidos por vendedor</h4><p class="s">Margem média ponderada pelo valor · a linha preta é a meta</p><div id="dVend"></div></div>
+    <div class="card dc"><h4>Produtos que mais puxam a margem para baixo</h4><p class="s">Quantas vezes o item ficou abaixo da meta e a margem média dele</p><div id="dProd"></div></div>
+  </div>
+  <div class="card dc"><h4>Últimos pedidos conferidos</h4><p class="s">A situação considera a margem do pedido inteiro contra a meta atual</p>
+    <div class="scroll"><table><thead><tr><th>Data</th><th>Vendedor</th><th>Cliente</th><th class="num">Itens</th><th class="num">Valor</th><th class="num">Margem</th><th>Situação</th><th>Planilha</th></tr></thead><tbody id="dPed"></tbody></table></div>
+  </div>
+</section>
+
+<section class="view on" id="v-pedido">
+  <div class="modo" id="modo" role="tablist"><button data-m="imp" class="on">Importar planilha</button><button data-m="man">Lançar item a item</button><button data-m="rel">Relatório do ERP (PDF)</button></div>
+  <div class="card imp">
+    <div class="man" id="man" hidden>
+      <div class="mr4" style="grid-template-columns:minmax(0,1fr)"><label><span>Cliente (código ou nome) — preenche os campos abaixo</span><input class="inp" id="mCli" list="mCliL" placeholder="Digite o código ou o nome do cliente" autocomplete="off"><datalist id="mCliL"></datalist></label></div>
+      <div class="mr4">
+        <label><span>CNPJ do cliente</span><input class="inp" id="mCnpj" inputmode="numeric" placeholder="00.000.000/0000-00"></label>
+        <label><span>Código da loja</span><input class="inp" id="mLoja" inputmode="numeric" placeholder="1301"></label>
+        <label><span>Nome da loja</span><input class="inp" id="mNome" placeholder="Prudente"></label>
+        <label><span>Código D1 (opcional)</span><input class="inp" id="mD1" inputmode="numeric" placeholder="98"></label>
+      </div>
+      <div class="mr6">
+        <label class="w2"><span>Produto (código ou nome)</span><input class="inp" id="mProd" list="mProdL" placeholder="Digite o código ou o nome" autocomplete="off"><datalist id="mProdL"></datalist></label>
+        <label><span>Unid.</span><select class="inp" id="mUni"><option>KG</option><option>CX</option><option>UN</option></select></label>
+        <label id="mKgL"><span>Kg/cx</span><input class="inp" id="mKg" inputmode="decimal" placeholder="20"></label>
+        <label><span>Quantidade</span><input class="inp" id="mQtd" inputmode="decimal" placeholder="0"></label>
+        <label><span>Preço</span><input class="inp" id="mPr" inputmode="decimal" placeholder="R$ 0,00"></label>
+        <button class="btn" id="mAdd">Adicionar</button>
+      </div>
+      <div class="mprev" id="mPrev">Escolha o produto, a quantidade e o preço para ver a margem do item antes de adicionar.</div>
+    </div>
+    <label class="drop" id="drop" for="arq"><b>Importar pedido (Excel)</b><span>Use a planilha PEDIDOS TAKAARA INTERIOR do pedido (.xlsm ou .xlsx). Veja se a margem do pedido atinge a meta e exporte a planilha no mesmo padrão para o ERP.</span></label>
+    <input type="file" id="arq" accept=".xlsx,.xlsm,.xls,.csv" hidden>
+    <label class="drop" id="dropRel" for="arqRel" hidden><b>Importar relatório do ERP (PDF)</b><span>Relatório "Relação Itens Pedidos". Escolha a loja, confira a margem e exporte no padrão da planilha PEDIDOS TAKAARA INTERIOR. Complete CNPJ e código da loja acima.</span></label>
+    <input type="file" id="arqRel" accept=".pdf,application/pdf" hidden>
+    <div class="acoes">
+      <button class="btn sec" id="excluirFora">Excluir itens abaixo da meta</button>
+      <button class="btn" id="exportar">Exportar planilha</button>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+  </div>
+  <div id="relLista" hidden></div>
+  <div id="resumo"></div>
+</section>
+
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.calc .card{padding:22px}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1;height:44px;border:1px solid var(--in);background:#fff;border-radius:10px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--g6);color:#fff;border-color:var(--g6)}
+.f{margin-bottom:12px}
+.big{font-size:24px;font-weight:600;height:58px}
+.out{border-radius:20px;color:#fff;padding:26px 22px;text-align:center;background:#7b8594;display:flex;flex-direction:column;justify-content:center;min-height:300px}
+.out.ok{background:var(--g6)}.out.fora,.out.baixo{background:#c27a00}
+.out .t{font-size:clamp(24px,3vw,32px);font-weight:700;letter-spacing:.02em}
+.out .m{margin:18px auto 0;background:rgba(255,255,255,.18);border-radius:14px;padding:12px 18px}
+.out .m small{display:block;font-size:14px}
+.out .m b{font-size:clamp(34px,5vw,48px);line-height:1.1}
+.out .d{margin-top:10px;font-size:15px}
+@media(max-width:700px){.calc{grid-template-columns:1fr}.out{min-height:220px}}
+</style>
+<section class="view" id="v-calc">
+  <div class="calc">
+    <div class="card">
+      <div class="f"><label class="lbl" for="cprod">Produto</label><select class="inp" id="cprod"></select></div>
+      <label class="lbl">Vender por</label>
+      <div class="seg" id="cuni"><button data-u="CX" class="on">Caixa</button><button data-u="KG">Kg</button></div>
+      <div class="f" id="ckgbox" style="display:none"><label class="lbl" for="ckg">Kg por caixa</label><input class="inp" id="ckg" inputmode="decimal" placeholder="Ex.: 20"></div>
+      <div class="f"><label class="lbl" for="cpreco">Preço negociado</label><input class="inp big" id="cpreco" inputmode="decimal" placeholder="R$ 0,00"></div>
+    </div>
+    <div class="out" id="cout"><div class="t">Digite o preço</div><div class="d">Escolha o produto e digite o preço negociado.</div></div>
+  </div>
+</section>
+
+<style>
+.tab{padding:16px 18px}
+.tab .bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.tab .bar .inp{max-width:320px}
+.tab .bar span{font-size:13px;color:var(--mut)}
+</style>
+<section class="view" id="v-sup">
+  <div class="card res" style="margin-bottom:14px">
+    <div class="rbar"><div><h3 style="margin:0">Suporte · o que precisa ser ajustado</h3><p style="margin:2px 0 0;font-size:13px;color:var(--mut)">Verificações automáticas com os dados desta sessão e as pendências do projeto. Use "Copiar para o Claude" e cole na conversa.</p></div>
+      <button class="btn sec" id="supAtu" type="button">Atualizar</button><button class="btn" id="supCopia" type="button">Copiar para o Claude</button></div>
+    <div class="rkpi" id="supKpi"></div>
+    <div id="supMsg" class="msg" role="status" style="max-width:none;margin-top:8px"></div>
+  </div>
+  <div id="supLista"></div>
+</section>
+
+<style>
+.sg{margin-bottom:14px}.sg h4{margin:0 0 8px;font-size:16px}
+.si{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.si:last-child{border:0}
+.si b{display:block}.si p{margin:2px 0 0;font-size:13.5px;color:var(--mut)}.si .do{color:var(--ink)}
+.si .pill{align-self:start;min-width:84px;text-align:center}
+.p-aten{background:var(--r)}.p-pend{background:#d98a00}.p-okk{background:var(--g6)}
+</style>
+<section class="view" id="v-rel">
+  <div class="card res" style="margin-bottom:14px">
+    <div class="rbar">
+      <label><span>Origem dos pedidos</span><select class="inp" id="rSrc"><option value="ses">Pedidos conferidos nesta sessão</option><option value="erp">Relatório do ERP (PDF) importado</option></select></label>
+      <div class="modo" id="rTipo"><button data-r="ped" class="on">Pedidos</button><button data-r="prod">Produtos</button><button data-r="itn">Itens abaixo da meta</button><button data-r="fora">Fora da tabela</button></div>
+      <button class="btn" id="rXls" type="button">Baixar Excel</button>
+    </div>
+    <div class="rkpi" id="rKpi"></div>
+    <p id="rInfo" style="margin:10px 0 8px;font-size:13px;color:var(--mut)"></p>
+    <div class="scroll"><table><thead id="rHead"></thead><tbody id="rBody"></tbody></table></div>
+    <div class="msg" id="rMsg" role="status" style="max-width:none;margin-top:8px"></div>
+  </div>
+</section>
+
+<style>
+.rbar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.rbar label span{display:block;font-size:13px;font-weight:500;margin-bottom:5px}
+.rbar .inp{min-width:260px}.rbar .modo{margin:0}
+.rkpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rkpi div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.rkpi small{display:block;font-size:12.5px;color:var(--mut)}.rkpi b{font-size:clamp(18px,2.4vw,24px);font-variant-numeric:tabular-nums}
+.rkpi .r{color:var(--r)}.rkpi .g{color:var(--g6)}
+@media(max-width:700px){.rkpi{grid-template-columns:repeat(2,minmax(0,1fr))}.rbar .inp{min-width:0;width:100%}.rbar label{flex:1 1 100%}}
+</style>
+<section class="view" id="v-tabela">
+  <div class="card tab">
+    <div class="bar"><input class="inp" id="busca" placeholder="Buscar produto ou código"><span id="tabInfo"></span></div>
+    <div class="bar" id="tabEd" style="display:none">
+      <input class="inp" id="nC" placeholder="Código" inputmode="numeric" style="max-width:100px"><input class="inp" id="nN" placeholder="Nome do produto" style="max-width:240px"><input class="inp" id="nP" placeholder="Preço/cx" inputmode="decimal" style="max-width:110px">
+      <button class="btn" id="nAdd" type="button">Adicionar produto</button>
+      <label class="btn sec" style="cursor:pointer">Importar tabela (.xlsx)<input type="file" id="tabFile" accept=".xlsx,.xls" hidden></label>
+      <button class="btn sec" id="tabRst" type="button">Restaurar original</button>
+      <span id="tabMsg"></span>
+    </div>
+    <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+  </div>
+</section>
+
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+{
+const TAB=[];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v==null||isNaN(v)?'—':'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const n2=v=>v==null||isNaN(v)?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const r2=v=>Math.round(v*100)/100;
+const num=v=>{if(v==null||v==='')return null;if(typeof v==='number')return v;const s=String(v).replace(/[R$\s]/g,'').replace(/\./g,'').replace(',','.');const x=parseFloat(s);return isNaN(x)?null:x};
+const TAB0=[];
+const byCod=new Map(TAB.map(t=>[t.c,t]));
+let saveTab=()=>{};
+/* vínculos entre códigos do ERP e a tabela (conversa do Foco de Venda): repolho em KG usa a caixa da tabela */
+const VINC={};
+const KG0={};
+let kgcx={};
+Object.keys(KG0).forEach(k=>{if(!kgcx[k])kgcx[k]=KG0[k]});
+let saveKg=()=>{};
+const kgDesc=s=>{const m=String(s||'').match(/(\d+(?:[.,]\d+)?)\s*KG/i);return m?num(m[1]):null};
+
+/* login (demonstração) */
+$('#olho').onclick=e=>{const i=$('#pwd'),v=i.type==='password';i.type=v?'text':'password';e.currentTarget.querySelector('.risco').style.display=v?'block':'none'};
+$('#flogin').onsubmit=e=>{e.preventDefault();DB.entrar($('#usr').value.trim(),$('#pwd').value)};
+['#usr','#pwd'].forEach(s=>$(s).addEventListener('input',()=>$('#erro').textContent=''));
+$('#sair').onclick=async()=>{await DB.sair();$('#app').style.display='none';$('#login').style.display='flex';$('#pwd').value=''};
+
+/* ===== banco de dados (Supabase) ===== */
+const DB=(()=>{
+  const sb=supabase.createClient('https://ejczzkbpbwiujccksjmw.supabase.co','sb_publishable_Ab8PMUR_wJCBJGVbh7gf9A_iG7D04LB');
+  let perfil=null,tabela='MERCADOS',dbCods=new Set(),tmr=null,ult='',carregando=false,pode=false;
+  const msg=(t,erro)=>{const e=$('#dbmsg');if(!e)return;e.textContent=t||'';e.style.color=erro?'#ffd0cc':''};
+  const hora=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const sig=()=>JSON.stringify([TAB.map(t=>[t.c,t.n,t.p]),TAB.map(t=>kgcx[t.c]||null)]);
+  async function carregarPrecos(){
+    carregando=true;
+    try{
+      const {data,error}=await sb.from('precos').select('cod,produto,preco,kg_cx').eq('tabela',tabela).order('produto');
+      if(error)throw error;
+      TAB.length=0;dbCods=new Set();Object.keys(kgcx).forEach(k=>delete kgcx[k]);
+      data.forEach(r=>{TAB.push({c:r.cod,n:r.produto,p:r.preco==null?null:+r.preco});dbCods.add(r.cod);if(+r.kg_cx>0)kgcx[r.cod]=+r.kg_cx});
+      TAB.sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'));ult=sig();
+    }catch(err){console.error(err);msg('Erro ao ler a tabela',true)}
+    carregando=false;
+  }
+  async function carregarRegras(){
+    const [c,v,b,t]=await Promise.all([sb.from('config').select('chave,valor'),sb.from('vinculos').select('*'),sb.from('bandejas').select('*'),sb.from('tabelas_preco').select('codigo,nome').order('ordem')]);
+    (c.data||[]).forEach(x=>{if(x.chave==='percentuais'&&x.valor)PCT={margem:+x.valor.margem||0,fixa:+x.valor.fixa||0,variavel:+x.valor.variavel||0};if(x.chave==='taxa_bandeja')TAXA_BD=+x.valor||0});
+    Object.keys(VINC).forEach(k=>delete VINC[k]);
+    (v.data||[]).forEach(x=>{const o={p:x.cod_base};if(+x.kg>0)o.kg=+x.kg;if(+x.fator!==1)o.f=+x.fator;VINC[x.cod]=o});
+    Object.keys(BAND).forEach(k=>delete BAND[k]);
+    (b.data||[]).forEach(x=>{BAND[x.cod]={g:x.gramas,kg:+x.kg_cx,p:x.cod_base}});
+    const sel=$('#selTab');sel.innerHTML=(t.data||[]).map(x=>`<option value="${x.codigo}">${esc(x.nome)}</option>`).join('');
+    if(!(t.data||[]).some(x=>x.codigo===tabela))tabela=(t.data&&t.data[0]&&t.data[0].codigo)||tabela;
+    sel.value=tabela;
+  }
+  async function gravar(){
+    if(carregando||sig()===ult)return;
+    if(!pode){msg('Só o Administrador/Suporte salva a tabela',true);return}
+    const rows=TAB.map(t=>({tabela,cod:t.c,produto:t.n,preco:t.p,kg_cx:kgcx[t.c]>0?kgcx[t.c]:null,atualizado_em:new Date().toISOString()}));
+    let r=await sb.from('precos').upsert(rows,{onConflict:'tabela,cod'});
+    if(r.error){console.error(r.error);msg('Não salvou: '+r.error.message,true);return}
+    const atuais=new Set(TAB.map(t=>t.c)),fora=[...dbCods].filter(c=>!atuais.has(c));
+    if(fora.length){r=await sb.from('precos').delete().eq('tabela',tabela).in('cod',fora);if(r.error){msg('Não removeu: '+r.error.message,true);return}}
+    dbCods=atuais;ult=sig();msg('Salvo às '+hora());
+  }
+  saveTab=saveKg=()=>{if(carregando)return;clearTimeout(tmr);tmr=setTimeout(gravar,900)};
+  async function salvarPct(){
+    const {error}=await sb.from('config').upsert({chave:'percentuais',valor:PCT,atualizado_em:new Date().toISOString()},{onConflict:'chave'});
+    msg(error?'Não salvou a meta: '+error.message:'Meta salva às '+hora(),!!error);
+  }
+  async function iniciar(user){
+    const {data:p,error}=await sb.from('perfis').select('nome,papel').eq('id',user.id).maybeSingle();
+    if(error||!p){await sb.auth.signOut();$('#erro').textContent='Usuário sem permissão. Peça ao administrador.';return false}
+    perfil=p;pode=p.papel==='admin';
+    await carregarRegras();await carregarPrecos();
+    usuario=pode?'suporte':'diretoria';
+    $('#erro').textContent='';$('#nome').textContent='Olá, '+(p.nome||user.email);
+    $('#login').style.display='none';$('#app').style.display='block';
+    $('#tabDir').hidden=false;$('#tabSup').hidden=!pode;
+    refresh();pctUI();abrir(pode?'sup':'dir');msg('');
+    return true;
+  }
+  async function entrar(email,senha){
+    if(!email||!senha){$('#erro').textContent='Informe e-mail e senha.';return}
+    $('#erro').textContent='Entrando…';
+    const {data,error}=await sb.auth.signInWithPassword({email,password:senha});
+    if(error||!data.user){$('#erro').textContent='E-mail ou senha inválidos.';return}
+    await iniciar(data.user);
+  }
+  async function sair(){try{await sb.auth.signOut()}catch(e){}perfil=null;pode=false;msg('')}
+  $('#selTab').onchange=async()=>{tabela=$('#selTab').value;clearTimeout(tmr);await carregarPrecos();refresh()};
+  sb.auth.getSession().then(({data})=>{if(data&&data.session&&data.session.user)iniciar(data.session.user)});
+  return{entrar,sair,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
+})();
+
+/* abas */
+let usuario='',atual=null;const ehDir=()=>/^(diretoria|suporte)$/i.test(usuario);const SESS=[];
+function abrir(v){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='tabela')drawTab();if(v==='dir')drawDir();if(v==='rel')drawRel();if(v==='sup')drawSup()}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)abrir(b.dataset.v)};
+
+/* regra: a meta é da margem do PEDIDO inteiro */
+let PCT={margem:10,fixa:8,variavel:5};
+const soma=()=>PCT.margem+PCT.fixa+PCT.variavel;
+const fator=()=>1-soma()/100;
+const refCx=t=>t&&t.p!=null&&fator()>0?r2(t.p/fator()):null;
+/* bandejas (planilha bandeja_preco_1.xlsx): custo da bandeja = custo da caixa digitado ÷ (kg da caixa ÷ kg da bandeja) + taxa fixa */
+const BAND={};
+let TAXA_BD=1;/* taxa fixa por bandeja (R$) */
+function avaliar(cod,preco,uni,desc){
+  const bd=BAND[cod];
+  if(bd&&uni!=='KG'){const tp=byCod.get(bd.p),cx=tp?tp.p:null;if(cx==null)return{st:'sem',ref:null,mg:null,cu:null};
+    const cu=cx/((kgcx[bd.p]||bd.kg)/(bd.g/1000))+TAXA_BD,mg=preco>0?(preco-cu)/preco*100:-100;
+    return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg:null,ref:fator()>0?r2(cu/fator()):null}}
+  const vn=VINC[cod],t=byCod.get(vn?vn.p:cod);
+  if(!t||t.p==null)return{st:'sem',ref:null,mg:null,cu:null};
+  let cu=t.p*((vn&&vn.f)||1),kg=null;
+  if(uni==='KG'){kg=kgcx[cod]||(vn&&(vn.kg||kgcx[vn.p]))||kgDesc(desc);if(!kg)return{st:'conf',ref:null,mg:null,cu:null};cu=t.p/kg}
+  const mg=preco>0?(preco-cu)/preco*100:-100;
+  return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg,ref:fator()>0?r2(cu/fator()):null};
+}
+const LBL={ok:'ACIMA DA META',fora:'ABAIXO DA META',conf:'INFORMAR KG/CX',sem:'FORA DA TABELA'};
+function totais(rs){const v=rs.filter(r=>!r.ex&&r.cu!=null);const venda=v.reduce((a,r)=>a+r.tq*r.pr,0),custo=v.reduce((a,r)=>a+r.tq*r.cu,0);
+  const mg=venda>0?(venda-custo)/venda*100:null;const alvo=fator()>0?custo/fator():null;return{venda,custo,mg,falta:alvo!=null?alvo-venda:null,ok:mg!=null&&mg>=soma()-1e-9,n:v.length}}
+
+/* importação */
+let editId=null;let itens=[],lojas=[],filtro='todos',orig=null,exc=new Set();
+function lerPlanilha(rows,r0,c0){
+  const h=rows.findIndex(r=>r&&r.some(c=>typeof c==='string'&&/pre[cç]o/i.test(c)));
+  if(h<0)throw new Error('Não achei a coluna "Preços" na planilha.');
+  const pc=rows[h].findIndex(c=>typeof c==='string'&&/pre[cç]o/i.test(c));
+  const data=[];rows.forEach((r,i)=>{if(i>h&&r&&r.some(c=>c!=null&&c!==''))data.push({r,i})});
+  const ncol=Math.max(...rows.map(r=>r?r.length:0));
+  const isInt=v=>Number.isInteger(num(v));
+  let cc=-1,best=0;for(let c=0;c<pc;c++){const k=data.filter(d=>isInt(d.r[c])).length;if(k>best){best=k;cc=c}}
+  let dc=-1,bl=0;for(let c=0;c<pc;c++){const a=data.reduce((s,d)=>s+(typeof d.r[c]==='string'?d.r[c].length:0),0);if(a>bl){bl=a;dc=c}}
+  let uc=-1;for(let c=0;c<pc;c++){if(data.filter(d=>typeof d.r[c]==='string'&&/^(KG|CX|UN|UND|BDJ|SCO|MC|DZ)$/i.test(d.r[c].trim())).length>data.length/3)uc=c}
+  const lc=[];for(let c=pc+1;c<ncol;c++){if(data.some(d=>num(d.r[c])>0)){const nm=String(rows[h][c]??'').trim(),cd=h>0?rows[h-1][c]:null;lc.push({c,abs:c+c0,nome:nm||('Coluna '+(c+1)),cod:cd!=null?String(cd):''})}}
+  const out=[];
+  data.forEach(({r,i})=>{const cod=num(r[cc]),pr=num(r[pc]);if(cod==null||pr==null||!Number.isInteger(cod))return;
+    const q=lc.map(l=>num(r[l.c])||0);const tq=q.reduce((a,b)=>a+b,0);if(tq<=0)return;
+    const desc=String(r[dc]??'').trim(),uni=uc>=0?String(r[uc]||'').trim().toUpperCase():'CX';
+    const k=kgDesc(desc);if(k&&!kgcx[cod]){kgcx[cod]=k}
+    out.push({id:i+r0+1,cod,desc,uni,pr,q,tq})});
+  saveKg();
+  let cnpj='';rows.slice(0,h).forEach(r=>(r||[]).forEach(c=>{const s=String(c??'').replace(/\D/g,'');if(s.length===14)cnpj=s.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5')}));
+  return{out,lc,cnpj};
+}
+const msg=(t,k)=>{const m=$('#msg');m.textContent=t||'';m.className='msg'+(k?' '+k:'')};
+function processar(rows,meta){
+  try{const {out,lc,cnpj}=lerPlanilha(rows,meta.r0,meta.c0);itens=out;lojas=lc;orig=meta;exc=new Set();filtro='todos';$('#resumo').dataset.cnpj=cnpj;$('#resumo').dataset.arq=meta.name;msg('');
+    atual={dt:new Date(),v:usuario||'Vendedor',cli:lc.map(l=>l.nome+(l.cod?' ('+l.cod+')':'')).join(', ')||meta.name,venda:0,custo:0,it:0,exc:0,exp:false,its:[],vivo:true};SESS.unshift(atual);drawRes()}
+  catch(err){orig=null;itens=[];$('#resumo').innerHTML='<div class="card res"><div class="vazio" style="color:var(--r)"></div></div>';$('#resumo .vazio').textContent=err.message}
+  botoes();
+}
+function avaliarTodos(){return itens.map(i=>({...i,...avaliar(i.cod,i.pr,i.uni,i.desc),ex:exc.has(i.id)}))}
+function botoes(){const tem=!!orig&&itens.length>0;$('#exportar').disabled=!tem;$('#excluirFora').disabled=!tem||!avaliarTodos().some(r=>r.st==='fora'&&!r.ex)}
+function rowHtml(r){const man=orig&&orig.manual;
+  if(man&&editId===r.id&&!r.ex){const kgv=kgcx[r.cod]||'';return `<tr class="edt"><td>${r.cod}</td><td>${esc(r.desc)}</td>
+    <td><select class="mini" id="eUni">${[...new Set(['KG','CX','UN',r.uni])].map(u=>`<option${r.uni===u?' selected':''}>${u}</option>`).join('')}</select></td>
+    <td class="num"><input class="mini" id="eQtd" inputmode="decimal" value="${String(r.tq).replace('.',',')}" aria-label="Quantidade"></td>
+    <td class="num"><input class="mini" id="ePr" inputmode="decimal" value="${String(r.pr).replace('.',',')}" aria-label="Preço"></td>
+    <td class="num" colspan="2"><input class="mini" id="eKg" inputmode="decimal" placeholder="kg/cx" value="${String(kgv).replace('.',',')}" aria-label="Kg por caixa" title="Kg por caixa (só para KG)"></td>
+    <td></td><td></td>
+    <td><button class="acao des" data-esal="${r.id}">Salvar</button> <button class="acao" data-ecan="1">Cancelar</button></td></tr>`}
+  return `<tr class="${r.ex?'exc':r.st==='fora'?'fora':''}"><td>${r.cod}</td><td>${esc(r.desc)}</td><td>${esc(r.uni)}</td><td class="num">${n2(r.tq).replace(',00','')}</td><td class="num">${brl(r.pr)}</td><td class="num">${brl(r.tq*r.pr)}</td>
+  <td class="num">${r.mg==null?'—':n2(r.mg)+'%'}</td>
+  <td class="num">${r.st==='conf'&&!r.ex?`<input class="mini" data-kg="${r.cod}" inputmode="decimal" placeholder="kg/cx" aria-label="Kg por caixa">`:brl(r.ref)}</td>
+  <td><span class="pill p-${r.ex?'exc':r.st}">${r.ex?'EXCLUÍDO':LBL[r.st]}</span></td>
+  <td>${r.ex?`<button class="acao des" data-des="${r.id}">Desfazer</button>`:(man?`<button class="acao des" data-edit="${r.id}">Editar</button> `:'')+`<button class="acao" data-exc="${r.id}">Excluir</button>`}</td></tr>`}
+function drawRes(){
+  const rs=avaliarTodos(),dir=ehDir();
+  const ord={fora:0,conf:1,sem:2,ok:3};rs.sort((a,b)=>(a.ex-b.ex)||ord[a.st]-ord[b.st]||(a.mg??0)-(b.mg??0));
+  const at=rs.filter(r=>!r.ex),c=s=>at.filter(r=>r.st===s).length,nx=rs.length-at.length;
+  const T=totais(rs);
+  if(atual){atual.full=at.filter(r=>r.cu!=null||r.st==='sem'||r.st==='conf').map(r=>({cod:r.cod,desc:r.desc,uni:r.uni,tq:r.tq,pr:r.pr,cu:r.cu,mg:r.mg,st:r.st,ref:r.ref}));atual.venda=T.venda;atual.custo=T.custo;atual.it=at.length;atual.exc=nx;atual.its=at.filter(r=>r.mg!=null).map(r=>[r.cod,r.mg])}
+  const vis=filtro==='todos'?rs:filtro==='exc'?rs.filter(r=>r.ex):at.filter(r=>r.st===filtro||(filtro==='conf'&&r.st==='sem'));
+  const lj=lojas.map(l=>esc(l.nome)+(l.cod?' ('+esc(l.cod)+')':'')).join(', ');
+  const semCu=c('conf')+c('sem');
+  const ped=T.mg==null?`<div class="ped"><div class="pst">Sem itens com custo para calcular</div></div>`:`
+  <div class="ped ${T.ok?'ok':'fora'}">
+    <div class="pst">${T.ok?'PEDIDO DENTRO DA META':'PEDIDO ABAIXO DA META'}</div>
+    <div class="pnum"><div><small>Margem do pedido</small><b>${n2(T.mg)}%</b></div><div><small>Meta da diretoria</small><b>${n2(soma())}%</b></div><div><small>Valor do pedido</small><b>${brl(T.venda)}</b></div>${dir?`<div><small>Custo (tabela)</small><b>${brl(T.custo)}</b></div>`:''}</div>
+    <div class="pdica">${T.ok?(c('fora')===1?'O item abaixo da meta está sendo compensado pelos itens acima.':c('fora')?'Os '+c('fora')+' itens abaixo da meta estão sendo compensados pelos itens acima.':'Todos os itens estão acima da meta.')+(T.falta<0?' Sobra de '+brl(-T.falta)+' acima da meta.':''):'Para atingir a meta, o pedido precisa de mais '+brl(T.falta)+' no valor (aumentando preço) ou excluir itens com margem baixa.'}${semCu?' '+semCu+' item(ns) sem custo não entram na conta.':''}</div>
+  </div>`;
+  $('#resumo').innerHTML=ped+`
+  <div class="kpis">
+    <button class="kpi ${filtro==='todos'?'on':''}" data-f="todos"><small>Itens no pedido</small><b>${at.length}</b></button>
+    <button class="kpi k-fora ${filtro==='fora'?'on':''}" data-f="fora"><small>Itens abaixo da meta</small><b>${c('fora')}</b></button>
+    <button class="kpi k-ok ${filtro==='ok'?'on':''}" data-f="ok"><small>Itens acima da meta</small><b>${c('ok')}</b></button>
+    <button class="kpi k-conf ${filtro==='conf'?'on':''}" data-f="conf"><small>Sem custo (conferir)</small><b>${semCu}</b></button>
+  </div>
+  <div class="card res">
+    <h3>Itens do pedido</h3>
+    <p>${esc($('#resumo').dataset.arq||'')}${$('#resumo').dataset.cnpj?' · CNPJ '+esc($('#resumo').dataset.cnpj):''} · Lojas: ${lj||'—'}${nx?` · <a href="#" data-f="exc">${nx} item(ns) excluído(s)</a>`:''} · Valor = quantidade × preço. Item excluído sai da planilha exportada.</p>
+    <div class="scroll"><table><thead><tr><th>Cód.</th><th>Produto</th><th>Unid.</th><th class="num">Qtd.</th><th class="num">Preço pedido</th><th class="num">Valor</th><th class="num">Margem item</th><th class="num">Preço ref.</th><th>Situação</th><th></th></tr></thead><tbody>
+    ${vis.map(rowHtml).join('')||'<tr><td colspan="10" class="vazio">Nenhum item neste filtro.</td></tr>'}
+    </tbody></table></div>
+    <p class="nota">Preço ref. = preço em que o item sozinho atinge a meta. A meta vale para o pedido inteiro: um item abaixo pode ser compensado por outro acima.</p>
+  </div>`;
+  botoes();
+}
+$('#resumo').addEventListener('click',e=>{const k=e.target.closest('[data-f]');if(k){e.preventDefault();filtro=k.dataset.f;drawRes();return}
+  const x=e.target.closest('[data-exc]');if(x){exc.add(+x.dataset.exc);msg('');drawRes();return}
+  const d=e.target.closest('[data-des]');if(d){exc.delete(+d.dataset.des);msg('');drawRes();return}
+  const ed=e.target.closest('[data-edit]');if(ed){editId=+ed.dataset.edit;drawRes();const q=$('#eQtd');if(q){q.focus();q.select()}return}
+  if(e.target.closest('[data-ecan]')){editId=null;drawRes();return}
+  const sv=e.target.closest('[data-esal]');if(sv)salvarEd(+sv.dataset.esal)});
+function salvarEd(id){const it=itens.find(i=>i.id===id);if(!it)return;const u=$('#eUni').value,q=num($('#eQtd').value),pr=num($('#ePr').value),kg=num($('#eKg').value);
+  if(!(q>0)){msg('Informe a quantidade.','err');return}
+  if(!(pr>0)){msg('Informe o preço.','err');return}
+  if(u==='KG'){if(kg>0)kgcx[it.cod]=kg;if(!(kgcx[it.cod]>0)){msg('Informe os kg por caixa deste produto.','err');return}saveKg()}
+  it.uni=u;it.pr=pr;it.q=[q];it.tq=q;editId=null;msg('Item alterado.','ok');drawRes()}
+$('#resumo').addEventListener('keydown',e=>{if(!editId)return;if(e.key==='Enter'){const b=$('[data-esal]');if(b)salvarEd(+b.dataset.esal)}else if(e.key==='Escape'){editId=null;drawRes()}});
+$('#resumo').addEventListener('change',e=>{const i=e.target.closest('[data-kg]');if(!i)return;const v=num(i.value);if(v>0){kgcx[+i.dataset.kg]=v;saveKg();drawRes()}});
+$('#excluirFora').onclick=()=>{avaliarTodos().forEach(r=>{if(r.st==='fora')exc.add(r.id)});msg('Itens abaixo da meta excluídos. Use Desfazer para voltar algum.','ok');drawRes()};
+/* lançamento item a item */
+let modo='imp',seq=0;
+const mp=$('#mProd');const TP=TAB.filter(t=>t.p!=null);$('#mProdL').innerHTML=TP.map(t=>`<option value="${t.c} · ${esc(t.n)}">`).join('');
+const semAc=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function codProd(){const v=mp.value.trim();if(!v)return NaN;const m=v.match(/^(\d+)\s*(·|$)/);if(m&&byCod.has(+m[1]))return +m[1];const q=semAc(v);let r=TP.filter(t=>semAc(t.n)===q);if(!r.length)r=TP.filter(t=>semAc(t.n).includes(q)||String(t.c)===q);return r.length===1?r[0].c:NaN}
+function syncMan(){const u=$('#mUni').value;$('#mKgL').style.visibility=u==='KG'?'visible':'hidden';const k=kgcx[codProd()];if(u==='KG'&&!$('#mKg').dataset.mexeu)$('#mKg').value=k?String(k).replace('.',','):'';prevMan()}
+function prevMan(){const cod=codProd(),u=$('#mUni').value,pr=num($('#mPr').value),kg=num($('#mKg').value),pv=$('#mPrev');
+  if(u==='KG'&&kg>0)kgcx[cod]=kg;
+  if(isNaN(cod)){pv.textContent=mp.value.trim()?'Produto não encontrado. Escolha um da lista (por código ou nome).':'Escolha o produto, a quantidade e o preço para ver a margem do item antes de adicionar.';return}
+  if(pr==null){pv.textContent='Digite o preço para ver a margem do item antes de adicionar.';return}
+  const a=avaliar(cod,pr,u,'');
+  if(a.st==='conf'){pv.innerHTML='<span class="err">Informe os kg por caixa deste produto.</span>';return}
+  pv.innerHTML=`Margem do item: <b class="${a.st}">${n2(a.mg)}% · ${LBL[a.st]}</b> · meta do pedido ${n2(soma())}% · preço de referência ${brl(a.ref)}`}
+['#mUni'].forEach(s=>$(s).addEventListener('change',syncMan));
+mp.addEventListener('input',()=>{delete $('#mKg').dataset.mexeu;syncMan()});
+$('#mKg').addEventListener('input',()=>{$('#mKg').dataset.mexeu='1';prevMan()});
+['#mPr','#mQtd'].forEach(s=>$(s).addEventListener('input',prevMan));
+function cabMan(){if(!orig||!orig.manual)return;lojas=[{nome:$('#mNome').value.trim()||'Loja',cod:$('#mLoja').value.trim(),abs:5}];$('#resumo').dataset.cnpj=$('#mCnpj').value.trim();if(atual)atual.cli=($('#mNome').value.trim()||'Loja')+($('#mLoja').value.trim()?' ('+$('#mLoja').value.trim()+')':'')}
+['#mCnpj','#mLoja','#mNome'].forEach(s=>$(s).addEventListener('input',()=>{cabMan();if(orig&&orig.manual&&itens.length)drawRes()}));
+/* cadastro de clientes (exemplo para apresentação; na versão real vem de uma view do ERP) */
+const CLI=[{c:1301,n:'Carrefour Prudente',cnpj:'03.723.502/0001-39',loja:'1301',nome:'Prudente',d1:''},
+{c:1302,n:'Carrefour Rio Preto',cnpj:'03.723.502/0002-10',loja:'1302',nome:'Rio Preto',d1:''},
+{c:1303,n:'Carrefour Araçatuba',cnpj:'03.723.502/0003-00',loja:'1303',nome:'Araçatuba',d1:''},
+{c:2101,n:'Supermercado Bom Preço Matriz',cnpj:'12.345.678/0001-95',loja:'2101',nome:'Bom Preço',d1:''},
+{c:2102,n:'Atacadão Votuporanga',cnpj:'45.543.915/0021-77',loja:'2102',nome:'Votuporanga',d1:''}];
+$('#mCliL').innerHTML=CLI.map(c=>`<option value="${c.c} · ${esc(c.n)}">`).join('');
+function achaCli(){const v=$('#mCli').value.trim();if(!v)return null;const m=v.match(/^(\d+)\s*(·|$)/);if(m){const r=CLI.find(c=>c.c===+m[1]);if(r)return r}
+  const q=semAc(v),r=CLI.filter(c=>semAc(c.n).includes(q));return r.length===1?r[0]:null}
+$('#mCli').addEventListener('input',()=>{const c=achaCli();if(!c)return;$('#mCnpj').value=c.cnpj;$('#mLoja').value=c.loja;$('#mNome').value=c.nome;$('#mD1').value=c.d1;cabMan();if(orig&&orig.manual&&itens.length)drawRes()});
+$('#mAdd').onclick=()=>{const cod=codProd(),t=byCod.get(cod),u=$('#mUni').value,q=num($('#mQtd').value),pr=num($('#mPr').value),pv=$('#mPrev');
+  if(isNaN(cod)){pv.innerHTML='<span class="err">Produto não encontrado. Escolha um da lista (código ou nome).</span>';mp.focus();return}
+  if(!(q>0)){pv.innerHTML='<span class="err">Informe a quantidade.</span>';$('#mQtd').focus();return}
+  if(!(pr>0)){pv.innerHTML='<span class="err">Informe o preço.</span>';$('#mPr').focus();return}
+  if(u==='KG'&&!(kgcx[cod]>0)){pv.innerHTML='<span class="err">Informe os kg por caixa deste produto.</span>';$('#mKg').focus();return}
+  if(!orig||!orig.manual){orig={manual:true,name:'Pedido lançado no sistema'};itens=[];exc=new Set();filtro='todos';$('#resumo').dataset.arq=orig.name;
+    atual={dt:new Date(),v:usuario||'Vendedor',cli:'',venda:0,custo:0,it:0,exc:0,exp:false,its:[],vivo:true};SESS.unshift(atual)}
+  cabMan();saveKg();
+  itens.push({id:++seq,cod,desc:t.n,uni:u,pr,q:[q],tq:q});
+  $('#mQtd').value='';$('#mPr').value='';mp.value='';delete $('#mKg').dataset.mexeu;$('#mKg').value='';pv.textContent='Item adicionado. Escolha o próximo produto.';msg('');drawRes();mp.focus()};
+$('#mPr').addEventListener('keydown',e=>{if(e.key==='Enter')$('#mAdd').click()});
+$('#modo').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.m===modo)return;modo=b.dataset.m;
+  document.querySelectorAll('#modo button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#man').hidden=modo==='imp';$('#drop').hidden=modo!=='imp';$('#dropRel').hidden=modo!=='rel';$('#relLista').hidden=true;$('#relLista').innerHTML='';
+  editId=null;orig=null;itens=[];exc=new Set();msg('');emptyRes();if(modo!=='imp')syncMan()};
+function montarManual(){
+  const d1=$('#mD1').value.trim(),cnpj=$('#mCnpj').value.replace(/\D/g,''),lc=$('#mLoja').value.trim(),nm=$('#mNome').value.trim();
+  const n=v=>/^\d+$/.test(v)?Number(v):(v||null);
+  const aoa=[['TAKAARA',null,null,n(d1),cnpj||null,n(lc)],[0,null,null,null,'Preços',nm||null]];
+  itens.filter(i=>!exc.has(i.id)).forEach(i=>aoa.push([i.cod,null,i.desc,i.uni,i.pr,i.tq]));
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  if(cnpj)ws['E1']={t:'s',v:cnpj};
+  for(let r=3;r<=aoa.length;r++){const c=ws['E'+r];if(c)c.z='"R$" #,##0.00'}
+  ws['!cols']=[{wch:10},{wch:8,hidden:true},{wch:40},{wch:5},{wch:15},{wch:12}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'TAKAARA');
+  return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]);
+}
+function emptyRes(){$('#resumo').innerHTML='<div class="card res"><div class="vazio">'+(modo==='rel'?'Importe o relatório do ERP (PDF) e escolha a loja para ver a margem do pedido.':modo==='man'?'Adicione os itens do pedido para ver se a margem do pedido atinge a meta da diretoria.':'Importe a planilha do pedido para ver se a margem do pedido atinge a meta da diretoria.')+'</div></div>';botoes()}
+emptyRes();
+const lerArq=f=>{const rd=new FileReader();rd.onload=ev=>{const buf=ev.target.result;try{const wb=XLSX.read(new Uint8Array(buf),{type:'array'});
+  const tem=r=>r.some(l=>l&&l.some(c=>typeof c==='string'&&/pre[cç]o/i.test(c)));let rows=[],meta={name:f.name,buf,sheet:null,r0:0,c0:0};
+  for(const nm of wb.SheetNames){const ws=wb.Sheets[nm];if(!ws||!ws['!ref'])continue;const rr=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});if(tem(rr)){const rg=XLSX.utils.decode_range(ws['!ref']);rows=rr;meta.sheet=nm;meta.r0=rg.s.r;meta.c0=rg.s.c;break}}
+  processar(rows,meta)}catch(err){processar([],{name:f.name})}};rd.readAsArrayBuffer(f)};
+$('#arq').onchange=e=>{const f=e.target.files[0];if(f)lerArq(f);e.target.value=''};
+const dz=$('#drop');['dragover','dragenter'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)lerArq(f)});
+
+/* relatório do ERP (PDF): Relação Itens Pedidos */
+const nb=v=>Number(String(v).replace(/\./g,'').replace(',','.'));
+async function lerPdfRel(file){
+  if(!window.pdfjsLib)throw new Error('Leitor de PDF indisponível. Verifique a internet.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const linhas=[];
+  for(let p=1;p<=pdf.numPages;p++){const ct=await (await pdf.getPage(p)).getTextContent();const g=[];
+    ct.items.forEach(it=>{if(!it.str.trim())return;const y=it.transform[5],x=it.transform[4];let l=g.find(z=>Math.abs(z.y-y)<2.5);if(!l){l={y,t:[]};g.push(l)}l.t.push({x,s:it.str.trim()})});
+    g.sort((a,b)=>b.y-a.y).forEach(l=>linhas.push(l.t.sort((a,b)=>a.x-b.x).map(z=>z.s).join(' ').replace(/\s+/g,' ').trim()))}
+  const re=/^\d+\s+(\d+)\s+(\d+)\s+(.+?)\s+([A-Z]{2,3})\s+([\d.]+,\d+)\s+([\d.]+,\d+)$/;
+  const resumo=/^\d+\s+[\d.]+,\d+\s+[\d.]+,\d+(\s+[\d.]+,\d+)?$/,solto=/^[\d.]+,\d+$/,ruido=/^(TAKAARA|Data:|Hora:|Página:|Tipo\s|Relação|\d{2}\/\d{2}\/\d{4}|Fantasia|Emp\.)/;
+  const lojas=[];let cur=null,espera=true;
+  linhas.forEach(l=>{const m=re.exec(l);
+    if(m){if(!cur)return;const cod=+m[2],q=nb(m[5]),pr=nb(m[6]),t=byCod.get(cod);
+      const desc=t?t.n:m[3].replace(/\s+\S+\s+GRUPO\s+.*$/,'').trim();cur.ped=m[1];
+      cur.its.push({cod,desc,uni:m[4],pr,tq:q});return}
+    if(resumo.test(l)){espera=true;return}
+    if(solto.test(l))return;
+    if(espera&&!ruido.test(l)){const mm=/^(.*?)(?:\s+(\d+))?$/.exec(l);cur={nome:l.trim(),ent:mm[2]||'',ped:'',its:[]};lojas.push(cur);espera=false}});
+  const r=lojas.filter(x=>x.its.length);if(!r.length)throw new Error('Não achei pedidos neste PDF. Use o relatório "Relação Itens Pedidos".');return r}
+let RELS=[];
+function listaRel(){const el=$('#relLista');
+  el.innerHTML='<div class="card res"><div class="rhead" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b>'+RELS.length+' lojas/clientes no relatório</b><span style="color:var(--mut);font-size:13px">escolha para conferir e exportar</span><input class="inp" id="relBusca" placeholder="Buscar loja ou cliente" style="max-width:280px;margin-left:auto"></div><div class="scroll"><table><thead><tr><th>Loja</th><th>Pedido</th><th class="num">Itens</th><th class="num">Valor</th><th class="num">Margem</th><th>Situação</th><th></th></tr></thead><tbody>'+RELS.map((o,i)=>{
+    const rs=o.its.map(it=>({...it,...avaliar(it.cod,it.pr,it.uni,it.desc)})),T=totais(rs),fora=rs.filter(r=>r.st==='fora').length,sem=rs.filter(r=>r.st==='sem'||r.st==='conf').length;
+    return `<tr><td>${esc(o.nome)}</td><td>${esc(o.ped)}</td><td class="num">${o.its.length}</td><td class="num">${brl(o.its.reduce((a,r)=>a+r.tq*r.pr,0))}</td><td class="num">${T.mg==null?'—':n2(T.mg)+'%'}</td><td><span class="pill p-${T.mg==null?'conf':T.ok?'ok':'fora'}">${T.mg==null?'SEM TABELA':T.ok?'ACIMA DA META':'ABAIXO DA META'}</span>${fora?` <small>${fora} item(ns) abaixo</small>`:''}${sem?` <small>${sem} sem tabela/kg</small>`:''}</td><td><button class="acao des" data-rel="${i}">Abrir</button></td></tr>`}).join('')+'</tbody></table></div></div>';
+  el.hidden=false;$('#relBusca').oninput=e=>{const q=semAc(e.target.value);el.querySelectorAll('tbody tr').forEach(tr=>tr.hidden=!!q&&!semAc(tr.cells[0].textContent).includes(q))}}
+function abrirRel(i){const o=RELS[i];if(!o)return;editId=null;
+  orig={manual:true,name:'Relatório do ERP · '+o.nome};itens=o.its.map(it=>({id:++seq,cod:it.cod,desc:it.desc,uni:it.uni,pr:it.pr,q:[it.tq],tq:it.tq}));exc=new Set();filtro='todos';
+  $('#mNome').value=o.nome.replace(/^PROENCA\s+/i,'').replace(/(?<!\bLJ)\s+\d+$/,'');$('#mCli').value=o.nome;$('#resumo').dataset.arq=orig.name;
+  atual={dt:new Date(),v:usuario||'Vendedor',cli:o.nome,venda:0,custo:0,it:0,exc:0,exp:false,its:[],vivo:true};SESS.unshift(atual);
+  cabMan();msg('Pedido '+o.ped+' de '+o.nome+' carregado. Preencha CNPJ e código da loja para exportar.','ok');drawRes();$('#resumo').scrollIntoView({behavior:'smooth'})}
+$('#relLista').addEventListener('click',e=>{const b=e.target.closest('[data-rel]');if(b)abrirRel(+b.dataset.rel)});
+const lerRel=async f=>{try{msg('Lendo o relatório…');RELS=await lerPdfRel(f);msg('');listaRel()}catch(err){msg(err.message||'Não consegui ler o PDF.','err')}};
+$('#arqRel').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)lerRel(f)};
+const dr=$('#dropRel');['dragover','dragenter'].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.remove('over')}));
+dr.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)lerRel(f)});
+
+const APP_XML='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><Application>Microsoft Excel</Application></Properties>';
+/* exportação: mesma planilha, só com as quantidades dos itens excluídos em branco */
+const xdec=s=>s.replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+const attr=(t,n)=>{const m=new RegExp('\\b'+n+'="([^"]*)"').exec(t);return m?m[1]:null};
+async function montarArquivo(){
+  const zip=await JSZip.loadAsync(orig.buf.slice(0));
+  if(!zip.file('xl/workbook.xml'))throw new Error('Para exportar, importe a planilha em .xlsx ou .xlsm.');
+  let wbx=await zip.file('xl/workbook.xml').async('string');
+  let rels=await zip.file('xl/_rels/workbook.xml.rels').async('string');
+  const relTags=rels.match(/<Relationship\b[^>]*\/>/g)||[];
+  const rel={};relTags.forEach(t=>rel[attr(t,'Id')]={t,target:attr(t,'Target'),type:attr(t,'Type')});
+  const sheetTags=wbx.match(/<sheet\b[^>]*\/>/g)||[];
+  const alvo=sheetTags.find(t=>xdec(attr(t,'name')||'')===orig.sheet);
+  if(!alvo)throw new Error('Não achei a aba do pedido no arquivo.');
+  const tg=rel[attr(alvo,'r:id')].target;const path=tg.startsWith('/')?tg.slice(1):'xl/'+tg.replace(/^\.\//,'');
+  let x=await zip.file(path).async('string');
+  itens.filter(i=>exc.has(i.id)).forEach(i=>lojas.forEach(l=>{const ref=XLSX.utils.encode_col(l.abs)+i.id;
+    x=x.replace(new RegExp('<c r="'+ref+'"([^>]*?)(?:/>|>[\\s\\S]*?</c>)'),(m,a)=>'<c r="'+ref+'"'+a.replace(/\s+t="[^"]*"/,'').replace(/\/$/,'')+'/>')}));
+  zip.file(path,x,{createFolders:false});
+  /* o download aceita .xlsx: tiro as macros e mantenho tudo o mais igual */
+  let ct=await zip.file('[Content_Types].xml').async('string');
+  const isMacro=/macroEnabled|vbaProject|macrosheet/i.test(ct);
+  if(isMacro){
+    const tiraTipo=/vbaProject|xlMacrosheet|xlIntlMacrosheet|dialogsheet|vbaProjectSignature/;
+    const ridsFora=Object.keys(rel).filter(k=>tiraTipo.test(rel[k].type));
+    ridsFora.forEach(k=>{rels=rels.replace(rel[k].t,'');const f=rel[k].target.startsWith('/')?rel[k].target.slice(1):'xl/'+rel[k].target;zip.remove(f);const rf=f.replace(/([^/]+)$/,'_rels/$1.rels');if(zip.file(rf))zip.remove(rf)});
+    const removidos=[];sheetTags.forEach((t,ix)=>{if(ridsFora.includes(attr(t,'r:id'))){removidos.push(ix);wbx=wbx.replace(t,'')}});
+    const novo=k=>k-removidos.filter(r=>r<k).length;
+    wbx=wbx.replace(/<definedName\b([^>]*)>([\s\S]*?)<\/definedName>/g,(m,a,v)=>{const ls=attr(a,'localSheetId');if(ls==null)return m;const k=+ls;if(removidos.includes(k))return '';return m.replace('localSheetId="'+k+'"','localSheetId="'+novo(k)+'"')});
+    wbx=wbx.replace(/<definedNames>\s*<\/definedNames>/,'');
+    wbx=wbx.replace(/(activeTab|firstSheet)="(\d+)"/g,(m,n,v)=>n+'="'+Math.max(0,novo(+v))+'"');
+    ct=ct.replace('application/vnd.ms-excel.sheet.macroEnabled.main+xml','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml')
+         .replace(/<Override\b[^>]*(vbaProject|macrosheet|dialogsheet)[^>]*\/>/gi,'');
+    if(zip.file('docProps/app.xml'))zip.file('docProps/app.xml',APP_XML,{createFolders:false});
+    const nf={createFolders:false};zip.file('[Content_Types].xml',ct,nf);zip.file('xl/_rels/workbook.xml.rels',rels,nf);zip.file('xl/workbook.xml',wbx,nf);
+  }
+  return zip.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+let dl=null;
+try{window.claude&&window.claude.use&&window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}
+$('#exportar').onclick=async()=>{
+  if(!orig)return;
+  const b=$('#exportar');b.disabled=true;msg('Gerando a planilha…');
+  try{
+    if(!itens.some(i=>!exc.has(i.id)))throw new Error('Não há itens para exportar.');
+    const blob=orig.manual?montarManual():await montarArquivo();
+    const hj=new Date(),dd=String(hj.getDate()).padStart(2,'0')+'-'+String(hj.getMonth()+1).padStart(2,'0')+'-'+hj.getFullYear();
+    const nome=orig.manual?('PEDIDO '+(($('#mNome').value.trim()||'loja')+' '+($('#mLoja').value.trim()||'')).replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim()+' '+dd+'.xlsx'):orig.name.replace(/\.(xlsm|xlsx|xls)$/i,'')+'.xlsx';
+    if(dl){await dl.save({filename:nome,data:blob});msg('Planilha exportada: '+nome,'ok')}
+    else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg('Planilha exportada: '+nome,'ok')}
+    if(atual)atual.exp=true;
+  }catch(err){msg(err&&err.code==='declined'?'Exportação cancelada.':(err&&err.message)||'Não foi possível exportar.','err')}
+  finally{botoes()}
+};
+
+
+/* diretoria (exemplo + sessão) */
+const DEMO=(()=>{let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  const vend=['Vendedor 1','Vendedor 2','Vendedor 3','Vendedor 4','Vendedor 5','Vendedor 6'],vies=[5,-3,2,-8,7,-1];
+  const cli=['Carrefour Prudente (1301)','Carrefour Cristo Rei (1302)','Proença','Atacadão'];
+  const pool=TAB.filter(t=>t.p!=null).map(t=>t.c);
+  const hoje=new Date();hoje.setHours(9,0,0,0);const out=[];
+  for(let i=0;i<34;i++){const vi=Math.floor(rnd()*6),d=new Date(hoje);d.setDate(d.getDate()-Math.floor(rnd()*29));d.setHours(7+Math.floor(rnd()*10),Math.floor(rnd()*60));if(d>new Date())d.setDate(d.getDate()-1);
+    const venda=Math.round(2500+rnd()*14000),mg=23+vies[vi]+(rnd()-.5)*12,it=12+Math.floor(rnd()*14);
+    const its=[];for(let k=0;k<it;k++)its.push([pool[Math.floor(Math.pow(rnd(),1.8)*pool.length)],mg+(rnd()-.5)*34]);
+    out.push({dt:d,v:vend[vi],cli:cli[Math.floor(rnd()*cli.length)],venda,custo:venda*(1-mg/100),it,exc:Math.floor(rnd()*3),exp:rnd()>.15,its})}
+  return out.sort((a,b)=>b.dt-a.dt)})();
+let dPer=7;
+$('#dPer').onclick=e=>{const b=e.target.closest('button');if(!b)return;dPer=+b.dataset.d;document.querySelectorAll('#dPer button').forEach(x=>x.classList.toggle('on',x===b));drawDir()};
+const fmtP=v=>n2(v)+'%';
+function pctUI(){$('#pMargem').value=fmtP(PCT.margem);$('#pFixa').value=fmtP(PCT.fixa);$('#pVar').value=fmtP(PCT.variavel);prevP()}
+const pp=s=>{const x=parseFloat(String(s).replace(/[%\s]/g,'').replace(',','.'));return isNaN(x)?null:x};
+function lerP(){return{margem:pp($('#pMargem').value),fixa:pp($('#pFixa').value),variavel:pp($('#pVar').value)}}
+function prevP(){const v=lerP(),s=(v.margem||0)+(v.fixa||0)+(v.variavel||0);$('#pSoma').textContent=n2(s)+'%';
+  $('#pForm').textContent=s<100?'Margem do pedido = (valor vendido − custo) ÷ valor vendido. Ex.: pedido com custo de R$ 1.000,00 precisa somar pelo menos '+brl(r2(1000/(1-s/100)))+'.':'A soma precisa ficar abaixo de 100%.'}
+['#pMargem','#pFixa','#pVar'].forEach(s=>$(s).addEventListener('input',()=>{$('#pMsg').textContent='';prevP()}));
+$('#pSalvar').onclick=()=>{const v=lerP();const m=$('#pMsg');
+  if([v.margem,v.fixa,v.variavel].some(x=>x==null||x<0)){m.textContent='Preencha os três percentuais.';m.className='pmsg err';return}
+  if(v.margem+v.fixa+v.variavel>=100){m.textContent='A soma precisa ficar abaixo de 100%.';m.className='pmsg err';return}
+  PCT=v;DB.salvarPct();
+  m.textContent='Meta salva: '+n2(soma())+'%. Conferência de pedidos, calculadora e tabela já usam o novo valor.';m.className='pmsg ok';pctUI();if(itens.length)drawRes();calc();drawDir(true)};
+const mgP=p=>p.venda>0?(p.venda-p.custo)/p.venda*100:null;
+function drawDir(semUI){if(!semUI)pctUI();
+  const M=soma(),lim=new Date();lim.setHours(0,0,0,0);lim.setDate(lim.getDate()-(dPer-1));
+  const L=[...SESS,...DEMO].filter(p=>p.dt>=lim&&p.venda>0).sort((a,b)=>b.dt-a.dt);
+  const tv=L.reduce((a,p)=>a+p.venda,0),tc=L.reduce((a,p)=>a+p.custo,0),mg=tv?(tv-tc)/tv*100:null,ab=L.filter(p=>mgP(p)<M).length;
+  $('#dK').innerHTML=`<div><small>Pedidos conferidos</small><b>${L.length}</b></div><div><small>Valor conferido</small><b>${brl(tv).replace(/,\d\d$/,'')}</b></div><div><small>Margem média dos pedidos</small><b class="${mg!=null&&mg<M?'r':'g'}">${mg==null?'—':n2(mg)+'%'}</b><small>meta ${n2(M)}%</small></div><div><small>Pedidos abaixo da meta</small><b class="${ab?'r':'g'}">${ab}</b><small>de ${L.length} pedidos</small></div>`;
+  const V={};L.forEach(p=>{const o=V[p.v]||(V[p.v]={v:0,c:0,n:0,ab:0});o.v+=p.venda;o.c+=p.custo;o.n++;if(mgP(p)<M)o.ab++});
+  const vs=Object.entries(V).map(([v,o])=>({nome:v,...o,mg:(o.v-o.c)/o.v*100})).sort((a,b)=>a.mg-b.mg);
+  const esc2=Math.max(M*1.5,...vs.map(x=>x.mg),1);
+  $('#dVend').innerHTML=vs.map(x=>`<div class="hb"><span>${esc(x.nome)}</span><span class="t"><i style="width:${Math.max(0,x.mg)/esc2*100}%;background:${x.mg>=M?'var(--g6)':'var(--r)'}"></i><em style="left:${M/esc2*100}%"></em></span><span class="v">${n2(x.mg)}%<small>${x.n} pedido(s) · ${x.ab} abaixo</small></span></div>`).join('')||'<div class="vazio">Nenhum pedido no período.</div>';
+  const P={};L.forEach(p=>p.its.forEach(([c,m])=>{if(m<M){const o=P[c]||(P[c]={n:0,s:0});o.n++;o.s+=m}}));
+  const ps=Object.entries(P).map(([c,o])=>({c:+c,n:o.n,m:o.s/o.n})).sort((a,b)=>b.n-a.n||a.m-b.m).slice(0,7);
+  const mp=Math.max(1,...ps.map(x=>x.n));
+  $('#dProd').innerHTML=ps.map(x=>{const t=byCod.get(x.c),nm=t?t.n:String(x.c);return `<div class="hb"><span title="${esc(nm)}" class="el">${esc(nm)}</span><span class="t"><i style="width:${x.n/mp*100}%;background:#d98a00"></i></span><span class="v">${x.n}x<small>margem média ${n2(x.m)}%</small></span></div>`}).join('')||'<div class="vazio">Nenhum item abaixo da meta no período.</div>';
+  const fd=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  $('#dPed').innerHTML=L.slice(0,12).map(p=>{const m=mgP(p),ok=m>=M;return `<tr class="${p.vivo?'vivo':''}"><td>${fd(p.dt)}</td><td>${esc(p.v)}</td><td>${esc(p.cli)}</td><td class="num">${p.it}</td><td class="num">${brl(p.venda)}</td><td class="num" style="font-weight:700;color:${ok?'var(--g7)':'var(--r)'}">${n2(m)}%</td><td><span class="pill ${ok?'p-ok':'p-red'}">${ok?'DENTRO DA META':'ABAIXO DA META'}</span></td><td>${p.exp?'Exportada':'Só conferida'}</td></tr>`}).join('')||'<tr><td colspan="8" class="vazio">Nenhum pedido no período.</td></tr>';
+}
+
+/* calculadora (um item) */
+const cp=$('#cprod');cp.innerHTML=TAB.filter(t=>t.p!=null).map(t=>`<option value="${t.c}">${t.c} · ${esc(t.n)}</option>`).join('');
+let cu='CX';
+$('#cuni').onclick=e=>{const b=e.target.closest('button');if(!b)return;cu=b.dataset.u;document.querySelectorAll('#cuni button').forEach(x=>x.classList.toggle('on',x===b));$('#ckgbox').style.display=cu==='KG'?'block':'none';syncKg();calc()};
+const syncKg=()=>{const k=kgcx[+cp.value];$('#ckg').value=k?String(k).replace('.',','):''};
+cp.onchange=()=>{syncKg();calc()};
+$('#ckg').oninput=()=>{const v=num($('#ckg').value);if(v>0){kgcx[+cp.value]=v;saveKg()}calc()};
+$('#cpreco').oninput=calc;
+function calc(){const o=$('#cout'),pr=num($('#cpreco').value),cod=+cp.value;
+  if(pr==null){o.className='out';o.innerHTML='<div class="t">Digite o preço</div><div class="d">Escolha o produto e digite o preço negociado.</div>';return}
+  const a=avaliar(cod,pr,cu,'');
+  if(a.st==='conf'){o.className='out';o.innerHTML='<div class="t">Informe o kg por caixa</div><div class="d">Para vender em kg, preciso saber quantos kg tem a caixa.</div>';return}
+  const un=cu==='KG'?'por kg':'por caixa';
+  o.className='out '+(a.st==='ok'?'ok':'baixo');
+  o.innerHTML=`<div class="t">${a.st==='ok'?'ACIMA DA META':'ABAIXO DA META'}</div><div class="m"><small>Margem deste item · meta ${n2(soma())}%</small><b>${n2(a.mg)}%</b></div><div class="d">Preço de referência ${un}: <b>${brl(a.ref)}</b>.<br>A meta vale para o pedido inteiro: ${a.st==='ok'?'este item ajuda a compensar itens com margem menor.':'este item precisa ser compensado por outros acima da meta.'}</div>`}
+
+/* tabela */
+function refresh(){byCod.clear();TAB.forEach(t=>byCod.set(t.c,t));
+  TP.length=0;TAB.filter(t=>t.p!=null).forEach(t=>TP.push(t));
+  $('#mProdL').innerHTML=TP.map(t=>`<option value="${t.c} · ${esc(t.n)}">`).join('');
+  const cur=cp.value;cp.innerHTML=TP.map(t=>`<option value="${t.c}">${t.c} · ${esc(t.n)}</option>`).join('');if(byCod.has(+cur))cp.value=cur;
+  saveTab();drawTab();if(itens.length)drawRes();calc();syncKg()}
+function drawTab(){const q=$('#busca').value.trim().toLowerCase(),dir=ehDir();
+  $('#tabEd').style.display=(dir&&DB.pode())?'flex':'none';
+  $('#tabInfo').textContent=dir?'Edite o preço da tabela (ERP) direto na célula. O preço de referência atinge a meta de '+n2(soma())+'%. O vendedor vê só a referência.':'Preço de referência: o item sozinho atinge a meta. A meta vale para o pedido inteiro. Informe o kg por caixa para pedidos em kg.';
+  $('#thead').innerHTML='<tr><th>Cód.</th><th>Produto</th>'+(dir?'<th class="num">Tabela/cx</th>':'')+'<th class="num">Referência/cx</th><th class="num">Kg/cx</th><th class="num">Referência/kg</th>'+(dir?'<th></th>':'')+'</tr>';
+  $('#tbody').innerHTML=TAB.filter(t=>!q||String(t.c).includes(q)||t.n.toLowerCase().includes(q)).map(t=>{const k=kgcx[t.c],rc=refCx(t);
+  return `<tr><td>${t.c}</td><td>${esc(t.n)}</td>${dir?`<td class="num"><input class="mini" data-tp="${t.c}" inputmode="decimal" value="${t.p!=null?String(t.p).replace('.',','):''}" placeholder="—" aria-label="Preço da tabela por caixa"></td>`:''}<td class="num">${brl(rc)}</td><td class="num">${t.p!=null?`<input class="mini" data-tkg="${t.c}" inputmode="decimal" value="${k?String(k).replace('.',','):''}" placeholder="—" aria-label="Kg por caixa">`:''}</td><td class="num">${k&&rc!=null?brl(r2(t.p/k/fator())):'—'}</td>${dir?`<td><button class="btn sec" data-tdel="${t.c}" type="button" title="Remover produto">✕</button></td>`:''}</tr>`}).join('')}
+$('#busca').oninput=drawTab;
+const tmsg=(m,c)=>{const e=$('#tabMsg');e.textContent=m;e.style.color=c==='err'?'#C4211C':'#0A7238'};
+$('#tbody').addEventListener('change',e=>{
+  const i=e.target.closest('[data-tkg]');
+  if(i){const v=num(i.value);if(v>0)kgcx[+i.dataset.tkg]=v;else delete kgcx[+i.dataset.tkg];saveKg();drawTab();if(itens.length)drawRes();calc();return}
+  const p=e.target.closest('[data-tp]');
+  if(p){const t=byCod.get(+p.dataset.tp),v=num(p.value);if(t){t.p=v>0?v:null;refresh();tmsg('Preço salvo.')}}});
+$('#tbody').addEventListener('click',e=>{const d=e.target.closest('[data-tdel]');if(!d)return;const c=+d.dataset.tdel,t=byCod.get(c);
+  if(!t||!confirm('Remover '+t.c+' · '+t.n+' da tabela?'))return;TAB.splice(TAB.indexOf(t),1);refresh();tmsg('Produto removido.')});
+$('#nAdd').onclick=()=>{const c=parseInt($('#nC').value,10),n=$('#nN').value.trim(),p=num($('#nP').value);
+  if(!(c>0)||!n||!(p>0)){tmsg('Informe código, nome e preço.','err');return}
+  const ex=byCod.get(c);if(ex){ex.n=n;ex.p=p}else{TAB.push({c,n,p});TAB.sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'))}
+  $('#nC').value=$('#nN').value=$('#nP').value='';refresh();tmsg(ex?'Produto atualizado.':'Produto adicionado.')};
+$('#tabRst').onclick=async()=>{if(!confirm('Descartar alterações não salvas e recarregar a tabela do banco?'))return;await DB.carregarPrecos();refresh();tmsg('Tabela recarregada do banco.')};
+$('#tabFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null});
+    let hi=rows.findIndex(r=>r&&r.some(x=>/^c[óo]d/i.test(String(x||'').trim())));if(hi<0)throw 0;
+    const h=rows[hi].map(x=>String(x||'').trim().toLowerCase());
+    const ic=h.findIndex(x=>/^c[óo]d/.test(x)),inm=h.findIndex(x=>/produto|descri/.test(x)),ip=h.findIndex(x=>/unit|pre[çc]o|custo|^p\./.test(x));
+    if(ic<0||inm<0||ip<0)throw 0;let ok=0;
+    for(const r of rows.slice(hi+1)){const c=Number(r[ic]);if(!Number.isInteger(c)||c<=0)continue;const n=String(r[inm]||'').trim(),p=num(r[ip]);if(!n||!(p>0))continue;
+      const ex=byCod.get(c);if(ex){ex.n=n;ex.p=p}else{const t={c,n,p};TAB.push(t);byCod.set(c,t)}ok++}
+    TAB.sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'));refresh();tmsg(ok+' produtos importados/atualizados.')}
+  catch(err){tmsg('Não achei as colunas Cód, Produto e P. Unit. na planilha.','err')}};
+
+/* relatórios */
+let rTipo='ped';
+const evIts=its=>its.map(it=>({...it,...avaliar(it.cod,it.pr,it.uni,it.desc)}));
+function ordensRel(){
+  if($('#rSrc').value==='erp')return RELS.map(o=>({nome:o.nome,ped:o.ped,its:evIts(o.its)}));
+  return SESS.filter(a=>a.full&&a.full.length).map(a=>({nome:a.cli||'Pedido',ped:'',its:a.full}))}
+let rDados={cab:[],lin:[],nome:'relatorio'};
+function drawRel(){
+  const dir=ehDir(),O=ordensRel(),M=soma();let cab=[],lin=[],kp=[],info='';
+  const vaz=$('#rSrc').value==='erp'?'Nenhum relatório do ERP carregado. Em Conferir pedido, escolha "Relatório do ERP (PDF)" e solte o PDF.':'Nenhum pedido conferido nesta sessão. Importe ou lance um pedido em Conferir pedido.';
+  if(rTipo==='ped'){
+    cab=['Loja / cliente','Pedido','Itens','Valor','Margem','Meta','Situação','Itens abaixo','Falta para a meta (R$)'];if(dir)cab.splice(4,0,'Custo (tabela)');
+    O.forEach(o=>{const rs=o.its.map(i=>({...i,ex:false})),T=totais(rs),ab=rs.filter(r=>r.st==='fora').length,val=o.its.reduce((a,r)=>a+r.tq*r.pr,0);
+      const l=[o.nome,o.ped||'',o.its.length,r2(val),T.mg==null?null:r2(T.mg),M,T.mg==null?'SEM TABELA':T.ok?'ACIMA DA META':'ABAIXO DA META',ab,T.falta!=null&&T.falta>0?r2(T.falta):0];if(dir)l.splice(4,0,r2(T.custo));lin.push(l)});
+    const iM=dir?5:4,iS=dir?7:6;const tv=lin.reduce((a,l)=>a+l[3],0),ab=lin.filter(l=>l[iS]==='ABAIXO DA META').length,fl=lin.reduce((a,l)=>a+(l[l.length-1]||0),0);
+    kp=[['Pedidos',lin.length],['Valor total',brl(tv)],['Pedidos abaixo da meta',ab,ab?'r':'g'],['Falta somada para a meta',brl(fl),fl?'r':'g']];
+    info='Margem do pedido inteiro contra a meta de '+n2(M)+'%. Itens sem custo (kg/cx ou fora da tabela) não entram no cálculo.';
+  }else if(rTipo==='prod'){
+    cab=['Cód.','Produto','Unid.','Pedidos','Quantidade','Preço médio vendido','Preço de referência','Diferença %','Itens abaixo da meta'];
+    const P=new Map();O.forEach(o=>o.its.forEach(i=>{if(i.ref==null)return;const k=i.cod+'|'+i.uni,p=P.get(k)||{cod:i.cod,desc:i.desc,uni:i.uni,n:0,q:0,v:0,ref:i.ref,ab:0};p.n++;p.q+=i.tq;p.v+=i.tq*i.pr;if(i.st==='fora')p.ab++;P.set(k,p)}));
+    [...P.values()].sort((a,b)=>b.ab-a.ab||b.v-a.v).forEach(p=>{const pm=p.v/p.q;lin.push([p.cod,p.desc,p.uni,p.n,r2(p.q),r2(pm),p.ref,r2((pm-p.ref)/p.ref*100),p.ab])});
+    kp=[['Produtos com referência',lin.length],['Com itens abaixo da meta',lin.filter(l=>l[8]>0).length,'r'],['Preço médio abaixo da referência',lin.filter(l=>l[7]<0).length,'r'],['Pedidos analisados',O.length]];
+    info='Preço médio ponderado pela quantidade contra o preço de referência (em que o item sozinho atinge a meta). Só entram itens com custo.';
+  }else if(rTipo==='fora'){
+    cab=['Cód.','Produto','Unid.','Motivo','Lojas','Quantidade','Valor vendido','Preço médio vendido','Lojas (nomes)'];
+    const P=new Map();O.forEach(o=>o.its.forEach(i=>{if(i.st!=='sem'&&i.st!=='conf')return;const k=i.cod+'|'+i.uni,p=P.get(k)||{cod:i.cod,desc:i.desc,uni:i.uni,st:i.st,L:new Set(),q:0,v:0};p.L.add(o.nome);p.q+=i.tq;p.v+=i.tq*i.pr;P.set(k,p)}));
+    [...P.values()].sort((a,b)=>b.v-a.v).forEach(p=>lin.push([p.cod,p.desc,p.uni,p.st==='sem'?'FORA DA TABELA':'INFORMAR KG/CX',p.L.size,r2(p.q),r2(p.v),r2(p.v/p.q),[...p.L].join(', ')]));
+    const tv=lin.reduce((a,l)=>a+l[6],0),tt=O.reduce((a,o)=>a+o.its.reduce((b,i)=>b+i.tq*i.pr,0),0);
+    kp=[['Produtos sem custo',lin.length,lin.length?'r':'g'],['Valor vendido sem custo',brl(tv),tv?'r':'g'],['% do valor total',tt?n2(tv/tt*100)+'%':'—'],['Pedidos analisados',O.length]];
+    info='Produtos que não entram na margem porque não têm preço na tabela (nem vínculo) ou faltam os kg por caixa. Ordenado pelo valor vendido: cadastre primeiro os de cima.';
+  }else{
+    cab=['Loja / cliente','Pedido','Cód.','Produto','Unid.','Quantidade','Preço vendido','Preço de referência','Margem item','Diferença até a referência (R$)'];
+    O.forEach(o=>o.its.forEach(i=>{if(i.st!=='fora')return;lin.push([o.nome,o.ped||'',i.cod,i.desc,i.uni,r2(i.tq),i.pr,i.ref,r2(i.mg),r2((i.ref-i.pr)*i.tq)])}));
+    lin.sort((a,b)=>b[9]-a[9]);const tot=lin.reduce((a,l)=>a+l[9],0);
+    kp=[['Itens abaixo da meta',lin.length,lin.length?'r':'g'],['Diferença total até a referência',brl(tot),tot?'r':'g'],['Maior diferença',lin.length?brl(lin[0][9]):'—'],['Lojas com itens abaixo',new Set(lin.map(l=>l[0])).size]];
+    info='Cada linha é um item com margem abaixo da meta. A diferença mostra quanto o pedido teria a mais se o item fosse vendido no preço de referência. Como a meta vale para o pedido inteiro, nem todo item abaixo precisa ser corrigido.';
+  }
+  rDados={cab,lin,nome:{ped:'Relatorio pedidos',prod:'Relatorio produtos',itn:'Relatorio itens abaixo da meta',fora:'Relatorio produtos fora da tabela'}[rTipo]};
+  $('#rKpi').innerHTML=kp.map(k=>`<div><small>${k[0]}</small><b class="${k[2]||''}">${k[1]}</b></div>`).join('');
+  $('#rInfo').textContent=lin.length?info:vaz;
+  const num_=v=>typeof v==='number',fm=(v,j)=>v==null||v===''?'—':num_(v)?(/R\$|Valor|Custo|Falta|Diferença até|Preço/.test(cab[j])?brl(v):/%|Margem|Meta/.test(cab[j])?n2(v)+'%':String(v).replace('.',',')):esc(v);
+  $('#rHead').innerHTML='<tr>'+cab.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr>';
+  $('#rBody').innerHTML=lin.map(l=>'<tr>'+l.map((v,j)=>{
+    if(cab[j]==='Situação')return `<td><span class="pill p-${v==='ACIMA DA META'?'ok':v==='SEM TABELA'?'conf':'fora'}">${v}</span></td>`;
+    return `<td class="${num_(v)?'num':''}">${fm(v,j)}</td>`}).join('')+'</tr>').join('')||`<tr><td colspan="${cab.length}" class="vazio">${vaz}</td></tr>`;
+  $('#rXls').disabled=!lin.length}
+$('#rSrc').onchange=drawRel;
+$('#rTipo').onclick=e=>{const b=e.target.closest('button');if(!b)return;rTipo=b.dataset.r;document.querySelectorAll('#rTipo button').forEach(x=>x.classList.toggle('on',x===b));drawRel()};
+$('#rXls').onclick=async()=>{const {cab,lin,nome}=rDados;if(!lin.length)return;
+  const ws=XLSX.utils.aoa_to_sheet([cab,...lin]);ws['!cols']=cab.map((c,j)=>({wch:Math.min(40,Math.max(c.length+2,...lin.slice(0,50).map(l=>String(l[j]??'').length+2)))}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Relatorio');
+  const blob=new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]);const hj=new Date(),dd=String(hj.getDate()).padStart(2,'0')+'-'+String(hj.getMonth()+1).padStart(2,'0')+'-'+hj.getFullYear();
+  const fn=nome+' '+dd+'.xlsx',m=$('#rMsg');
+  try{if(dl){await dl.save({filename:fn,data:blob})}else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}m.textContent='Excel gerado: '+fn;m.className='msg ok'}
+  catch(err){m.textContent=err&&err.code==='declined'?'Download cancelado.':'Não foi possível gerar o Excel.';m.className='msg err'}};
+
+/* suporte: verificações e pendências */
+const ERROS=[];window.addEventListener('error',e=>ERROS.push((e.message||'erro')+(e.lineno?' (linha '+e.lineno+')':'')));
+window.addEventListener('unhandledrejection',e=>ERROS.push('Promessa recusada: '+((e.reason&&e.reason.message)||e.reason)));
+let SUP=[];
+/* produtos cujo preço da tabela NÃO é por caixa (confirmado pelo David) */
+const PUNI={150:'unidade',146:'unidade',29:'unidade',77:'peça',812:'kg'};
+function verificar(){const L=[],add=(st,t,d,f)=>L.push({st,t,d,f:f||''});
+  const M=soma(),ptab=TAB.filter(t=>t.p==null),pkg=TAB.filter(t=>t.p!=null&&!kgcx[t.c]);
+  /* tabela */
+  add(ptab.length?'pend':'ok','Produtos da tabela sem preço',ptab.length?ptab.length+' produto(s): '+ptab.map(t=>t.c+' '+t.n).join(', '):'Todos os produtos têm preço.',ptab.length?'Informar o preço na aba Tabela de preços (usuário diretoria) ou tirar o produto.':'');
+  add(pkg.length?'pend':'ok','Kg por caixa não informado',pkg.length?pkg.length+' de '+TAB.filter(t=>t.p!=null).length+' produtos não têm kg/cx: '+pkg.slice(0,12).map(t=>t.c+' '+t.n).join(', ')+(pkg.length>12?'…':''):'Todos os produtos têm kg/cx.',pkg.length?'Sem isso, item vendido em KG fica "INFORMAR KG/CX" e não entra na margem. Informar na aba Tabela de preços.':'');
+  const sus=TAB.filter(t=>t.p!=null&&t.p<20&&!PUNI[t.c]);
+  if(sus.length)add('aten','Preço da tabela muito baixo (unidade ou caixa?)',sus.map(t=>t.c+' '+t.n+' R$ '+n2(t.p)).join(', '),'Se o preço é por UNIDADE/maço e o pedido vem em UN, confira se o ERP lança por unidade ou por caixa. Pedido em UN usa o preço da tabela como preço da unidade.');
+  try{if(localStorage.getItem('tabfull'))add('pend','Tabela alterada neste navegador','A tabela foi editada e está salva só neste navegador (não vale para outros vendedores).','Para valer para todos, o preço precisa vir do ERP (view do SQL Server).')}catch(e){}
+  /* pedido em tela */
+  if(orig&&itens.length){const rs=avaliarTodos().filter(r=>!r.ex);
+    const sem=rs.filter(r=>r.st==='sem'),conf=rs.filter(r=>r.st==='conf');
+    add(sem.length?'aten':'ok','Pedido em tela: itens fora da tabela',sem.length?sem.map(r=>r.cod+' '+r.desc).join(', '):'Todos os itens do pedido estão na tabela.',sem.length?'Cadastrar o produto na tabela de preços ou conferir o código.':'');
+    add(conf.length?'aten':'ok','Pedido em tela: itens em KG sem kg/cx',conf.length?conf.map(r=>r.cod+' '+r.desc).join(', '):'Nenhum.',conf.length?'Informar o kg por caixa (campo na linha do item).':'');
+    if(orig.manual){const f=[];if(!$('#mCnpj').value.replace(/\D/g,''))f.push('CNPJ');if(!$('#mLoja').value.trim())f.push('código da loja');if(!$('#mNome').value.trim())f.push('nome da loja');
+      add(f.length?'aten':'ok','Pedido em tela: cabeçalho da planilha',f.length?'Faltam: '+f.join(', ')+'.':'CNPJ, código e nome da loja preenchidos.',f.length?'Sem isso o ERP não liga o pedido ao cliente na importação.':'')}
+  }else add('pend','Pedido em tela','Nenhum pedido aberto para verificar.','Importe ou lance um pedido e clique em Atualizar.');
+  /* relatório do ERP */
+  if(RELS.length){const fora=new Map(),vl=new Map();RELS.forEach(o=>evIts(o.its).forEach(i=>{if(i.st==='sem'||i.st==='conf'){fora.set(i.cod,i.desc);vl.set(i.cod,(vl.get(i.cod)||0)+i.tq*i.pr)}}));
+    add(fora.size?'aten':'ok','Relatório do ERP: produtos sem preço na tabela',fora.size?fora.size+' produto(s) (R$ '+n2([...vl.values()].reduce((a,b)=>a+b,0))+' vendidos), do maior valor para o menor: '+[...fora].sort((a,b)=>vl.get(b[0])-vl.get(a[0])).map(([c,d])=>c+' '+d+' R$ '+n2(vl.get(c))).join(', '):'Todos os produtos do relatório estão na tabela.',fora.size?'Esses itens ficam fora do cálculo da margem. Cadastrar na tabela de preços.':'')}
+  /* meta */
+  add(soma()===23?'pend':'ok','Meta da diretoria',(soma()===23?'Ainda é o valor padrão (10% + 8% + 5% = 23%).':'Meta definida: '+n2(soma())+'%.'),soma()===23?'A diretoria precisa confirmar margem, despesa fixa e despesa variável (aba Diretoria).':'');
+  /* erros */
+  add(ERROS.length?'aten':'ok','Erros do sistema nesta sessão',ERROS.length?ERROS.slice(-5).join(' | '):'Nenhum erro registrado.',ERROS.length?'Copiar para o Claude para corrigir.':'');
+  return L}
+const PEND=[
+ ['pend','Custo das bandejas','O custo vem do PREÇO DA CAIXA da Tabela de preços: preço da caixa ÷ (kg da caixa ÷ kg da bandeja) + R$ 1,00 de taxa fixa (gramas e taxa da planilha bandeja_preco_1.xlsx). Caixa usada: Beterraba e Cenoura = tipo A; Tomate Italiano 43 = 46; Sweet Grape 73 e Cereja 33 = Tomate Cereja 186; Pimenta Vermelha 126 = Pimenta Ardida 30; Aipim e Mandioquinha = 159. Sem bandeja equivalente na tabela: Maxixe 118, Pimentão Misto 60, 58, 145 e 1476.','Confirmar a caixa de cada bandeja (principalmente Beterraba, Cenoura e Tomate).'],
+ ['pend','Vínculos de produtos usados no cálculo','Repolho Verde Kilo (138) usa o preço do Repolho Verde Caixa (39), caixa de 20 kg; Repolho Roxo Kilo (122) usa o Roxo Caixa (40), caixa de 14 kg; Pimenta Vermelha (142) usa a Pimenta Ardida (30); Tomate 18kg (13) usa o 46; Tomate Longa Vida 18kg (48) usa o 42. Kg por caixa pré-preenchido: 39 = 20, 40 = 14, 46 = 20. Vieram da conversa do Foco de Venda.','Confirmar. Tomate Italiano 18kg (13) usa 90% do preço do 46 (caixa de 18 kg; 330 vira 297) e Tomate Longa Vida 18kg (48) usa 90% do 42 (caixa de 18 kg).'],
+ ['pend','Código D1 da planilha do ERP','Não sabemos o que significa o "98" do modelo Carrefour. Hoje o campo é opcional e vai vazio.','Testar a importação no ERP sem D1; se recusar, descobrir o significado com quem criou a planilha.'],
+ ['pend','O ERP aceita o .xlsx exportado?','O download só gera .xlsx (o .xlsm do modelo perde as macros) e o pedido lançado à mão sai sem a formatação original.','Importar uma planilha exportada no ERP e avisar o resultado.'],
+ ['pend','Preços do ERP (SQL Server)','A tabela de preços e o custo (última compra + média ponderada do estoque) ainda são de exemplo.','Criar as views da empresa 503 e ligar a calculadora.'],
+ ['pend','Desconto, devolução e frete por cliente','Percentuais do mês anterior ainda não entram na conta.','Depende das views; hoje só vale margem + despesa fixa + despesa variável.'],
+ ['pend','Login por vendedor e gravação dos pedidos','Qualquer usuário entra e os pedidos ficam só na sessão. A aba Diretoria e os Relatórios usam dados de exemplo/sessão.','Precisa de servidor/banco; sem isso não há histórico.'],
+ ['pend','Cadastro de clientes','Lista de 5 clientes de exemplo; CNPJs de exemplo (exceto o do Carrefour).','Trazer clientes, CNPJ e código da loja do ERP.'],
+ ['pend','Painel de lucro dos pedidos vendidos (só diretoria)','Ideia já explicada; ainda não construída.','Depende das views de vendas do ERP.'],
+ ['pend','Tabela de Preços online (Marcos Kioto)','Página separada; vendedores precisam de conta Claude e o compartilhamento é feito pelo dono.','Definir quem libera as tabelas e se os vendedores terão acesso.']];
+function drawSup(){SUP=verificar();const n=s=>SUP.filter(x=>x.st===s).length;
+  $('#supKpi').innerHTML=`<div><small>Precisa de atenção</small><b class="${n('aten')?'r':'g'}">${n('aten')}</b></div><div><small>Pendências</small><b>${n('pend')}</b></div><div><small>Verificações OK</small><b class="g">${n('ok')}</b></div><div><small>Pendências do projeto</small><b>${PEND.length}</b></div>`;
+  const lab={aten:'ATENÇÃO',pend:'PENDENTE',ok:'OK'},it=x=>`<div class="si"><span class="pill p-${x[0]==='ok'?'okk':x[0]}">${lab[x[0]]}</span><div><b>${esc(x[1])}</b><p>${esc(x[2])}</p>${x[3]?`<p class="do">→ ${esc(x[3])}</p>`:''}</div></div>`;
+  $('#supLista').innerHTML=`<div class="card res sg"><h4>Verificações automáticas</h4>${SUP.map(x=>it([x.st,x.t,x.d,x.f])).join('')}</div><div class="card res sg"><h4>Pendências do projeto</h4>${PEND.map(it).join('')}</div>`}
+$('#supAtu').onclick=()=>{drawSup();const m=$('#supMsg');m.textContent='Atualizado.';m.className='msg ok'};
+$('#supCopia').onclick=async()=>{const lab={aten:'ATENÇÃO',pend:'PENDENTE',ok:'OK'};
+  const t='RELATÓRIO DE SUPORTE · Calculadora de Margem · '+new Date().toLocaleString('pt-BR')+'\nMeta: '+n2(soma())+'%\n\nVERIFICAÇÕES\n'+SUP.map(x=>'['+lab[x.st]+'] '+x.t+': '+x.d+(x.f?' → '+x.f:'')).join('\n')+'\n\nTABELA ATUAL (código | produto | preço | kg por caixa)\n'+TAB.map(x=>x.c+' | '+x.n+' | '+(x.p==null?'—':x.p)+' | '+(kgcx[x.c]||'—')).join('\n')+'\n\nPENDÊNCIAS DO PROJETO\n'+PEND.map(x=>'['+lab[x[0]]+'] '+x[1]+': '+x[2]+' → '+x[3]).join('\n');
+  const m=$('#supMsg');try{await navigator.clipboard.writeText(t);m.textContent='Copiado. Cole na conversa com o Claude.';m.className='msg ok'}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();m.textContent=ok?'Copiado. Cole na conversa com o Claude.':'Não consegui copiar. Selecione e copie manualmente.';m.className='msg '+(ok?'ok':'err')}};
+/* Enter desce para o campo de baixo, como no Excel (Shift+Enter sobe) */
+const focoSel=el=>{if(!el)return;el.focus();try{el.select&&el.select()}catch(e){}};
+const visivel=el=>el&&!el.disabled&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
+function moveCol(box,attr,i,up){const lst=[...box.querySelectorAll('['+attr+']')],ix=lst.indexOf(i),me=i.getAttribute(attr);
+  const viz=(up?lst.slice(0,ix).reverse():lst.slice(ix+1)).find(x=>x.getAttribute(attr)!==me);const nx=viz?viz.getAttribute(attr):null;
+  i.blur();/* grava o valor (o change pode redesenhar a tabela) */
+  if(nx!=null)focoSel(box.querySelector('['+attr+'="'+CSS.escape(nx)+'"]'))}
+[['#tbody',['data-tp','data-tkg']],['#resumo',['data-kg']]].forEach(([b,attrs])=>$(b).addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing)return;const a=attrs.find(x=>e.target.hasAttribute(x));if(!a)return;
+  e.preventDefault();e.stopPropagation();moveCol($(b),a,e.target,e.shiftKey)}));
+const SEQ=[['#mCli','#mCnpj','#mLoja','#mNome','#mD1','#mProd','#mUni','#mKg','#mQtd','#mPr'],['#pMargem','#pFixa','#pVar'],['#cprod','#ckg','#cpreco']].map(l=>l.map(s=>$(s)));
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;
+  for(const l of SEQ){const ix=l.indexOf(e.target);if(ix<0)continue;
+    const nx=e.shiftKey?null:l.slice(ix+1).find(visivel);
+    if(nx){e.preventDefault();focoSel(nx)}
+    return}});
+drawTab();
+}
+</script>
+</body>
+</html>

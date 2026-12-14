@@ -1,0 +1,6 @@
+# nunca subir preços, custos, senhas ou chaves
+supabase/03_carga_*.sql
+*.env
+.env*
+login_sql.bat
+sync/config.local.*
