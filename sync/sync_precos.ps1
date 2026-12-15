@@ -16,7 +16,7 @@ try {
 
   # pré-teste da chave e das tabelas
   function Status($h, $caminho) {
-    try { $x = Invoke-WebRequest -UseBasicParsing -Method Get -Uri ($base + $caminho) -Headers $h; return [string][int]$x.StatusCode }
+    try { $x = Invoke-WebRequest -UseBasicParsing -UserAgent 'calculadora-sync/1.0' -Method Get -Uri ($base + $caminho) -Headers $h; return [string][int]$x.StatusCode }
     catch {
       $c = ''; if ($_.Exception.Response) { $c = [string][int]$_.Exception.Response.StatusCode } else { $c = $_.Exception.Message }
       $d = ''; if ($_.ErrorDetails -and $_.ErrorDetails.Message) { $d = ' ' + $_.ErrorDetails.Message }
@@ -30,7 +30,7 @@ try {
   function Enviar($metodo, $url, $corpo, $extra) {
     $h = @{} + $hdr
     if ($extra) { foreach ($k in $extra.Keys) { $h[$k] = $extra[$k] } }
-    $params = @{ Method = $metodo; Uri = $url; Headers = $h; ContentType = 'application/json; charset=utf-8' }
+    $params = @{ Method = $metodo; Uri = $url; Headers = $h; UserAgent = 'calculadora-sync/1.0'; ContentType = 'application/json; charset=utf-8' }
     if ($null -ne $corpo) { $params['Body'] = [System.Text.Encoding]::UTF8.GetBytes($corpo) }
     Invoke-RestMethod @params | Out-Null
   }
