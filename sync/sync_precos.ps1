@@ -12,7 +12,21 @@ try {
   $base = $cfg.supabaseUrl.TrimEnd('/') + '/rest/v1'
   $chave = ([string]$cfg.supabaseSecretKey).Trim().Trim('.')
   Log ('Chave secreta: {0} caracteres, comeca com sb_secret_: {1}' -f $chave.Length, $chave.StartsWith('sb_secret_'))
-  $hdr = @{ 'apikey' = ([string]$cfg.supabaseSecretKey).Trim().Trim('.') }
+  $hdr = @{ 'apikey' = $chave }
+
+  # pré-teste da chave: tenta só com apikey e depois com apikey + Authorization
+  function Status($h) {
+    try { $x = Invoke-WebRequest -UseBasicParsing -Method Get -Uri ($base + '/tabelas_preco?select=codigo&limit=1') -Headers $h; return [int]$x.StatusCode }
+    catch { if ($_.Exception.Response) { return [int]$_.Exception.Response.StatusCode } else { return $_.Exception.Message } }
+  }
+  $s1 = Status $hdr
+  Log ('Teste Supabase (so apikey): ' + $s1)
+  if ($s1 -ne 200) {
+    $h2 = @{ 'apikey' = $chave; 'Authorization' = ('Bearer ' + $chave) }
+    $s2 = Status $h2
+    Log ('Teste Supabase (apikey + Authorization): ' + $s2)
+    if ($s2 -eq 200) { $hdr = $h2 }
+  }
 
   function Enviar($metodo, $url, $corpo, $extra) {
     $h = @{} + $hdr
