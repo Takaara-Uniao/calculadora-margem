@@ -10,6 +10,8 @@ function Log($m) { $l = '{0} {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $
 try {
   $cfg = Get-Content (Join-Path $pasta 'config.local.json') -Raw -Encoding UTF8 | ConvertFrom-Json
   $base = $cfg.supabaseUrl.TrimEnd('/') + '/rest/v1'
+  $chave = ([string]$cfg.supabaseSecretKey).Trim().Trim('.')
+  Log ('Chave secreta: {0} caracteres, comeca com sb_secret_: {1}' -f $chave.Length, $chave.StartsWith('sb_secret_'))
   $hdr = @{ 'apikey' = ([string]$cfg.supabaseSecretKey).Trim().Trim('.') }
 
   function Enviar($metodo, $url, $corpo, $extra) {
@@ -92,6 +94,7 @@ WHERE i.CodTabelaEnt = @cod
 }
 catch {
   $det = ''
+  if ($_.ErrorDetails -and $_.ErrorDetails.Message) { $det = ' | ' + $_.ErrorDetails.Message }
   try { if ($_.Exception.Response) { $sr = New-Object System.IO.StreamReader($_.Exception.Response.GetResponseStream()); $det = ' | ' + $sr.ReadToEnd() } } catch {}
   Log ('ERRO: ' + $_.Exception.Message + $det)
   exit 1
