@@ -14,6 +14,7 @@ A meta vale para o **pedido inteiro** (margem + despesa fixa + despesa variável
 - `supabase/01_estrutura.sql`: tabelas e regras de segurança (RLS).
 - `supabase/02_vinculos_bandejas.sql`: vínculos de produtos e bandejas (sem preços).
 - `supabase/03_usuarios_no_app.sql`: funções para criar/trocar senha/desativar/excluir usuários dentro do app (aba "Usuários").
+- `supabase/06_data_tabela.sql`: data da tabela de preço (automática ao gravar preços; o administrador pode corrigir).
 - `supabase/04_primeiro_administrador.sql`: cria só o primeiro administrador (troque e-mail/senha antes; não suba a senha ao GitHub).
 - `supabase/03_carga_*.sql`: carga de preços, **fica só no seu PC** (está no `.gitignore`).
 

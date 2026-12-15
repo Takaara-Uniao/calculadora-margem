@@ -101,7 +101,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(3vw,14px) 40px}
 </svg>
 </span>
       <h2>Calculadora de margem<small>União Distribuidora · tabela de preços que o vendedor deve seguir</small></h2>
-      <div class="who"><label style="font-size:13px">Tabela <select id="selTab" class="inp" style="width:auto;padding:4px 8px;margin-left:4px"></select></label><span id="dbmsg" style="font-size:12px;opacity:.9"></span><span id="nome"></span><button id="sair">Sair</button></div>
+      <div class="who"><label style="font-size:13px">Tabela <select id="selTab" class="inp" style="width:auto;padding:4px 8px;margin-left:4px"></select></label><span id="tabData" style="font-size:12px;padding:3px 8px;border-radius:8px"></span><span id="dbmsg" style="font-size:12px;opacity:.9"></span><span id="nome"></span><button id="sair">Sair</button></div>
     </div>
     <nav class="tabs" id="tabs">
       <button data-v="sup" id="tabSup" hidden>Suporte</button>
@@ -242,6 +242,7 @@ tr.fora td{background:#fff6e5}
 </section>
 
 <section class="view on" id="v-pedido">
+  <div id="avisoData" hidden style="background:#fdecea;color:#c4211c;border:1px solid #f3b8b4;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:600"></div>
   <div class="modo" id="modo" role="tablist"><button data-m="imp" class="on">Importar planilha</button><button data-m="man">Lançar item a item</button><button data-m="rel">Relatório do ERP (PDF)</button></div>
   <div class="card imp">
     <div class="man" id="man" hidden>
@@ -381,7 +382,7 @@ tr.fora td{background:#fff6e5}
       <button class="btn" id="nAdd" type="button">Adicionar produto</button>
       <label class="btn sec" style="cursor:pointer">Importar tabela (.xlsx)<input type="file" id="tabFile" accept=".xlsx,.xls" hidden></label>
       <button class="btn sec" id="tabRst" type="button">Restaurar original</button>
-      <span id="tabMsg"></span>
+      <label style="font-size:13px">Data da tabela <input type="date" id="tabDataIn" class="inp" style="width:auto;height:40px;margin-left:4px"></label><span id="tabMsg"></span>
     </div>
     <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
   </div>
@@ -423,10 +424,24 @@ $('#sair').onclick=async()=>{await DB.sair();$('#app').style.display='none';$('#
 /* ===== banco de dados (Supabase) ===== */
 const DB=(()=>{
   const sb=supabase.createClient('https://ejczzkbpbwiujccksjmw.supabase.co','sb_publishable_Ab8PMUR_wJCBJGVbh7gf9A_iG7D04LB');
-  let perfil=null,tabela='MERCADOS',dbCods=new Set(),tmr=null,ult='',carregando=false,pode=false;
+  let datas={},perfil=null,tabela='MERCADOS',dbCods=new Set(),tmr=null,ult='',carregando=false,pode=false;
   const msg=(t,erro)=>{const e=$('#dbmsg');if(!e)return;e.textContent=t||'';e.style.color=erro?'#ffd0cc':''};
   const hora=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   const sig=()=>JSON.stringify([TAB.map(t=>[t.c,t.n,t.p]),TAB.map(t=>kgcx[t.c]||null)]);
+  const fmtD=d=>d?d.split('-').reverse().join('/'):'sem data';
+  const hojeSP=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
+  function mostraData(){
+    const d=datas[tabela],ok=d===hojeSP(),e=$('#tabData');
+    if(e){e.textContent='Tabela de '+fmtD(d)+(ok?' · de hoje':' · DESATUALIZADA');e.style.background=ok?'rgba(255,255,255,.18)':'#c4211c';e.style.color='#fff'}
+    const i=$('#tabDataIn');if(i&&document.activeElement!==i)i.value=d||'';
+    const a=$('#avisoData');if(a){a.hidden=ok;a.textContent='Atenção: a tabela de preços é de '+fmtD(d)+', não é a de hoje. Confira com o Suporte antes de passar o preço ao cliente.'}
+  }
+  async function salvarData(v){
+    if(!v||!pode)return;
+    const {error}=await sb.from('tabelas_preco').update({data_vigencia:v}).eq('codigo',tabela);
+    if(error){msg('Erro ao salvar a data: '+error.message,true);return}
+    datas[tabela]=v;mostraData();msg('Data da tabela salva '+hora());
+  }
   async function carregarPrecos(){
     carregando=true;
     try{
@@ -439,7 +454,7 @@ const DB=(()=>{
     carregando=false;
   }
   async function carregarRegras(){
-    const [c,v,b,t]=await Promise.all([sb.from('config').select('chave,valor'),sb.from('vinculos').select('*'),sb.from('bandejas').select('*'),sb.from('tabelas_preco').select('codigo,nome').order('ordem')]);
+    const [c,v,b,t]=await Promise.all([sb.from('config').select('chave,valor'),sb.from('vinculos').select('*'),sb.from('bandejas').select('*'),sb.from('tabelas_preco').select('codigo,nome,data_vigencia').order('ordem')]);
     (c.data||[]).forEach(x=>{if(x.chave==='percentuais'&&x.valor)PCT={margem:+x.valor.margem||0,fixa:+x.valor.fixa||0,variavel:+x.valor.variavel||0};if(x.chave==='taxa_bandeja')TAXA_BD=+x.valor||0});
     Object.keys(VINC).forEach(k=>delete VINC[k]);
     (v.data||[]).forEach(x=>{const o={p:x.cod_base};if(+x.kg>0)o.kg=+x.kg;if(+x.fator!==1)o.f=+x.fator;VINC[x.cod]=o});
@@ -447,7 +462,7 @@ const DB=(()=>{
     (b.data||[]).forEach(x=>{BAND[x.cod]={g:x.gramas,kg:+x.kg_cx,p:x.cod_base}});
     const sel=$('#selTab');sel.innerHTML=(t.data||[]).map(x=>`<option value="${x.codigo}">${esc(x.nome)}</option>`).join('');
     if(!(t.data||[]).some(x=>x.codigo===tabela))tabela=(t.data&&t.data[0]&&t.data[0].codigo)||tabela;
-    sel.value=tabela;
+    sel.value=tabela;datas={};(t.data||[]).forEach(x=>datas[x.codigo]=x.data_vigencia);mostraData();
   }
   async function gravar(){
     if(carregando||sig()===ult)return;
@@ -457,7 +472,7 @@ const DB=(()=>{
     if(r.error){console.error(r.error);msg('Não salvou: '+r.error.message,true);return}
     const atuais=new Set(TAB.map(t=>t.c)),fora=[...dbCods].filter(c=>!atuais.has(c));
     if(fora.length){r=await sb.from('precos').delete().eq('tabela',tabela).in('cod',fora);if(r.error){msg('Não removeu: '+r.error.message,true);return}}
-    dbCods=atuais;ult=sig();msg('Salvo às '+hora());
+    dbCods=atuais;ult=sig();datas[tabela]=hojeSP();mostraData();msg('Salvo às '+hora());
   }
   saveTab=saveKg=()=>{if(carregando)return;clearTimeout(tmr);tmr=setTimeout(gravar,900)};
   async function salvarPct(){
@@ -506,9 +521,10 @@ const DB=(()=>{
     else if(a==='del'){if(!confirm('Excluir o usuário '+b.dataset.nome+'? Não pode ser desfeito.'))return;if(await rpcMsg('admin_excluir_usuario',{p_id:id},'Usuário excluído.'))usuarios()}
   };
   async function sair(){try{await sb.auth.signOut()}catch(e){}perfil=null;pode=false;msg('')}
-  $('#selTab').onchange=async()=>{tabela=$('#selTab').value;clearTimeout(tmr);await carregarPrecos();refresh()};
+  $('#tabDataIn').onchange=e=>salvarData(e.target.value);
+  $('#selTab').onchange=async()=>{tabela=$('#selTab').value;mostraData();clearTimeout(tmr);await carregarPrecos();refresh()};
   sb.auth.getSession().then(({data})=>{if(data&&data.session&&data.session.user)iniciar(data.session.user)});
-  return{entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
+  return{salvarData,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
 })();
 
 /* abas */
