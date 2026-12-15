@@ -101,7 +101,7 @@ main{max-width:1180px;margin:0 auto;padding:20px max(3vw,14px) 40px}
 </svg>
 </span>
       <h2>Calculadora de margem<small>União Distribuidora · tabela de preços que o vendedor deve seguir</small></h2>
-      <div class="who"><label style="font-size:13px">Tabela <select id="selTab" class="inp" style="width:auto;padding:4px 8px;margin-left:4px"></select></label><span id="tabData" style="font-size:12px;padding:3px 8px;border-radius:8px"></span><span id="dbmsg" style="font-size:12px;opacity:.9"></span><span id="nome"></span><button id="sair">Sair</button></div>
+      <div class="who"><label style="font-size:13px">Tabela <select id="selTab" class="inp" style="width:auto;padding:4px 8px;margin-left:4px"></select></label><input type="date" id="selDia" class="inp" style="width:auto;height:38px;padding:0 8px;margin-right:6px" title="Dia da tabela"><span id="tabData" style="font-size:12px;padding:3px 8px;border-radius:8px"></span><span id="dbmsg" style="font-size:12px;opacity:.9"></span><span id="nome"></span><button id="sair">Sair</button></div>
     </div>
     <nav class="tabs" id="tabs">
       <button data-v="sup" id="tabSup" hidden>Suporte</button>
@@ -424,17 +424,27 @@ $('#sair').onclick=async()=>{await DB.sair();$('#app').style.display='none';$('#
 /* ===== banco de dados (Supabase) ===== */
 const DB=(()=>{
   const sb=supabase.createClient('https://ejczzkbpbwiujccksjmw.supabase.co','sb_publishable_Ab8PMUR_wJCBJGVbh7gf9A_iG7D04LB');
-  let datas={},perfil=null,tabela='MERCADOS',dbCods=new Set(),tmr=null,ult='',carregando=false,pode=false;
+  let dia='',fonte='manual',erp=null,datas={},perfil=null,tabela='MERCADOS',dbCods=new Set(),tmr=null,ult='',carregando=false,pode=false;
   const msg=(t,erro)=>{const e=$('#dbmsg');if(!e)return;e.textContent=t||'';e.style.color=erro?'#ffd0cc':''};
   const hora=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   const sig=()=>JSON.stringify([TAB.map(t=>[t.c,t.n,t.p]),TAB.map(t=>kgcx[t.c]||null)]);
   const fmtD=d=>d?d.split('-').reverse().join('/'):'sem data';
   const hojeSP=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Sao_Paulo'});
   function mostraData(){
-    const d=datas[tabela],ok=d===hojeSP(),e=$('#tabData');
-    if(e){e.textContent='Tabela de '+fmtD(d)+(ok?' · de hoje':' · DESATUALIZADA');e.style.background=ok?'rgba(255,255,255,.18)':'#c4211c';e.style.color='#fff'}
-    const i=$('#tabDataIn');if(i&&document.activeElement!==i)i.value=d||'';
-    const a=$('#avisoData');if(a){a.hidden=ok;a.textContent='Atenção: a tabela de preços é de '+fmtD(d)+', não é a de hoje. Confira com o Suporte antes de passar o preço ao cliente.'}
+    const hoje=hojeSP(),e=$('#tabData'),a=$('#avisoData');
+    let txt,ok,aviso='';
+    if(fonte==='erp'&&erp){
+      ok=dia===hoje;
+      txt='Tabela do ERP · '+fmtD(erp.valido_ini)+' a '+fmtD(erp.valido_fim)+(ok?'':' · vendo '+fmtD(dia));
+      if(!ok)aviso='Você está vendo a tabela de '+fmtD(dia)+', não a de hoje ('+fmtD(hoje)+').';
+    }else{
+      ok=false;txt='Sem tabela do ERP para '+fmtD(dia||hoje);
+      aviso='Não há tabela do ERP válida para '+fmtD(dia||hoje)+'. Os preços mostrados são da tabela manual (de '+fmtD(datas[tabela])+'). Confira com o Suporte.';
+    }
+    if(e){e.textContent=txt;e.style.background=(fonte==='erp'&&dia===hoje)?'rgba(255,255,255,.18)':'#c4211c';e.style.color='#fff'}
+    if(a){a.hidden=!aviso;a.textContent=aviso?'Atenção: '+aviso:''}
+    const i=$('#tabDataIn');if(i&&document.activeElement!==i)i.value=datas[tabela]||'';
+    const s=$('#selDia');if(s&&document.activeElement!==s)s.value=dia||hoje;
   }
   async function salvarData(v){
     if(!v||!pode)return;
@@ -445,13 +455,27 @@ const DB=(()=>{
   async function carregarPrecos(){
     carregando=true;
     try{
-      const {data,error}=await sb.from('precos').select('cod,produto,preco,kg_cx').eq('tabela',tabela).order('produto');
-      if(error)throw error;
+      if(!dia)dia=hojeSP();
+      const te=await sb.from('tabelas_erp').select('cod_erp,descricao,valido_ini,valido_fim').eq('linha',tabela).lte('valido_ini',dia).gte('valido_fim',dia).order('cod_erp',{ascending:false}).limit(1);
+      if(te.error)throw te.error;
+      const kq=await sb.from('produtos_kg').select('cod,kg_cx').range(0,4999);
+      if(kq.error)throw kq.error;
       TAB.length=0;dbCods=new Set();Object.keys(kgcx).forEach(k=>delete kgcx[k]);
-      data.forEach(r=>{TAB.push({c:r.cod,n:r.produto,p:r.preco==null?null:+r.preco});dbCods.add(r.cod);if(+r.kg_cx>0)kgcx[r.cod]=+r.kg_cx});
+      (kq.data||[]).forEach(r=>{if(+r.kg_cx>0)kgcx[r.cod]=+r.kg_cx});
+      if(te.data&&te.data[0]){
+        fonte='erp';erp=te.data[0];
+        const pr=await sb.from('precos_erp').select('cod,produto,preco').eq('cod_erp',erp.cod_erp).range(0,4999);
+        if(pr.error)throw pr.error;
+        (pr.data||[]).forEach(r=>{TAB.push({c:r.cod,n:r.produto,p:r.preco==null?null:+r.preco});dbCods.add(r.cod)});
+      }else{
+        fonte='manual';erp=null;
+        const {data,error}=await sb.from('precos').select('cod,produto,preco,kg_cx').eq('tabela',tabela).order('produto');
+        if(error)throw error;
+        data.forEach(r=>{TAB.push({c:r.cod,n:r.produto,p:r.preco==null?null:+r.preco});dbCods.add(r.cod);if(+r.kg_cx>0&&!kgcx[r.cod])kgcx[r.cod]=+r.kg_cx});
+      }
       TAB.sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'));ult=sig();
     }catch(err){console.error(err);msg('Erro ao ler a tabela',true)}
-    carregando=false;
+    carregando=false;mostraData();
   }
   async function carregarRegras(){
     const [c,v,b,t]=await Promise.all([sb.from('config').select('chave,valor'),sb.from('vinculos').select('*'),sb.from('bandejas').select('*'),sb.from('tabelas_preco').select('codigo,nome,data_vigencia').order('ordem')]);
@@ -467,8 +491,13 @@ const DB=(()=>{
   async function gravar(){
     if(carregando||sig()===ult)return;
     if(!pode){msg('Só o Administrador/Suporte salva a tabela',true);return}
+    const codes=TAB.map(t=>t.c),com=codes.filter(c=>kgcx[c]>0),sem=codes.filter(c=>!(kgcx[c]>0));
+    let r;
+    if(com.length){r=await sb.from('produtos_kg').upsert(com.map(c=>({cod:c,kg_cx:kgcx[c],atualizado_em:new Date().toISOString()})),{onConflict:'cod'});if(r.error){msg('Não salvou o kg: '+r.error.message,true);return}}
+    if(sem.length){r=await sb.from('produtos_kg').delete().in('cod',sem);if(r.error){msg('Não salvou o kg: '+r.error.message,true);return}}
+    if(fonte==='erp'){ult=sig();msg('Kg/cx salvo às '+hora());return}
     const rows=TAB.map(t=>({tabela,cod:t.c,produto:t.n,preco:t.p,kg_cx:kgcx[t.c]>0?kgcx[t.c]:null,atualizado_em:new Date().toISOString()}));
-    let r=await sb.from('precos').upsert(rows,{onConflict:'tabela,cod'});
+    r=await sb.from('precos').upsert(rows,{onConflict:'tabela,cod'});
     if(r.error){console.error(r.error);msg('Não salvou: '+r.error.message,true);return}
     const atuais=new Set(TAB.map(t=>t.c)),fora=[...dbCods].filter(c=>!atuais.has(c));
     if(fora.length){r=await sb.from('precos').delete().eq('tabela',tabela).in('cod',fora);if(r.error){msg('Não removeu: '+r.error.message,true);return}}
@@ -522,9 +551,10 @@ const DB=(()=>{
   };
   async function sair(){try{await sb.auth.signOut()}catch(e){}perfil=null;pode=false;msg('')}
   $('#tabDataIn').onchange=e=>salvarData(e.target.value);
-  $('#selTab').onchange=async()=>{tabela=$('#selTab').value;mostraData();clearTimeout(tmr);await carregarPrecos();refresh()};
+  $('#selDia').onchange=async e=>{dia=e.target.value||hojeSP();clearTimeout(tmr);await carregarPrecos();refresh()};
+  $('#selTab').onchange=async()=>{tabela=$('#selTab').value;clearTimeout(tmr);await carregarPrecos();refresh()};
   sb.auth.getSession().then(({data})=>{if(data&&data.session&&data.session.user)iniciar(data.session.user)});
-  return{salvarData,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
+  return{erp:()=>fonte==='erp',salvarData,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
 })();
 
 /* abas */
@@ -874,11 +904,11 @@ function refresh(){byCod.clear();TAB.forEach(t=>byCod.set(t.c,t));
   const cur=cp.value;cp.innerHTML=TP.map(t=>`<option value="${t.c}">${t.c} · ${esc(t.n)}</option>`).join('');if(byCod.has(+cur))cp.value=cur;
   saveTab();drawTab();if(itens.length)drawRes();calc();syncKg()}
 function drawTab(){const q=$('#busca').value.trim().toLowerCase(),dir=ehDir();
-  $('#tabEd').style.display=(dir&&DB.pode())?'flex':'none';
+  $('#tabEd').style.display=(dir&&DB.pode()&&!DB.erp())?'flex':'none';
   $('#tabInfo').textContent=dir?'Edite o preço da tabela (ERP) direto na célula. O preço de referência atinge a meta de '+n2(soma())+'%. O vendedor vê só a referência.':'Preço de referência: o item sozinho atinge a meta. A meta vale para o pedido inteiro. Informe o kg por caixa para pedidos em kg.';
   $('#thead').innerHTML='<tr><th>Cód.</th><th>Produto</th>'+(dir?'<th class="num">Tabela/cx</th>':'')+'<th class="num">Referência/cx</th><th class="num">Kg/cx</th><th class="num">Referência/kg</th>'+(dir?'<th></th>':'')+'</tr>';
   $('#tbody').innerHTML=TAB.filter(t=>!q||String(t.c).includes(q)||t.n.toLowerCase().includes(q)).map(t=>{const k=kgcx[t.c],rc=refCx(t);
-  return `<tr><td>${t.c}</td><td>${esc(t.n)}</td>${dir?`<td class="num"><input class="mini" data-tp="${t.c}" inputmode="decimal" value="${t.p!=null?String(t.p).replace('.',','):''}" placeholder="—" aria-label="Preço da tabela por caixa"></td>`:''}<td class="num">${brl(rc)}</td><td class="num">${t.p!=null?`<input class="mini" data-tkg="${t.c}" inputmode="decimal" value="${k?String(k).replace('.',','):''}" placeholder="—" aria-label="Kg por caixa">`:''}</td><td class="num">${k&&rc!=null?brl(r2(t.p/k/fator())):'—'}</td>${dir?`<td><button class="btn sec" data-tdel="${t.c}" type="button" title="Remover produto">✕</button></td>`:''}</tr>`}).join('')}
+  return `<tr><td>${t.c}</td><td>${esc(t.n)}</td>${dir?`<td class="num"><input class="mini" data-tp="${t.c}" ${DB.erp()?'readonly title="Preço vem do ERP"':''} inputmode="decimal" value="${t.p!=null?String(t.p).replace('.',','):''}" placeholder="—" aria-label="Preço da tabela por caixa"></td>`:''}<td class="num">${brl(rc)}</td><td class="num">${t.p!=null?`<input class="mini" data-tkg="${t.c}" inputmode="decimal" value="${k?String(k).replace('.',','):''}" placeholder="—" aria-label="Kg por caixa">`:''}</td><td class="num">${k&&rc!=null?brl(r2(t.p/k/fator())):'—'}</td>${dir?`<td><button class="btn sec" data-tdel="${t.c}" type="button" title="Remover produto">✕</button></td>`:''}</tr>`}).join('')}
 $('#busca').oninput=drawTab;
 const tmsg=(m,c)=>{const e=$('#tabMsg');e.textContent=m;e.style.color=c==='err'?'#C4211C':'#0A7238'};
 $('#tbody').addEventListener('change',e=>{
@@ -887,7 +917,7 @@ $('#tbody').addEventListener('change',e=>{
   const p=e.target.closest('[data-tp]');
   if(p){const t=byCod.get(+p.dataset.tp),v=num(p.value);if(t){t.p=v>0?v:null;refresh();tmsg('Preço salvo.')}}});
 $('#tbody').addEventListener('click',e=>{const d=e.target.closest('[data-tdel]');if(!d)return;const c=+d.dataset.tdel,t=byCod.get(c);
-  if(!t||!confirm('Remover '+t.c+' · '+t.n+' da tabela?'))return;TAB.splice(TAB.indexOf(t),1);refresh();tmsg('Produto removido.')});
+  if(DB.erp()||!t||!confirm('Remover '+t.c+' · '+t.n+' da tabela?'))return;TAB.splice(TAB.indexOf(t),1);refresh();tmsg('Produto removido.')});
 $('#nAdd').onclick=()=>{const c=parseInt($('#nC').value,10),n=$('#nN').value.trim(),p=num($('#nP').value);
   if(!(c>0)||!n||!(p>0)){tmsg('Informe código, nome e preço.','err');return}
   const ex=byCod.get(c);if(ex){ex.n=n;ex.p=p}else{TAB.push({c,n,p});TAB.sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'))}
