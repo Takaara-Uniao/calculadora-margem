@@ -28,3 +28,7 @@ Nunca coloque aqui a chave secreta (`sb_secret_…`), a senha do banco ou arquiv
 - Custo do item = preço da caixa na tabela (× fator do vínculo) ou, em KG, preço ÷ kg por caixa.
 - Bandeja = preço da caixa ÷ bandejas por caixa + taxa fixa (R$ 1,00).
 - Margem do pedido = (Σ venda − Σ custo) ÷ Σ venda; precisa ser ≥ soma dos percentuais da diretoria.
+
+## Envio automático dos preços do ERP (`sync/`)
+`sync/sync_precos.ps1` lê as tabelas de preço do ERP (TABELA DE CUSTO → Mercados; TABELA CEASA → Ceasa e Pedra; só à vista, ativas, não encerradas) e grava no Supabase. Roda no PC, a cada 30 min, pela tarefa criada por `instalar_tarefa.bat`.
+Copie `config.exemplo.json` para `config.local.json` e preencha (esse arquivo nunca vai para o GitHub).

@@ -1,0 +1,8 @@
+{
+  "sqlServer": "COLOQUE-O-SERVIDOR,PORTA",
+  "database": "DB_TAKAARA",
+  "sqlUser": "COLOQUE-O-USUARIO-SQL",
+  "sqlPassword": "COLOQUE-A-SENHA-SQL",
+  "supabaseUrl": "https://ejczzkbpbwiujccksjmw.supabase.co",
+  "supabaseSecretKey": "COLOQUE-A-CHAVE-SECRETA-sb_secret_..."
+}
