@@ -14,19 +14,18 @@ try {
   Log ('Chave secreta: {0} caracteres, comeca com sb_secret_: {1}' -f $chave.Length, $chave.StartsWith('sb_secret_'))
   $hdr = @{ 'apikey' = $chave }
 
-  # pré-teste da chave: tenta só com apikey e depois com apikey + Authorization
-  function Status($h) {
-    try { $x = Invoke-WebRequest -UseBasicParsing -Method Get -Uri ($base + '/tabelas_preco?select=codigo&limit=1') -Headers $h; return [int]$x.StatusCode }
-    catch { if ($_.Exception.Response) { return [int]$_.Exception.Response.StatusCode } else { return $_.Exception.Message } }
+  # pré-teste da chave e das tabelas
+  function Status($h, $caminho) {
+    try { $x = Invoke-WebRequest -UseBasicParsing -Method Get -Uri ($base + $caminho) -Headers $h; return [string][int]$x.StatusCode }
+    catch {
+      $c = ''; if ($_.Exception.Response) { $c = [string][int]$_.Exception.Response.StatusCode } else { $c = $_.Exception.Message }
+      $d = ''; if ($_.ErrorDetails -and $_.ErrorDetails.Message) { $d = ' ' + $_.ErrorDetails.Message }
+      return ($c + $d)
+    }
   }
-  $s1 = Status $hdr
-  Log ('Teste Supabase (so apikey): ' + $s1)
-  if ($s1 -ne 200) {
-    $h2 = @{ 'apikey' = $chave; 'Authorization' = ('Bearer ' + $chave) }
-    $s2 = Status $h2
-    Log ('Teste Supabase (apikey + Authorization): ' + $s2)
-    if ($s2 -eq 200) { $hdr = $h2 }
-  }
+  Log ('Teste 1 - chave (raiz da API): ' + (Status $hdr '/'))
+  Log ('Teste 2 - tabela tabelas_erp: ' + (Status $hdr '/tabelas_erp?select=cod_erp&limit=1'))
+  Log ('Teste 3 - tabela produtos_kg: ' + (Status $hdr '/produtos_kg?select=cod&limit=1'))
 
   function Enviar($metodo, $url, $corpo, $extra) {
     $h = @{} + $hdr
