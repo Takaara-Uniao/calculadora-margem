@@ -32,11 +32,13 @@ SELECT CodTabelaEnt, Descricao,
        CONVERT(varchar(10), DataValidadeFim, 23) AS Fim
 FROM TabelaPrEntidade
 WHERE Inativo = 'N' AND DataEncerramento IS NULL AND TipoPreco = 'V'
-  AND DataValidadeFim >= DATEADD(day, -1, CAST(GETDATE() AS date))
+  AND DataValidadeFim >= DATEADD(day, -@dias, CAST(GETDATE() AS date))
   AND (Descricao LIKE 'TABELA DE CUSTO%' OR Descricao LIKE 'TABELA CEASA%')
 ORDER BY CodTabelaEnt
 "@
   $cmd = $con.CreateCommand(); $cmd.CommandText = $sqlTab
+  $dias = if ($cfg.diasAtras) { [int]$cfg.diasAtras } else { 1 }   # opcional no config: quantos dias para trás enviar
+  [void]$cmd.Parameters.AddWithValue('@dias', $dias)
   $tabs = @()
   $r = $cmd.ExecuteReader()
   while ($r.Read()) {
@@ -45,7 +47,7 @@ ORDER BY CodTabelaEnt
     $tabs += [pscustomobject]@{ cod_erp = [int]$r['CodTabelaEnt']; linha = $linha; descricao = $desc; valido_ini = [string]$r['Ini']; valido_fim = [string]$r['Fim'] }
   }
   $r.Close()
-  if ($tabs.Count -eq 0) { Log 'Nenhuma tabela ativa encontrada (nada enviado).'; $con.Close(); exit 0 }
+  if ($tabs.Count -eq 0) { Log 'Nenhuma tabela ativa encontrada (nada enviado). Cadastre a tabela do dia no ERP ou aumente diasAtras no config.local.json.'; $con.Close(); exit 0 }
 
   $totalItens = 0
   foreach ($t in $tabs) {
