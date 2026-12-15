@@ -10,7 +10,7 @@ function Log($m) { $l = '{0} {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $
 try {
   $cfg = Get-Content (Join-Path $pasta 'config.local.json') -Raw -Encoding UTF8 | ConvertFrom-Json
   $base = $cfg.supabaseUrl.TrimEnd('/') + '/rest/v1'
-  $hdr = @{ 'apikey' = $cfg.supabaseSecretKey }
+  $hdr = @{ 'apikey' = ([string]$cfg.supabaseSecretKey).Trim().Trim('.') }
 
   function Enviar($metodo, $url, $corpo, $extra) {
     $h = @{} + $hdr
@@ -91,6 +91,8 @@ WHERE i.CodTabelaEnt = @cod
   Log ("Fim: {0} tabelas, {1} itens." -f $tabs.Count, $totalItens)
 }
 catch {
-  Log ('ERRO: ' + $_.Exception.Message)
+  $det = ''
+  try { if ($_.Exception.Response) { $sr = New-Object System.IO.StreamReader($_.Exception.Response.GetResponseStream()); $det = ' | ' + $sr.ReadToEnd() } } catch {}
+  Log ('ERRO: ' + $_.Exception.Message + $det)
   exit 1
 }
