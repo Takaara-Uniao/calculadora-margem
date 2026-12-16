@@ -671,17 +671,18 @@ const BAND={};
 let TAXA_BD=1;/* taxa fixa por bandeja (R$) */
 function avaliar(cod,preco,uni,desc){
   const bd=BAND[cod];
-  if(bd&&uni!=='KG'){const tp=byCod.get(bd.p),cx=tp?tp.p:null;if(cx==null)return{st:'sem',ref:null,mg:null,cu:null};
+  if(bd&&uni!=='KG'){const tp=byCod.get(bd.p),cx=tp?tp.p:null;if(cx==null)return{st:'sem',mot:tp?'zero':'nao',ref:null,mg:null,cu:null};
     const cu=cx/((kgcx[bd.p]||bd.kg)/(bd.g/1000))+TAXA_BD,mg=preco>0?(preco-cu)/preco*100:-100;
     return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg:null,ref:fator()>0?r2(cu/fator()):null}}
   const vn=VINC[cod],t=byCod.get(vn?vn.p:cod);
-  if(!t||t.p==null)return{st:'sem',ref:null,mg:null,cu:null};
+  if(!t||t.p==null)return{st:'sem',mot:t?'zero':'nao',ref:null,mg:null,cu:null};
   let cu=t.p*((vn&&vn.f)||1),kg=null;
   if(uni==='KG'){kg=kgcx[cod]||(vn&&(vn.kg||kgcx[vn.p]))||kgDesc(desc);if(!kg)return{st:'conf',ref:null,mg:null,cu:null};cu=t.p/kg}
   const mg=preco>0?(preco-cu)/preco*100:-100;
   return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg,ref:fator()>0?r2(cu/fator()):null};
 }
 const LBL={ok:'ACIMA DA META',fora:'ABAIXO DA META',conf:'INFORMAR KG/CX',sem:'FORA DA TABELA'};
+const lbl=r=>r.st==='sem'&&r.mot==='zero'?'NA TABELA, SEM CUSTO':LBL[r.st];
 function totais(rs){const v=rs.filter(r=>!r.ex&&r.cu!=null);const venda=v.reduce((a,r)=>a+r.tq*r.pr,0),custo=v.reduce((a,r)=>a+r.tq*r.cu,0);
   const mg=venda>0?(venda-custo)/venda*100:null;const alvo=fator()>0?custo/fator():null;return{venda,custo,mg,falta:alvo!=null?alvo-venda:null,ok:mg!=null&&mg>=soma()-1e-9,n:v.length}}
 
@@ -728,7 +729,7 @@ function rowHtml(r){const man=orig&&orig.manual;
   return `<tr class="${r.ex?'exc':r.st==='fora'?'fora':''}"><td>${r.cod}</td><td>${esc(r.desc)}</td><td>${esc(r.uni)}</td><td class="num">${n2(r.tq).replace(',00','')}</td><td class="num">${brl(r.pr)}</td><td class="num">${brl(r.tq*r.pr)}</td>
   <td class="num">${r.mg==null?'—':n2(r.mg)+'%'}</td>
   <td class="num">${r.st==='conf'&&!r.ex?`<input class="mini" data-kg="${r.cod}" inputmode="decimal" placeholder="kg/cx" aria-label="Kg por caixa">`:brl(r.ref)}</td>
-  <td><span class="pill p-${r.ex?'exc':r.st}">${r.ex?'EXCLUÍDO':LBL[r.st]}</span></td>
+  <td><span class="pill p-${r.ex?'exc':r.st}">${r.ex?'EXCLUÍDO':lbl(r)}</span></td>
   <td>${r.ex?`<button class="acao des" data-des="${r.id}">Desfazer</button>`:(man?`<button class="acao des" data-edit="${r.id}">Editar</button> `:'')+`<button class="acao" data-exc="${r.id}">Excluir</button>`}</td></tr>`}
 function drawRes(){
   const rs=avaliarTodos(),dir=ehDir();
@@ -788,7 +789,7 @@ function prevMan(){const cod=codProd(),u=$('#mUni').value,pr=num($('#mPr').value
   if(pr==null){pv.textContent='Digite o preço para ver a margem do item antes de adicionar.';return}
   const a=avaliar(cod,pr,u,'');
   if(a.st==='conf'){pv.innerHTML='<span class="err">Informe os kg por caixa deste produto.</span>';return}
-  pv.innerHTML=`Margem do item: <b class="${a.st}">${n2(a.mg)}% · ${LBL[a.st]}</b> · meta do pedido ${n2(soma())}% · preço de referência ${brl(a.ref)}`}
+  pv.innerHTML=`Margem do item: <b class="${a.st}">${n2(a.mg)}% · ${lbl(a)}</b> · meta do pedido ${n2(soma())}% · preço de referência ${brl(a.ref)}`}
 ['#mUni'].forEach(s=>$(s).addEventListener('change',syncMan));
 mp.addEventListener('input',()=>{delete $('#mKg').dataset.mexeu;syncMan()});
 $('#mKg').addEventListener('input',()=>{$('#mKg').dataset.mexeu='1';prevMan()});
@@ -1070,11 +1071,11 @@ function drawRel(){
     info='Preço médio ponderado pela quantidade contra o preço de referência (em que o item sozinho atinge a meta). Só entram itens com custo.';
   }else if(rTipo==='fora'){
     cab=['Cód.','Produto','Unid.','Motivo','Lojas','Quantidade','Valor vendido','Preço médio vendido','Lojas (nomes)'];
-    const P=new Map();O.forEach(o=>o.its.forEach(i=>{if(i.st!=='sem'&&i.st!=='conf')return;const k=i.cod+'|'+i.uni,p=P.get(k)||{cod:i.cod,desc:i.desc,uni:i.uni,st:i.st,L:new Set(),q:0,v:0};p.L.add(o.nome);p.q+=i.tq;p.v+=i.tq*i.pr;P.set(k,p)}));
-    [...P.values()].sort((a,b)=>b.v-a.v).forEach(p=>lin.push([p.cod,p.desc,p.uni,p.st==='sem'?'FORA DA TABELA':'INFORMAR KG/CX',p.L.size,r2(p.q),r2(p.v),r2(p.v/p.q),[...p.L].join(', ')]));
+    const P=new Map();O.forEach(o=>o.its.forEach(i=>{if(i.st!=='sem'&&i.st!=='conf')return;const k=i.cod+'|'+i.uni,p=P.get(k)||{cod:i.cod,desc:i.desc,uni:i.uni,st:i.st,mot:i.mot,L:new Set(),q:0,v:0};p.L.add(o.nome);p.q+=i.tq;p.v+=i.tq*i.pr;P.set(k,p)}));
+    [...P.values()].sort((a,b)=>b.v-a.v).forEach(p=>lin.push([p.cod,p.desc,p.uni,p.st==='sem'?(p.mot==='zero'?'NA TABELA, SEM CUSTO':'NÃO ESTÁ NA TABELA DO DIA'):'INFORMAR KG/CX',p.L.size,r2(p.q),r2(p.v),r2(p.v/p.q),[...p.L].join(', ')]));
     const tv=lin.reduce((a,l)=>a+l[6],0),tt=O.reduce((a,o)=>a+o.its.reduce((b,i)=>b+i.tq*i.pr,0),0);
     kp=[['Produtos sem custo',lin.length,lin.length?'r':'g'],['Valor vendido sem custo',brl(tv),tv?'r':'g'],['% do valor total',tt?n2(tv/tt*100)+'%':'—'],['Pedidos analisados',O.length]];
-    info='Produtos que não entram na margem porque não têm preço na tabela (nem vínculo) ou faltam os kg por caixa. Ordenado pelo valor vendido: cadastre primeiro os de cima.';
+    info='Produtos que não entram na margem. NÃO ESTÁ NA TABELA DO DIA = o código do produto não existe na tabela deste dia (nem vínculo). NA TABELA, SEM CUSTO = existe na tabela mas com custo vazio ou 0. INFORMAR KG/CX = falta o kg por caixa. Ordenado pelo valor vendido.';
   }else{
     cab=['Loja / cliente','Pedido','Cód.','Produto','Unid.','Quantidade','Preço vendido','Preço de referência','Margem item','Diferença até a referência (R$)'];
     O.forEach(o=>o.its.forEach(i=>{if(i.st!=='fora')return;lin.push([o.nome,o.ped||'',i.cod,i.desc,i.uni,r2(i.tq),i.pr,i.ref,r2(i.mg),r2((i.ref-i.pr)*i.tq)])}));
