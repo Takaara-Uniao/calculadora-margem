@@ -523,6 +523,16 @@ const DB=(()=>{
   /* pedidos do ERP (empresa 503): no lugar do PDF */
   const EMP=503;let PALL=[];
   async function pagina(q){let out=[],de=0;for(;;){const r=await q().range(de,de+999);if(r.error)throw r.error;out=out.concat(r.data||[]);if(!r.data||r.data.length<1000)break;de+=1000}return out}
+  async function carregarAmbas(d){
+    const out={};
+    for(const lin of ['MERCADOS','CEASA_PEDRA']){
+      const te=await sb.from('tabelas_erp').select('cod_erp').eq('linha',lin).lte('valido_ini',d).gte('valido_fim',d).order('cod_erp',{ascending:false}).limit(1);
+      if(te.error||!te.data||!te.data[0]){out[lin]=null;continue}
+      const pr=await pagina(()=>sb.from('precos_erp').select('cod,preco').eq('cod_erp',te.data[0].cod_erp).order('cod'));
+      out[lin]=new Map(pr.map(r=>[r.cod,r.preco==null?null:+r.preco]));
+    }
+    window.TABS2=out;
+  }
   async function pedidosBuscar(){
     const campo=$('#pCampo').value,d=dia||hojeSP();
     msg('Buscando pedidos de '+fmtD(d)+'…');
@@ -535,7 +545,8 @@ const DB=(()=>{
         const L=its[c.cod],liq=L.map(x=>(+x.quantidade||0)*(+x.valor_unit||0)*(1-(+x.perc_desc_item||0)/100)),S=liq.reduce((a,b)=>a+b,0);
         const f=(+c.tot_pedido>0&&S>0)?+c.tot_pedido/S:1; /* desconto do pedido distribuído nos itens: a soma dos itens fecha com o Total Pedido do ERP */
         return{nome:c.cliente||('Cliente '+c.cod_cliente),vend:c.vendedor||'',ped:String(c.cod),emissao:c.emissao,entrega:c.entrega,
-          its:L.map((x,k)=>({cod:+x.cod_produto,desc:x.produto||'',uni:String(x.unidade||'CX').trim().toUpperCase(),pr:(+x.valor_unit||0)*(1-(+x.perc_desc_item||0)/100)*f,tq:+x.quantidade||0})).filter(x=>x.tq>0)}});
+          its:L.map((x,k)=>({cod:+x.cod_produto,desc:x.produto||'',uni:String(x.unidade||'CX').trim().toUpperCase(),pr:(+x.valor_unit||0)*(1-(+x.perc_desc_item||0)/100)*f,tq:+x.quantidade||0})).filter(x=>x.tq>0&&!/frete/i.test(x.desc))}});
+      try{await carregarAmbas(d)}catch(e){console.error(e);window.TABS2=null}
       const vs=[...new Set(PALL.map(o=>o.vend))].sort((a,b)=>a.localeCompare(b,'pt-BR')),sel=$('#pVend'),atual=sel.value;
       sel.innerHTML='<option value="">Todos os vendedores ('+PALL.length+')</option>'+vs.map(v=>`<option value="${esc(v)}">${esc(v||'(sem vendedor)')} (${PALL.filter(o=>o.vend===v).length})</option>`).join('');
       if(vs.includes(atual))sel.value=atual;
@@ -1070,12 +1081,18 @@ function drawRel(){
     kp=[['Produtos com referência',lin.length],['Com itens abaixo da meta',lin.filter(l=>l[8]>0).length,'r'],['Preço médio abaixo da referência',lin.filter(l=>l[7]<0).length,'r'],['Pedidos analisados',O.length]];
     info='Preço médio ponderado pela quantidade contra o preço de referência (em que o item sozinho atinge a meta). Só entram itens com custo.';
   }else if(rTipo==='fora'){
-    cab=['Cód.','Produto','Unid.','Motivo','Lojas','Quantidade','Valor vendido','Preço médio vendido','Lojas (nomes)'];
-    const P=new Map();O.forEach(o=>o.its.forEach(i=>{if(i.st!=='sem'&&i.st!=='conf')return;const k=i.cod+'|'+i.uni,p=P.get(k)||{cod:i.cod,desc:i.desc,uni:i.uni,st:i.st,mot:i.mot,L:new Set(),q:0,v:0};p.L.add(o.nome);p.q+=i.tq;p.v+=i.tq*i.pr;P.set(k,p)}));
-    [...P.values()].sort((a,b)=>b.v-a.v).forEach(p=>lin.push([p.cod,p.desc,p.uni,p.st==='sem'?(p.mot==='zero'?'NA TABELA, SEM CUSTO':'NÃO ESTÁ NA TABELA DO DIA'):'INFORMAR KG/CX',p.L.size,r2(p.q),r2(p.v),r2(p.v/p.q),[...p.L].join(', ')]));
-    const tv=lin.reduce((a,l)=>a+l[6],0),tt=O.reduce((a,o)=>a+o.its.reduce((b,i)=>b+i.tq*i.pr,0),0);
-    kp=[['Produtos sem custo',lin.length,lin.length?'r':'g'],['Valor vendido sem custo',brl(tv),tv?'r':'g'],['% do valor total',tt?n2(tv/tt*100)+'%':'—'],['Pedidos analisados',O.length]];
-    info='Produtos que não entram na margem. NÃO ESTÁ NA TABELA DO DIA = o código do produto não existe na tabela deste dia (nem vínculo). NA TABELA, SEM CUSTO = existe na tabela mas com custo vazio ou 0. INFORMAR KG/CX = falta o kg por caixa. Ordenado pelo valor vendido.';
+    const T2=window.TABS2,rs=(m,c)=>{if(!m)return'SEM TABELA';const r=(VINC[c]&&VINC[c].p)||(BAND[c]&&BAND[c].p)||c;if(!m.has(r))return'NÃO ESTÁ';return m.get(r)==null?'SEM CUSTO':'TEM CUSTO'};
+    cab=T2?['Cód.','Produto','Unid.','O que falta','Custo (Mercados)','Ceasa e Pedra','Pedidos','Quantidade','Valor vendido','Preço médio vendido']:['Cód.','Produto','Unid.','Motivo','Pedidos','Quantidade','Valor vendido','Preço médio vendido'];
+    const P=new Map();O.forEach(o=>o.its.forEach(i=>{if(/frete/i.test(i.desc))return;const sm=T2?rs(T2.MERCADOS,i.cod):'',sc=T2?rs(T2.CEASA_PEDRA,i.cod):'';
+      if(T2?(sm==='TEM CUSTO'&&sc==='TEM CUSTO'&&i.st!=='conf'):(i.st!=='sem'&&i.st!=='conf'))return;
+      const k=i.cod+'|'+i.uni,p=P.get(k)||{cod:i.cod,desc:i.desc,uni:i.uni,st:i.st,sm,sc,L:new Set(),q:0,v:0};p.L.add(o.ped||o.nome);p.q+=i.tq;p.v+=i.tq*i.pr;P.set(k,p)}));
+    [...P.values()].sort((a,b)=>b.v-a.v).forEach(p=>{
+      if(T2){const fm=p.sm!=='TEM CUSTO',fc=p.sc!=='TEM CUSTO',mot=fm&&fc?'FALTA NAS DUAS TABELAS':fm?'FALTA NO CUSTO (MERCADOS)':fc?'FALTA NA CEASA E PEDRA':'INFORMAR KG/CX';
+        lin.push([p.cod,p.desc,p.uni,mot,p.sm,p.sc,p.L.size,r2(p.q),r2(p.v),r2(p.v/p.q)])}
+      else lin.push([p.cod,p.desc,p.uni,p.st==='sem'?(p.mot==='zero'?'NA TABELA, SEM CUSTO':'NÃO ESTÁ NA TABELA DO DIA'):'INFORMAR KG/CX',p.L.size,r2(p.q),r2(p.v),r2(p.v/p.q)])});
+    const iv=T2?8:6,tv=lin.reduce((a,l)=>a+l[iv],0),tt=O.reduce((a,o)=>a+o.its.filter(i=>!/frete/i.test(i.desc)).reduce((b,i)=>b+i.tq*i.pr,0),0);
+    kp=[['Produtos com problema',lin.length,lin.length?'r':'g'],['Valor vendido sem custo',brl(tv),tv?'r':'g'],['% do valor (sem frete)',tt?n2(tv/tt*100)+'%':'—'],['Pedidos analisados',O.length]];
+    info='Produtos que não entram na margem em pelo menos uma das tabelas do dia (Custo/Mercados ou Ceasa e Pedra). Frete não entra. NÃO ESTÁ = o código não existe na tabela; SEM CUSTO = existe com custo vazio ou 0; INFORMAR KG/CX = falta o kg por caixa. Ordenado pelo valor vendido.';
   }else{
     cab=['Loja / cliente','Pedido','Cód.','Produto','Unid.','Quantidade','Preço vendido','Preço de referência','Margem item','Diferença até a referência (R$)'];
     O.forEach(o=>o.its.forEach(i=>{if(i.st!=='fora')return;lin.push([o.nome,o.ped||'',i.cod,i.desc,i.uni,r2(i.tq),i.pr,i.ref,r2(i.mg),r2((i.ref-i.pr)*i.tq)])}));
