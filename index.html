@@ -243,7 +243,7 @@ tr.fora td{background:#fff6e5}
 
 <section class="view on" id="v-pedido">
   <div id="avisoData" hidden style="background:#fdecea;color:#c4211c;border:1px solid #f3b8b4;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:600"></div>
-  <div class="modo" id="modo" role="tablist"><button data-m="imp" class="on">Importar planilha</button><button data-m="man">Lançar item a item</button><button data-m="rel">Relatório do ERP (PDF)</button></div>
+  <div class="modo" id="modo" role="tablist"><button data-m="imp" class="on">Importar planilha</button><button data-m="man">Lançar item a item</button><button data-m="erp">Pedidos do ERP</button><button data-m="rel">Relatório do ERP (PDF)</button></div>
   <div class="card imp">
     <div class="man" id="man" hidden>
       <div class="mr4" style="grid-template-columns:minmax(0,1fr)"><label><span>Cliente (código ou nome) — preenche os campos abaixo</span><input class="inp" id="mCli" list="mCliL" placeholder="Digite o código ou o nome do cliente" autocomplete="off"><datalist id="mCliL"></datalist></label></div>
@@ -267,6 +267,7 @@ tr.fora td{background:#fff6e5}
     <input type="file" id="arq" accept=".xlsx,.xlsm,.xls,.csv" hidden>
     <label class="drop" id="dropRel" for="arqRel" hidden><b>Importar relatório do ERP (PDF)</b><span>Relatório "Relação Itens Pedidos". Escolha a loja, confira a margem e exporte no padrão da planilha PEDIDOS TAKAARA INTERIOR. Complete CNPJ e código da loja acima.</span></label>
     <input type="file" id="arqRel" accept=".pdf,application/pdf" hidden>
+    <div id="erpBox" hidden style="display:none;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px"><label><span style="display:block;font-size:13px;font-weight:500;margin-bottom:5px">Data do pedido</span><select class="inp" id="pCampo"><option value="emissao">Emissão</option><option value="entrega">Entrega</option></select></label><label style="flex:1;min-width:220px"><span style="display:block;font-size:13px;font-weight:500;margin-bottom:5px">Vendedor</span><select class="inp" id="pVend"><option value="">Todos</option></select></label><button class="btn sec" id="pBuscar" type="button">Atualizar</button><small style="flex:1 1 100%;color:var(--mut)">O dia e a tabela (Mercados ou Ceasa e Pedra) são os do topo da tela. A margem usa a tabela daquele dia.</small></div>
     <div class="acoes">
       <button class="btn sec" id="excluirFora">Excluir itens abaixo da meta</button>
       <button class="btn" id="exportar">Exportar planilha</button>
@@ -334,7 +335,7 @@ tr.fora td{background:#fff6e5}
 <section class="view" id="v-rel">
   <div class="card res" style="margin-bottom:14px">
     <div class="rbar">
-      <label><span>Origem dos pedidos</span><select class="inp" id="rSrc"><option value="ses">Pedidos conferidos nesta sessão</option><option value="erp">Relatório do ERP (PDF) importado</option></select></label>
+      <label><span>Origem dos pedidos</span><select class="inp" id="rSrc"><option value="ses">Pedidos conferidos nesta sessão</option><option value="erp">Pedidos do ERP / relatório (PDF) carregados</option></select></label>
       <div class="modo" id="rTipo"><button data-r="ped" class="on">Pedidos</button><button data-r="prod">Produtos</button><button data-r="itn">Itens abaixo da meta</button><button data-r="fora">Fora da tabela</button></div>
       <button class="btn" id="rXls" type="button">Baixar Excel</button>
     </div>
@@ -519,6 +520,31 @@ const DB=(()=>{
     msg(ok+' de '+files.length+' planilhas importadas às '+hora(),ok<files.length);
     await carregarPrecos();refresh();
   }
+  /* pedidos do ERP (empresa 503): no lugar do PDF */
+  const EMP=503;let PALL=[];
+  async function pagina(q){let out=[],de=0;for(;;){const r=await q().range(de,de+999);if(r.error)throw r.error;out=out.concat(r.data||[]);if(!r.data||r.data.length<1000)break;de+=1000}return out}
+  async function pedidosBuscar(){
+    const campo=$('#pCampo').value,d=dia||hojeSP();
+    msg('Buscando pedidos de '+fmtD(d)+'…');
+    try{
+      const cabs=await pagina(()=>sb.from('pedidos_erp').select('cod,cod_cliente,cliente,cidade,cod_vendedor,vendedor,emissao,entrega,tot_pedido,perc_desc').eq('emp',EMP).eq(campo,d).order('cod'));
+      const its={};
+      for(let i=0;i<cabs.length;i+=100){const cods=cabs.slice(i,i+100).map(c=>c.cod);
+        (await pagina(()=>sb.from('pedidos_itens_erp').select('cod,seq,cod_produto,produto,unidade,quantidade,valor_unit,perc_desc_item').eq('emp',EMP).in('cod',cods).order('cod').order('seq'))).forEach(x=>(its[x.cod]=its[x.cod]||[]).push(x))}
+      PALL=cabs.filter(c=>(its[c.cod]||[]).length).map(c=>{
+        const L=its[c.cod],liq=L.map(x=>(+x.quantidade||0)*(+x.valor_unit||0)*(1-(+x.perc_desc_item||0)/100)),S=liq.reduce((a,b)=>a+b,0);
+        const f=(+c.tot_pedido>0&&S>0)?+c.tot_pedido/S:1; /* desconto do pedido distribuído nos itens: a soma dos itens fecha com o Total Pedido do ERP */
+        return{nome:c.cliente||('Cliente '+c.cod_cliente),vend:c.vendedor||'',ped:String(c.cod),emissao:c.emissao,entrega:c.entrega,
+          its:L.map((x,k)=>({cod:+x.cod_produto,desc:x.produto||'',uni:String(x.unidade||'CX').trim().toUpperCase(),pr:(+x.valor_unit||0)*(1-(+x.perc_desc_item||0)/100)*f,tq:+x.quantidade||0})).filter(x=>x.tq>0)}});
+      const vs=[...new Set(PALL.map(o=>o.vend))].sort((a,b)=>a.localeCompare(b,'pt-BR')),sel=$('#pVend'),atual=sel.value;
+      sel.innerHTML='<option value="">Todos os vendedores ('+PALL.length+')</option>'+vs.map(v=>`<option value="${esc(v)}">${esc(v||'(sem vendedor)')} (${PALL.filter(o=>o.vend===v).length})</option>`).join('');
+      if(vs.includes(atual))sel.value=atual;
+      pedidosFiltrar();
+      msg(PALL.length?PALL.length+' pedidos de '+fmtD(d)+' ('+(campo==='entrega'?'entrega':'emissão')+') · '+(tabela==='CEASA_PEDRA'?'Ceasa e Pedra':'Mercados'):'Nenhum pedido da empresa '+EMP+' com '+(campo==='entrega'?'entrega':'emissão')+' em '+fmtD(d)+'. O envio do ERP guarda os últimos dias; veja a rotina de vendas.',!PALL.length);
+    }catch(err){console.error(err);msg('Erro ao ler pedidos: '+(err.message||err),true)}
+  }
+  function pedidosFiltrar(){const v=$('#pVend').value;RELS=PALL.filter(o=>!v||o.vend===v);listaRel()}
+  $('#pBuscar').onclick=pedidosBuscar;$('#pCampo').onchange=pedidosBuscar;$('#pVend').onchange=pedidosFiltrar;
   async function carregarPrecos(){
     carregando=true;
     try{
@@ -627,7 +653,7 @@ const DB=(()=>{
   $('#selDia').onchange=async e=>{dia=e.target.value||hojeSP();clearTimeout(tmr);await carregarPrecos();refresh()};
   $('#selTab').onchange=async()=>{tabela=$('#selTab').value;clearTimeout(tmr);await carregarPrecos();refresh()};
   sb.auth.getSession().then(({data})=>{if(data&&data.session&&data.session.user)iniciar(data.session.user)});
-  return{importarVarias,erp:()=>fonte==='erp',salvarData,salvarFim,depoisImportar,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
+  return{pedidosBuscar,importarVarias,erp:()=>fonte==='erp',salvarData,salvarFim,depoisImportar,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
 })();
 
 /* abas */
@@ -792,8 +818,8 @@ $('#mAdd').onclick=()=>{const cod=codProd(),t=byCod.get(cod),u=$('#mUni').value,
 $('#mPr').addEventListener('keydown',e=>{if(e.key==='Enter')$('#mAdd').click()});
 $('#modo').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.m===modo)return;modo=b.dataset.m;
   document.querySelectorAll('#modo button').forEach(x=>x.classList.toggle('on',x===b));
-  $('#man').hidden=modo==='imp';$('#drop').hidden=modo!=='imp';$('#dropRel').hidden=modo!=='rel';$('#relLista').hidden=true;$('#relLista').innerHTML='';
-  editId=null;orig=null;itens=[];exc=new Set();msg('');emptyRes();if(modo!=='imp')syncMan()};
+  $('#man').hidden=modo==='imp';$('#drop').hidden=modo!=='imp';$('#dropRel').hidden=modo!=='rel';{const eb=$('#erpBox');eb.hidden=modo!=='erp';eb.style.display=modo==='erp'?'flex':'none'}$('#relLista').hidden=true;$('#relLista').innerHTML='';
+  editId=null;orig=null;itens=[];exc=new Set();msg('');emptyRes();if(modo!=='imp')syncMan();if(modo==='erp')DB.pedidosBuscar()};
 function montarManual(){
   const d1=$('#mD1').value.trim(),cnpj=$('#mCnpj').value.replace(/\D/g,''),lc=$('#mLoja').value.trim(),nm=$('#mNome').value.trim();
   const n=v=>/^\d+$/.test(v)?Number(v):(v||null);
@@ -806,7 +832,7 @@ function montarManual(){
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'TAKAARA');
   return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]);
 }
-function emptyRes(){$('#resumo').innerHTML='<div class="card res"><div class="vazio">'+(modo==='rel'?'Importe o relatório do ERP (PDF) e escolha a loja para ver a margem do pedido.':modo==='man'?'Adicione os itens do pedido para ver se a margem do pedido atinge a meta da diretoria.':'Importe a planilha do pedido para ver se a margem do pedido atinge a meta da diretoria.')+'</div></div>';botoes()}
+function emptyRes(){$('#resumo').innerHTML='<div class="card res"><div class="vazio">'+(modo==='erp'?'Escolha o pedido na lista para ver a margem.':modo==='rel'?'Importe o relatório do ERP (PDF) e escolha a loja para ver a margem do pedido.':modo==='man'?'Adicione os itens do pedido para ver se a margem do pedido atinge a meta da diretoria.':'Importe a planilha do pedido para ver se a margem do pedido atinge a meta da diretoria.')+'</div></div>';botoes()}
 emptyRes();
 const lerArq=f=>{const rd=new FileReader();rd.onload=ev=>{const buf=ev.target.result;try{const wb=XLSX.read(new Uint8Array(buf),{type:'array'});
   const tem=r=>r.some(l=>l&&l.some(c=>typeof c==='string'&&/pre[cç]o/i.test(c)));let rows=[],meta={name:f.name,buf,sheet:null,r0:0,c0:0};
@@ -839,9 +865,9 @@ async function lerPdfRel(file){
   const r=lojas.filter(x=>x.its.length);if(!r.length)throw new Error('Não achei pedidos neste PDF. Use o relatório "Relação Itens Pedidos".');return r}
 let RELS=[];
 function listaRel(){const el=$('#relLista');
-  el.innerHTML='<div class="card res"><div class="rhead" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b>'+RELS.length+' lojas/clientes no relatório</b><span style="color:var(--mut);font-size:13px">escolha para conferir e exportar</span><input class="inp" id="relBusca" placeholder="Buscar loja ou cliente" style="max-width:280px;margin-left:auto"></div><div class="scroll"><table><thead><tr><th>Loja</th><th>Pedido</th><th class="num">Itens</th><th class="num">Valor</th><th class="num">Margem</th><th>Situação</th><th></th></tr></thead><tbody>'+RELS.map((o,i)=>{
+  el.innerHTML='<div class="card res"><div class="rhead" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b>'+RELS.length+(RELS.some(o=>o.vend)?' pedidos do ERP':' lojas/clientes no relatório')+'</b><span style="color:var(--mut);font-size:13px">escolha para conferir e exportar</span><input class="inp" id="relBusca" placeholder="Buscar loja ou cliente" style="max-width:280px;margin-left:auto"></div><div class="scroll"><table><thead><tr><th>Loja</th>'+(RELS.some(o=>o.vend)?'<th>Vendedor</th>':'')+'<th>Pedido</th><th class="num">Itens</th><th class="num">Valor</th><th class="num">Margem</th><th>Situação</th><th></th></tr></thead><tbody>'+RELS.map((o,i)=>{
     const rs=o.its.map(it=>({...it,...avaliar(it.cod,it.pr,it.uni,it.desc)})),T=totais(rs),fora=rs.filter(r=>r.st==='fora').length,sem=rs.filter(r=>r.st==='sem'||r.st==='conf').length;
-    return `<tr><td>${esc(o.nome)}</td><td>${esc(o.ped)}</td><td class="num">${o.its.length}</td><td class="num">${brl(o.its.reduce((a,r)=>a+r.tq*r.pr,0))}</td><td class="num">${T.mg==null?'—':n2(T.mg)+'%'}</td><td><span class="pill p-${T.mg==null?'conf':T.ok?'ok':'fora'}">${T.mg==null?'SEM TABELA':T.ok?'ACIMA DA META':'ABAIXO DA META'}</span>${fora?` <small>${fora} item(ns) abaixo</small>`:''}${sem?` <small>${sem} sem tabela/kg</small>`:''}</td><td><button class="acao des" data-rel="${i}">Abrir</button></td></tr>`}).join('')+'</tbody></table></div></div>';
+    return `<tr><td>${esc(o.nome)}</td>${RELS.some(x=>x.vend)?'<td>'+esc(o.vend||'')+'</td>':''}<td>${esc(o.ped)}</td><td class="num">${o.its.length}</td><td class="num">${brl(o.its.reduce((a,r)=>a+r.tq*r.pr,0))}</td><td class="num">${T.mg==null?'—':n2(T.mg)+'%'}</td><td><span class="pill p-${T.mg==null?'conf':T.ok?'ok':'fora'}">${T.mg==null?'SEM TABELA':T.ok?'ACIMA DA META':'ABAIXO DA META'}</span>${fora?` <small>${fora} item(ns) abaixo</small>`:''}${sem?` <small>${sem} sem tabela/kg</small>`:''}</td><td><button class="acao des" data-rel="${i}">Abrir</button></td></tr>`}).join('')+'</tbody></table></div></div>';
   el.hidden=false;$('#relBusca').oninput=e=>{const q=semAc(e.target.value);el.querySelectorAll('tbody tr').forEach(tr=>tr.hidden=!!q&&!semAc(tr.cells[0].textContent).includes(q))}}
 function abrirRel(i){const o=RELS[i];if(!o)return;editId=null;
   orig={manual:true,name:'Relatório do ERP · '+o.nome};itens=o.its.map(it=>({id:++seq,cod:it.cod,desc:it.desc,uni:it.uni,pr:it.pr,q:[it.tq],tq:it.tq}));exc=new Set();filtro='todos';
