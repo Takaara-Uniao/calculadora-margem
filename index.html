@@ -376,14 +376,15 @@ tr.fora td{background:#fff6e5}
 
 <section class="view" id="v-tabela">
   <div class="card tab">
-    <div class="bar"><input class="inp" id="busca" placeholder="Buscar produto ou código"><span id="tabInfo"></span></div>
+    <div class="bar"><input class="inp" id="busca" placeholder="Buscar produto ou código"><span id="tabInfo"></span><label class="btn" id="lblImp" hidden style="cursor:pointer">Importar planilhas (.xlsx)<input type="file" id="tabFile" accept=".xlsx,.xls" multiple hidden></label></div>
     <div class="bar" id="tabEd" style="display:none">
       <input class="inp" id="nC" placeholder="Código" inputmode="numeric" style="max-width:100px"><input class="inp" id="nN" placeholder="Nome do produto" style="max-width:240px"><input class="inp" id="nP" placeholder="Preço/cx" inputmode="decimal" style="max-width:110px">
       <button class="btn" id="nAdd" type="button">Adicionar produto</button>
-      <label class="btn sec" style="cursor:pointer">Importar tabela (.xlsx)<input type="file" id="tabFile" accept=".xlsx,.xls" hidden></label>
+      
       <button class="btn sec" id="tabRst" type="button">Restaurar original</button>
       <label style="font-size:13px">Vale de <input type="date" id="tabDataIn" class="inp" style="width:auto;height:40px;margin-left:4px"></label><label style="font-size:13px">até <input type="date" id="tabFimIn" class="inp" style="width:auto;height:40px;margin-left:4px"></label><span id="tabMsg"></span>
     </div>
+    <pre id="impLog" hidden style="background:#f4f7fb;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:12.5px/1.5 system-ui,sans-serif;white-space:pre-wrap;margin:0 0 10px"></pre>
     <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
   </div>
 </section>
@@ -433,9 +434,12 @@ const DB=(()=>{
   function mostraData(){
     const hoje=hojeSP(),e=$('#tabData'),a=$('#avisoData');
     let txt,ok,aviso='';
-    if(fonte==='erp'&&erp){
+    if(fonte==='nenhuma'){
+      ok=false;txt='Sem tabela para '+fmtD(dia||hoje);
+      aviso='Não há tabela de preço (Custo/Ceasa) para '+fmtD(dia||hoje)+'. Importe a planilha desse dia em Tabela de preços.';
+    }else if(fonte==='erp'&&erp){
       ok=dia===hoje;
-      txt='Tabela do ERP · '+fmtD(erp.valido_ini)+' a '+fmtD(erp.valido_fim)+(ok?'':' · vendo '+fmtD(dia));
+      txt=(erp.origem==='planilha'?'Tabela (planilha) · ':'Tabela do ERP · ')+fmtD(erp.valido_ini)+' a '+fmtD(erp.valido_fim)+(ok?'':' · vendo '+fmtD(dia));
       if(!ok)aviso='Você está vendo a tabela de '+fmtD(dia)+', não a de hoje ('+fmtD(hoje)+').';
     }else{
       const ini=datas[tabela],fim=fins[tabela]||ini,d=dia||hoje;
@@ -471,11 +475,55 @@ const DB=(()=>{
     if(error){msg('Não salvou a validade: '+error.message,true);return}
     datas[tabela]=ini;fins[tabela]=fim||ini;mostraData();msg('Tabela salva às '+hora());
   }
+  const dISO=(a,b,c)=>c+'-'+b+'-'+a;
+  function lerPlanilha(wb,nome){
+    const ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:null});
+    const hi=rows.findIndex(r=>r&&r.some(x=>/^c[óo]d/i.test(String(x||'').trim())));
+    if(hi<0)throw new Error('não achei a linha de títulos (Cód., Espécie, Custo)');
+    const h=rows[hi].map(x=>String(x||'').trim().toLowerCase());
+    const ic=h.findIndex(x=>/^c[óo]d/.test(x)),inm=h.findIndex(x=>/produto|descri|esp[eé]cie/.test(x)),ip=h.findIndex(x=>/unit|pre[çc]o|custo|^p\./.test(x));
+    if(ic<0||inm<0||ip<0)throw new Error('faltam colunas Cód., Espécie ou Custo');
+    let ini=null,fim=null;
+    for(const r of rows.slice(0,hi)){const m=String((r||[]).join(' ')).match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s*(?:a|at[eé])\s*(\d{2})\/(\d{2})\/(\d{4}))?/);
+      if(m){ini=dISO(m[1],m[2],m[3]);fim=m[4]?dISO(m[4],m[5],m[6]):ini;break}}
+    if(!ini)throw new Error('não achei a linha "Data: dd/mm/aaaa a dd/mm/aaaa"');
+    const linha=/ceasa/i.test(String((rows[0]||[]).join(' '))+' '+wb.SheetNames[0]+' '+nome)?'CEASA_PEDRA':'MERCADOS';
+    const itens=[],semCod=[];
+    for(const r of rows.slice(hi+1)){const n=String(r[inm]||'').trim();if(!n)continue;const c=Number(r[ic]);
+      if(!Number.isInteger(c)||c<=0){semCod.push(n);continue}
+      const p=typeof r[ip]==='number'?r[ip]:num(r[ip]);itens.push({cod:c,produto:n,preco:p>0?p:null})}
+    if(!itens.length)throw new Error('nenhum produto com código');
+    return{linha,ini,fim,itens,semCod};
+  }
+  async function importarVarias(files){
+    if(!pode||!files.length)return;
+    const log=[];let ok=0;
+    for(let i=0;i<files.length;i++){
+      const f=files[i];msg('Importando '+(i+1)+' de '+files.length+'…');
+      try{
+        const t=lerPlanilha(XLSX.read(await f.arrayBuffer(),{type:'array'}),f.name);
+        let q=await sb.from('tabelas_erp').select('cod_erp').eq('linha',t.linha).eq('origem','planilha').eq('valido_ini',t.ini).eq('valido_fim',t.fim).limit(1);
+        if(q.error)throw q.error;
+        let cod=q.data&&q.data[0]&&q.data[0].cod_erp;
+        if(!cod){q=await sb.from('tabelas_erp').select('cod_erp').gte('cod_erp',900000).order('cod_erp',{ascending:false}).limit(1);
+          if(q.error)throw q.error;cod=((q.data&&q.data[0]&&q.data[0].cod_erp)||899999)+1}
+        let r=await sb.from('tabelas_erp').upsert({cod_erp:cod,linha:t.linha,descricao:'Planilha '+f.name,valido_ini:t.ini,valido_fim:t.fim,origem:'planilha',atualizado_em:new Date().toISOString()},{onConflict:'cod_erp'});
+        if(r.error)throw r.error;
+        r=await sb.from('precos_erp').delete().eq('cod_erp',cod);if(r.error)throw r.error;
+        r=await sb.from('precos_erp').insert(t.itens.map(x=>({cod_erp:cod,cod:x.cod,produto:x.produto,unidade:null,preco:x.preco})));
+        if(r.error)throw r.error;
+        ok++;log.push('✔ '+f.name+' → '+(t.linha==='CEASA_PEDRA'?'Ceasa e Pedra':'Mercados')+' · '+fmtD(t.ini)+' a '+fmtD(t.fim)+' · '+t.itens.length+' produtos ('+t.itens.filter(x=>x.preco==null).length+' sem custo)'+(t.semCod.length?' · sem código, ignorados: '+t.semCod.join(', '):''));
+      }catch(err){console.error(err);log.push('✖ '+f.name+': '+(err.message||err))}
+    }
+    const e=$('#impLog');if(e){e.hidden=false;e.textContent=log.join('\n')}
+    msg(ok+' de '+files.length+' planilhas importadas às '+hora(),ok<files.length);
+    await carregarPrecos();refresh();
+  }
   async function carregarPrecos(){
     carregando=true;
     try{
       if(!dia)dia=hojeSP();
-      const te=await sb.from('tabelas_erp').select('cod_erp,descricao,valido_ini,valido_fim').eq('linha',tabela).lte('valido_ini',dia).gte('valido_fim',dia).order('cod_erp',{ascending:false}).limit(1);
+      const te=await sb.from('tabelas_erp').select('cod_erp,descricao,valido_ini,valido_fim,origem').eq('linha',tabela).lte('valido_ini',dia).gte('valido_fim',dia).order('cod_erp',{ascending:false}).limit(1);
       if(te.error)throw te.error;
       const kq=await sb.from('produtos_kg').select('cod,kg_cx').range(0,4999);
       if(kq.error)throw kq.error;
@@ -488,6 +536,11 @@ const DB=(()=>{
         (pr.data||[]).forEach(r=>{TAB.push({c:r.cod,n:r.produto,p:r.preco==null?null:+r.preco});dbCods.add(r.cod)});
       }else{
         fonte='manual';erp=null;
+        const ja=await sb.from('tabelas_erp').select('cod_erp').eq('linha',tabela).limit(1);
+        if(ja.error)throw ja.error;
+        if(ja.data&&ja.data.length){fonte='nenhuma'}
+      }
+      if(fonte==='manual'){
         const {data,error}=await sb.from('precos').select('cod,produto,preco,kg_cx').eq('tabela',tabela).order('produto');
         if(error)throw error;
         data.forEach(r=>{TAB.push({c:r.cod,n:r.produto,p:r.preco==null?null:+r.preco});dbCods.add(r.cod);if(+r.kg_cx>0&&!kgcx[r.cod])kgcx[r.cod]=+r.kg_cx});
@@ -535,7 +588,7 @@ const DB=(()=>{
     usuario=pode?'suporte':'diretoria';
     $('#erro').textContent='';$('#nome').textContent='Olá, '+(p.nome||user.email);
     $('#login').style.display='none';$('#app').style.display='block';
-    $('#tabDir').hidden=false;$('#tabSup').hidden=!pode;$('#tabUsu').hidden=!pode;
+    $('#tabDir').hidden=false;{const l=$('#lblImp');if(l)l.hidden=!pode}$('#tabSup').hidden=!pode;$('#tabUsu').hidden=!pode;
     refresh();pctUI();abrir(pode?'sup':'dir');msg('');
     return true;
   }
@@ -574,7 +627,7 @@ const DB=(()=>{
   $('#selDia').onchange=async e=>{dia=e.target.value||hojeSP();clearTimeout(tmr);await carregarPrecos();refresh()};
   $('#selTab').onchange=async()=>{tabela=$('#selTab').value;clearTimeout(tmr);await carregarPrecos();refresh()};
   sb.auth.getSession().then(({data})=>{if(data&&data.session&&data.session.user)iniciar(data.session.user)});
-  return{erp:()=>fonte==='erp',salvarData,salvarFim,depoisImportar,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
+  return{importarVarias,erp:()=>fonte==='erp',salvarData,salvarFim,depoisImportar,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
 })();
 
 /* abas */
@@ -943,7 +996,7 @@ $('#nAdd').onclick=()=>{const c=parseInt($('#nC').value,10),n=$('#nN').value.tri
   const ex=byCod.get(c);if(ex){ex.n=n;ex.p=p}else{TAB.push({c,n,p});TAB.sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'))}
   $('#nC').value=$('#nN').value=$('#nP').value='';refresh();tmsg(ex?'Produto atualizado.':'Produto adicionado.')};
 $('#tabRst').onclick=async()=>{if(!confirm('Descartar alterações não salvas e recarregar a tabela do banco?'))return;await DB.carregarPrecos();refresh();tmsg('Tabela recarregada do banco.')};
-$('#tabFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+$('#tabFile').onchange=async e=>{if(typeof DB!=='undefined'&&DB.importarVarias){const fs=[...e.target.files];e.target.value='';return DB.importarVarias(fs)}const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null});
     let hi=rows.findIndex(r=>r&&r.some(x=>/^c[óo]d/i.test(String(x||'').trim())));if(hi<0)throw 0;
     const h=rows[hi].map(x=>String(x||'').trim().toLowerCase());
