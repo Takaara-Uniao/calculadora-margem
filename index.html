@@ -382,7 +382,7 @@ tr.fora td{background:#fff6e5}
       <button class="btn" id="nAdd" type="button">Adicionar produto</button>
       <label class="btn sec" style="cursor:pointer">Importar tabela (.xlsx)<input type="file" id="tabFile" accept=".xlsx,.xls" hidden></label>
       <button class="btn sec" id="tabRst" type="button">Restaurar original</button>
-      <label style="font-size:13px">Data da tabela <input type="date" id="tabDataIn" class="inp" style="width:auto;height:40px;margin-left:4px"></label><span id="tabMsg"></span>
+      <label style="font-size:13px">Vale de <input type="date" id="tabDataIn" class="inp" style="width:auto;height:40px;margin-left:4px"></label><label style="font-size:13px">até <input type="date" id="tabFimIn" class="inp" style="width:auto;height:40px;margin-left:4px"></label><span id="tabMsg"></span>
     </div>
     <div class="scroll"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
   </div>
@@ -424,7 +424,7 @@ $('#sair').onclick=async()=>{await DB.sair();$('#app').style.display='none';$('#
 /* ===== banco de dados (Supabase) ===== */
 const DB=(()=>{
   const sb=supabase.createClient('https://ejczzkbpbwiujccksjmw.supabase.co','sb_publishable_Ab8PMUR_wJCBJGVbh7gf9A_iG7D04LB');
-  let dia='',fonte='manual',erp=null,datas={},perfil=null,tabela='MERCADOS',dbCods=new Set(),tmr=null,ult='',carregando=false,pode=false;
+  let dia='',fonte='manual',erp=null,datas={},perfil=null,tabela='MERCADOS',fins={},dbCods=new Set(),tmr=null,ult='',carregando=false,pode=false;
   const msg=(t,erro)=>{const e=$('#dbmsg');if(!e)return;e.textContent=t||'';e.style.color=erro?'#ffd0cc':''};
   const hora=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   const sig=()=>JSON.stringify([TAB.map(t=>[t.c,t.n,t.p]),TAB.map(t=>kgcx[t.c]||null)]);
@@ -438,12 +438,17 @@ const DB=(()=>{
       txt='Tabela do ERP · '+fmtD(erp.valido_ini)+' a '+fmtD(erp.valido_fim)+(ok?'':' · vendo '+fmtD(dia));
       if(!ok)aviso='Você está vendo a tabela de '+fmtD(dia)+', não a de hoje ('+fmtD(hoje)+').';
     }else{
-      ok=false;txt='Sem tabela do ERP para '+fmtD(dia||hoje);
-      aviso='Não há tabela do ERP válida para '+fmtD(dia||hoje)+'. Os preços mostrados são da tabela manual (de '+fmtD(datas[tabela])+'). Confira com o Suporte.';
+      const ini=datas[tabela],fim=fins[tabela]||ini,d=dia||hoje;
+      ok=!!ini&&ini<=d&&d<=fim&&d===hoje;
+      const per=ini?(fim&&fim!==ini?fmtD(ini)+' a '+fmtD(fim):fmtD(ini)):'sem data';
+      txt='Tabela lançada · '+per+(d!==hoje?' · vendo '+fmtD(d):'');
+      if(!ini||d<ini||d>fim)aviso='A tabela lançada vale '+per+' e você está vendo '+fmtD(d)+'. Atualize a tabela (Tabela de preço → Importar tabela) ou confira com o Suporte.';
+      else if(d!==hoje)aviso='Você está vendo a tabela de '+fmtD(d)+', não a de hoje ('+fmtD(hoje)+').';
     }
-    if(e){e.textContent=txt;e.style.background=(fonte==='erp'&&dia===hoje)?'rgba(255,255,255,.18)':'#c4211c';e.style.color='#fff'}
+    if(e){e.textContent=txt;e.style.background=ok?'rgba(255,255,255,.18)':'#c4211c';e.style.color='#fff'}
     if(a){a.hidden=!aviso;a.textContent=aviso?'Atenção: '+aviso:''}
     const i=$('#tabDataIn');if(i&&document.activeElement!==i)i.value=datas[tabela]||'';
+    const j=$('#tabFimIn');if(j&&document.activeElement!==j)j.value=fins[tabela]||'';
     const s=$('#selDia');if(s&&document.activeElement!==s)s.value=dia||hoje;
   }
   async function salvarData(v){
@@ -451,6 +456,20 @@ const DB=(()=>{
     const {error}=await sb.from('tabelas_preco').update({data_vigencia:v}).eq('codigo',tabela);
     if(error){msg('Erro ao salvar a data: '+error.message,true);return}
     datas[tabela]=v;mostraData();msg('Data da tabela salva '+hora());
+  }
+  async function salvarFim(v){
+    if(!pode)return;
+    const {error}=await sb.from('tabelas_preco').update({valido_fim:v||null}).eq('codigo',tabela);
+    if(error){msg('Erro ao salvar a data final: '+error.message,true);return}
+    fins[tabela]=v||null;mostraData();msg('Validade salva '+hora());
+  }
+  async function depoisImportar(ini,fim){
+    if(!pode)return;
+    clearTimeout(tmr);await gravar();
+    if(!ini)return;
+    const {error}=await sb.from('tabelas_preco').update({data_vigencia:ini,valido_fim:fim||ini}).eq('codigo',tabela);
+    if(error){msg('Não salvou a validade: '+error.message,true);return}
+    datas[tabela]=ini;fins[tabela]=fim||ini;mostraData();msg('Tabela salva às '+hora());
   }
   async function carregarPrecos(){
     carregando=true;
@@ -478,7 +497,7 @@ const DB=(()=>{
     carregando=false;mostraData();
   }
   async function carregarRegras(){
-    const [c,v,b,t]=await Promise.all([sb.from('config').select('chave,valor'),sb.from('vinculos').select('*'),sb.from('bandejas').select('*'),sb.from('tabelas_preco').select('codigo,nome,data_vigencia').order('ordem')]);
+    const [c,v,b,t]=await Promise.all([sb.from('config').select('chave,valor'),sb.from('vinculos').select('*'),sb.from('bandejas').select('*'),sb.from('tabelas_preco').select('codigo,nome,data_vigencia,valido_fim').order('ordem')]);
     (c.data||[]).forEach(x=>{if(x.chave==='percentuais'&&x.valor)PCT={margem:+x.valor.margem||0,fixa:+x.valor.fixa||0,variavel:+x.valor.variavel||0};if(x.chave==='taxa_bandeja')TAXA_BD=+x.valor||0});
     Object.keys(VINC).forEach(k=>delete VINC[k]);
     (v.data||[]).forEach(x=>{const o={p:x.cod_base};if(+x.kg>0)o.kg=+x.kg;if(+x.fator!==1)o.f=+x.fator;VINC[x.cod]=o});
@@ -486,7 +505,7 @@ const DB=(()=>{
     (b.data||[]).forEach(x=>{BAND[x.cod]={g:x.gramas,kg:+x.kg_cx,p:x.cod_base}});
     const sel=$('#selTab');sel.innerHTML=(t.data||[]).map(x=>`<option value="${x.codigo}">${esc(x.nome)}</option>`).join('');
     if(!(t.data||[]).some(x=>x.codigo===tabela))tabela=(t.data&&t.data[0]&&t.data[0].codigo)||tabela;
-    sel.value=tabela;datas={};(t.data||[]).forEach(x=>datas[x.codigo]=x.data_vigencia);mostraData();
+    sel.value=tabela;datas={};fins={};(t.data||[]).forEach(x=>{datas[x.codigo]=x.data_vigencia;fins[x.codigo]=x.valido_fim});mostraData();
   }
   async function gravar(){
     if(carregando||sig()===ult)return;
@@ -501,7 +520,7 @@ const DB=(()=>{
     if(r.error){console.error(r.error);msg('Não salvou: '+r.error.message,true);return}
     const atuais=new Set(TAB.map(t=>t.c)),fora=[...dbCods].filter(c=>!atuais.has(c));
     if(fora.length){r=await sb.from('precos').delete().eq('tabela',tabela).in('cod',fora);if(r.error){msg('Não removeu: '+r.error.message,true);return}}
-    dbCods=atuais;ult=sig();datas[tabela]=hojeSP();mostraData();msg('Salvo às '+hora());
+    dbCods=atuais;ult=sig();datas[tabela]=hojeSP();fins[tabela]=null;mostraData();msg('Salvo às '+hora());
   }
   saveTab=saveKg=()=>{if(carregando)return;clearTimeout(tmr);tmr=setTimeout(gravar,900)};
   async function salvarPct(){
@@ -551,10 +570,11 @@ const DB=(()=>{
   };
   async function sair(){try{await sb.auth.signOut()}catch(e){}perfil=null;pode=false;msg('')}
   $('#tabDataIn').onchange=e=>salvarData(e.target.value);
+  $('#tabFimIn').onchange=e=>salvarFim(e.target.value);
   $('#selDia').onchange=async e=>{dia=e.target.value||hojeSP();clearTimeout(tmr);await carregarPrecos();refresh()};
   $('#selTab').onchange=async()=>{tabela=$('#selTab').value;clearTimeout(tmr);await carregarPrecos();refresh()};
   sb.auth.getSession().then(({data})=>{if(data&&data.session&&data.session.user)iniciar(data.session.user)});
-  return{erp:()=>fonte==='erp',salvarData,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
+  return{erp:()=>fonte==='erp',salvarData,salvarFim,depoisImportar,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
 })();
 
 /* abas */
@@ -927,12 +947,24 @@ $('#tabFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
   try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null});
     let hi=rows.findIndex(r=>r&&r.some(x=>/^c[óo]d/i.test(String(x||'').trim())));if(hi<0)throw 0;
     const h=rows[hi].map(x=>String(x||'').trim().toLowerCase());
-    const ic=h.findIndex(x=>/^c[óo]d/.test(x)),inm=h.findIndex(x=>/produto|descri/.test(x)),ip=h.findIndex(x=>/unit|pre[çc]o|custo|^p\./.test(x));
-    if(ic<0||inm<0||ip<0)throw 0;let ok=0;
-    for(const r of rows.slice(hi+1)){const c=Number(r[ic]);if(!Number.isInteger(c)||c<=0)continue;const n=String(r[inm]||'').trim(),p=num(r[ip]);if(!n||!(p>0))continue;
-      const ex=byCod.get(c);if(ex){ex.n=n;ex.p=p}else{const t={c,n,p};TAB.push(t);byCod.set(c,t)}ok++}
-    TAB.sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'));refresh();tmsg(ok+' produtos importados/atualizados.')}
-  catch(err){tmsg('Não achei as colunas Cód, Produto e P. Unit. na planilha.','err')}};
+    const ic=h.findIndex(x=>/^c[óo]d/.test(x)),inm=h.findIndex(x=>/produto|descri|esp[eé]cie/.test(x)),ip=h.findIndex(x=>/unit|pre[çc]o|custo|^p\./.test(x));
+    if(ic<0||inm<0||ip<0)throw 0;
+    /* data da planilha: "Data: 16/11/2026 a 17/11/2026" */
+    let ini=null,fim=null;
+    for(const r of rows.slice(0,hi)){const m=String((r||[]).join(' ')).match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s*(?:a|at[eé])\s*(\d{2})\/(\d{2})\/(\d{4}))?/);
+      if(m){ini=m[3]+'-'+m[2]+'-'+m[1];fim=m[4]?m[6]+'-'+m[5]+'-'+m[4]:ini;break}}
+    const lidos=new Map(),semCod=[];
+    for(const r of rows.slice(hi+1)){const n=String(r[inm]||'').trim();if(!n)continue;const c=Number(r[ic]);
+      if(!Number.isInteger(c)||c<=0){semCod.push(n);continue}lidos.set(c,{n,p:num(r[ip])})}
+    if(!lidos.size)throw 0;
+    const zeros=[...lidos.values()].filter(x=>!(x.p>0)).length;
+    if(typeof DB!=='undefined'&&!confirm('Substituir a tabela atual pela planilha ('+lidos.size+' produtos'+(ini?', de '+ini.split('-').reverse().join('/')+' a '+fim.split('-').reverse().join('/'):'')+')?\nProdutos com custo 0 ou que não estão na planilha ficam sem preço.'))return;
+    TAB.forEach(t=>{t.p=null});
+    for(const [c,x] of lidos){const p=x.p>0?x.p:null,ex=byCod.get(c);if(ex){ex.n=x.n;ex.p=p}else{const t={c,n:x.n,p};TAB.push(t);byCod.set(c,t)}}
+    TAB.sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'));refresh();
+    tmsg(lidos.size+' produtos importados'+(zeros?' ('+zeros+' sem custo)':'')+(semCod.length?'. Sem código, ignorados: '+semCod.join(', '):'')+'.');
+    if(typeof DB!=='undefined'&&DB.depoisImportar)DB.depoisImportar(ini,fim)}
+  catch(err){tmsg('Não achei as colunas Cód, Produto/Espécie e Custo na planilha.','err')}};
 
 /* relatórios */
 let rTipo='ped';
