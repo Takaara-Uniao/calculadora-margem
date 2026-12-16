@@ -335,7 +335,7 @@ tr.fora td{background:#fff6e5}
 <section class="view" id="v-rel">
   <div class="card res" style="margin-bottom:14px">
     <div class="rbar">
-      <label><span>Origem dos pedidos</span><select class="inp" id="rSrc"><option value="ses">Pedidos conferidos nesta sessão</option><option value="erp">Pedidos do ERP / relatório (PDF) carregados</option></select></label>
+      <label><span>Origem dos pedidos</span><select class="inp" id="rSrc"><option value="erp">Pedidos do ERP do dia (ou relatório PDF carregado)</option><option value="ses">Pedidos conferidos nesta sessão</option></select></label>
       <div class="modo" id="rTipo"><button data-r="ped" class="on">Pedidos</button><button data-r="prod">Produtos</button><button data-r="itn">Itens abaixo da meta</button><button data-r="fora">Fora da tabela</button></div>
       <button class="btn" id="rXls" type="button">Baixar Excel</button>
     </div>
@@ -658,7 +658,7 @@ const DB=(()=>{
 
 /* abas */
 let usuario='',atual=null;const ehDir=()=>/^(diretoria|suporte)$/i.test(usuario);const SESS=[];
-function abrir(v){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='tabela')drawTab();if(v==='dir')drawDir();if(v==='rel')drawRel();if(v==='sup')drawSup();if(v==='usu')DB.usuarios()}
+function abrir(v){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='tabela')drawTab();if(v==='dir')drawDir();if(v==='rel'){if($('#rSrc').value==='erp'&&!RELS.length&&!window.__relCarr){window.__relCarr=1;DB.pedidosBuscar().then(()=>{window.__relCarr=0;drawRel()})}drawRel()}if(v==='sup')drawSup();if(v==='usu')DB.usuarios()}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)abrir(b.dataset.v)};
 
 /* regra: a meta é da margem do PEDIDO inteiro */
@@ -1054,7 +1054,7 @@ function ordensRel(){
 let rDados={cab:[],lin:[],nome:'relatorio'};
 function drawRel(){
   const dir=ehDir(),O=ordensRel(),M=soma();let cab=[],lin=[],kp=[],info='';
-  const vaz=$('#rSrc').value==='erp'?'Nenhum relatório do ERP carregado. Em Conferir pedido, escolha "Relatório do ERP (PDF)" e solte o PDF.':'Nenhum pedido conferido nesta sessão. Importe ou lance um pedido em Conferir pedido.';
+  const vaz=O.length?'Nada a mostrar neste relatório para os pedidos carregados.':$('#rSrc').value==='erp'?'Nenhum pedido do ERP encontrado para o dia escolhido no topo. Mude o dia ou veja em Conferir pedido, Pedidos do ERP.':'Nenhum pedido conferido nesta sessão. Importe ou lance um pedido em Conferir pedido.';
   if(rTipo==='ped'){
     cab=['Loja / cliente','Pedido','Itens','Valor','Margem','Meta','Situação','Itens abaixo','Falta para a meta (R$)'];if(dir)cab.splice(4,0,'Custo (tabela)');
     O.forEach(o=>{const rs=o.its.map(i=>({...i,ex:false})),T=totais(rs),ab=rs.filter(r=>r.st==='fora').length,val=o.its.reduce((a,r)=>a+r.tq*r.pr,0);
@@ -1091,7 +1091,7 @@ function drawRel(){
     if(cab[j]==='Situação')return `<td><span class="pill p-${v==='ACIMA DA META'?'ok':v==='SEM TABELA'?'conf':'fora'}">${v}</span></td>`;
     return `<td class="${num_(v)?'num':''}">${fm(v,j)}</td>`}).join('')+'</tr>').join('')||`<tr><td colspan="${cab.length}" class="vazio">${vaz}</td></tr>`;
   $('#rXls').disabled=!lin.length}
-$('#rSrc').onchange=drawRel;
+$('#rSrc').onchange=()=>{if($('#rSrc').value==='erp'&&!RELS.length)DB.pedidosBuscar().then(drawRel);else drawRel()};
 $('#rTipo').onclick=e=>{const b=e.target.closest('button');if(!b)return;rTipo=b.dataset.r;document.querySelectorAll('#rTipo button').forEach(x=>x.classList.toggle('on',x===b));drawRel()};
 $('#rXls').onclick=async()=>{const {cab,lin,nome}=rDados;if(!lin.length)return;
   const ws=XLSX.utils.aoa_to_sheet([cab,...lin]);ws['!cols']=cab.map((c,j)=>({wch:Math.min(40,Math.max(c.length+2,...lin.slice(0,50).map(l=>String(l[j]??'').length+2)))}));
