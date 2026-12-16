@@ -442,7 +442,7 @@ const DB=(()=>{
       ok=!!ini&&ini<=d&&d<=fim&&d===hoje;
       const per=ini?(fim&&fim!==ini?fmtD(ini)+' a '+fmtD(fim):fmtD(ini)):'sem data';
       txt='Tabela lançada · '+per+(d!==hoje?' · vendo '+fmtD(d):'');
-      if(!ini||d<ini||d>fim)aviso='A tabela lançada vale '+per+' e você está vendo '+fmtD(d)+'. Atualize a tabela (Tabela de preço → Importar tabela) ou confira com o Suporte.';
+      if(!ini||d<ini||d>fim)aviso='A tabela lançada vale '+per+' e você está vendo '+fmtD(d)+'. Atualize a tabela (Tabela de preços → Importar tabela) ou confira com o Suporte.';
       else if(d!==hoje)aviso='Você está vendo a tabela de '+fmtD(d)+', não a de hoje ('+fmtD(hoje)+').';
     }
     if(e){e.textContent=txt;e.style.background=ok?'rgba(255,255,255,.18)':'#c4211c';e.style.color='#fff'}
