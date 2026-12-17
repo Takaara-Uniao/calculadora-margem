@@ -41,8 +41,9 @@ try {
 SELECT p.CodEmpresa, p.CodPedido, p.CodEntidade, p.CodVendedor,
        CONVERT(varchar(10), p.DataEmissao, 23) AS Emissao, CONVERT(varchar(10), p.DataEntrega, 23) AS Entrega,
        p.TotPedido, p.TotDesconto, p.PercDesconto,
-       n.Fantasia, n.Razao, n.Cidade, n.Vendedor
+       n.Fantasia, n.Razao, n.Cidade, n.Vendedor, e.CodSetorReg
 FROM Pedidos p
+LEFT JOIN Entidades e ON e.CodEntidade = p.CodEntidade
 LEFT JOIN (
   SELECT Pedido_Empresa_Codigo AS emp, Pedido_Codigo AS cod,
          MAX(Pedido_Entidade_Nome_Fantasia) AS Fantasia, MAX(Pedido_Entidade_Razao_Social) AS Razao,
@@ -63,6 +64,7 @@ WHERE $filtro
       cidade = (Txt $r['Cidade']); cod_vendedor = [int]$r['CodVendedor']; vendedor = (Txt $r['Vendedor'])
       emissao = (Txt $r['Emissao']); entrega = (Txt $r['Entrega'])
       tot_pedido = (Num $r['TotPedido']); tot_desconto = (Num $r['TotDesconto']); perc_desc = (Num $r['PercDesconto'])
+      cod_setor = $(if ($r['CodSetorReg'] -is [DBNull]) { $null } else { [int]$r['CodSetorReg'] })
       atualizado_em = (Get-Date).ToUniversalTime().ToString('o') })
   }
   $r.Close()

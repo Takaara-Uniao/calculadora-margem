@@ -537,14 +537,14 @@ const DB=(()=>{
     const campo=$('#pCampo').value,d=dia||hojeSP();
     msg('Buscando pedidos de '+fmtD(d)+'…');
     try{
-      const cabs=await pagina(()=>sb.from('pedidos_erp').select('cod,cod_cliente,cliente,cidade,cod_vendedor,vendedor,emissao,entrega,tot_pedido,perc_desc').eq('emp',EMP).eq(campo,d).order('cod'));
+      let cabs;try{cabs=await pagina(()=>sb.from('pedidos_erp').select('cod,cod_cliente,cliente,cidade,cod_vendedor,vendedor,emissao,entrega,tot_pedido,perc_desc,cod_setor').eq('emp',EMP).eq(campo,d).order('cod'))}catch(e){cabs=await pagina(()=>sb.from('pedidos_erp').select('cod,cod_cliente,cliente,cidade,cod_vendedor,vendedor,emissao,entrega,tot_pedido,perc_desc').eq('emp',EMP).eq(campo,d).order('cod'))}
       const its={};
       for(let i=0;i<cabs.length;i+=100){const cods=cabs.slice(i,i+100).map(c=>c.cod);
         (await pagina(()=>sb.from('pedidos_itens_erp').select('cod,seq,cod_produto,produto,unidade,quantidade,valor_unit,perc_desc_item').eq('emp',EMP).in('cod',cods).order('cod').order('seq'))).forEach(x=>(its[x.cod]=its[x.cod]||[]).push(x))}
       PALL=cabs.filter(c=>(its[c.cod]||[]).length).map(c=>{
         const L=its[c.cod],liq=L.map(x=>(+x.quantidade||0)*(+x.valor_unit||0)*(1-(+x.perc_desc_item||0)/100)),S=liq.reduce((a,b)=>a+b,0);
         const f=(+c.tot_pedido>0&&S>0)?+c.tot_pedido/S:1; /* desconto do pedido distribuído nos itens: a soma dos itens fecha com o Total Pedido do ERP */
-        return{nome:c.cliente||('Cliente '+c.cod_cliente),vend:c.vendedor||'',ped:String(c.cod),emissao:c.emissao,entrega:c.entrega,
+        return{nome:c.cliente||('Cliente '+c.cod_cliente),vend:c.vendedor||'',setor:c.cod_setor,linha:(c.cod_setor===14||c.cod_setor===15)?'CEASA_PEDRA':'MERCADOS',semSetor:![13,14,15].includes(c.cod_setor),ped:String(c.cod),emissao:c.emissao,entrega:c.entrega,
           its:L.map((x,k)=>({cod:+x.cod_produto,desc:x.produto||'',uni:String(x.unidade||'CX').trim().toUpperCase(),pr:(+x.valor_unit||0)*(1-(+x.perc_desc_item||0)/100)*f,tq:+x.quantidade||0})).filter(x=>x.tq>0&&!/frete/i.test(x.desc))}});
       try{await carregarAmbas(d)}catch(e){console.error(e);window.TABS2=null}
       const vs=[...new Set(PALL.map(o=>o.vend))].sort((a,b)=>a.localeCompare(b,'pt-BR')),sel=$('#pVend'),atual=sel.value;
@@ -556,6 +556,7 @@ const DB=(()=>{
   }
   function pedidosFiltrar(){const v=$('#pVend').value;RELS=PALL.filter(o=>!v||o.vend===v);listaRel()}
   $('#pBuscar').onclick=pedidosBuscar;$('#pCampo').onchange=pedidosBuscar;$('#pVend').onchange=pedidosFiltrar;
+  async function usarTabela(l){if(!l||l===tabela)return;tabela=l;$('#selTab').value=l;clearTimeout(tmr);await carregarPrecos();refresh()}
   async function carregarPrecos(){
     carregando=true;
     try{
@@ -664,7 +665,7 @@ const DB=(()=>{
   $('#selDia').onchange=async e=>{dia=e.target.value||hojeSP();clearTimeout(tmr);await carregarPrecos();refresh()};
   $('#selTab').onchange=async()=>{tabela=$('#selTab').value;clearTimeout(tmr);await carregarPrecos();refresh()};
   sb.auth.getSession().then(({data})=>{if(data&&data.session&&data.session.user)iniciar(data.session.user)});
-  return{pedidosBuscar,importarVarias,erp:()=>fonte==='erp',salvarData,salvarFim,depoisImportar,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
+  return{usarTabela,pedidosBuscar,importarVarias,erp:()=>fonte==='erp',salvarData,salvarFim,depoisImportar,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
 })();
 
 /* abas */
@@ -680,12 +681,13 @@ const refCx=t=>t&&t.p!=null&&fator()>0?r2(t.p/fator()):null;
 /* bandejas (planilha bandeja_preco_1.xlsx): custo da bandeja = custo da caixa digitado ÷ (kg da caixa ÷ kg da bandeja) + taxa fixa */
 const BAND={};
 let TAXA_BD=1;/* taxa fixa por bandeja (R$) */
+let TBLX=null;const tget=c=>(TBLX||byCod).get(c);
 function avaliar(cod,preco,uni,desc){
   const bd=BAND[cod];
-  if(bd&&uni!=='KG'){const tp=byCod.get(bd.p),cx=tp?tp.p:null;if(cx==null)return{st:'sem',mot:tp?'zero':'nao',ref:null,mg:null,cu:null};
+  if(bd&&uni!=='KG'){const tp=tget(bd.p),cx=tp?tp.p:null;if(cx==null)return{st:'sem',mot:tp?'zero':'nao',ref:null,mg:null,cu:null};
     const cu=cx/((kgcx[bd.p]||bd.kg)/(bd.g/1000))+TAXA_BD,mg=preco>0?(preco-cu)/preco*100:-100;
     return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg:null,ref:fator()>0?r2(cu/fator()):null}}
-  const vn=VINC[cod],t=byCod.get(vn?vn.p:cod);
+  const vn=VINC[cod],t=tget(vn?vn.p:cod);
   if(!t||t.p==null)return{st:'sem',mot:t?'zero':'nao',ref:null,mg:null,cu:null};
   let cu=t.p*((vn&&vn.f)||1),kg=null;
   if(uni==='KG'){kg=kgcx[cod]||(vn&&(vn.kg||kgcx[vn.p]))||kgDesc(desc);if(!kg)return{st:'conf',ref:null,mg:null,cu:null};cu=t.p/kg}
@@ -878,14 +880,14 @@ async function lerPdfRel(file){
 let RELS=[];
 function listaRel(){const el=$('#relLista');
   el.innerHTML='<div class="card res"><div class="rhead" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b>'+RELS.length+(RELS.some(o=>o.vend)?' pedidos do ERP':' lojas/clientes no relatório')+'</b><span style="color:var(--mut);font-size:13px">escolha para conferir e exportar</span><input class="inp" id="relBusca" placeholder="Buscar loja ou cliente" style="max-width:280px;margin-left:auto"></div><div class="scroll"><table><thead><tr><th>Loja</th>'+(RELS.some(o=>o.vend)?'<th>Vendedor</th>':'')+'<th>Pedido</th><th class="num">Itens</th><th class="num">Valor</th><th class="num">Margem</th><th>Situação</th><th></th></tr></thead><tbody>'+RELS.map((o,i)=>{
-    const rs=o.its.map(it=>({...it,...avaliar(it.cod,it.pr,it.uni,it.desc)})),T=totais(rs),fora=rs.filter(r=>r.st==='fora').length,sem=rs.filter(r=>r.st==='sem'||r.st==='conf').length;
+    const rs=evIts(o.its,o),T=totais(rs),fora=rs.filter(r=>r.st==='fora').length,sem=rs.filter(r=>r.st==='sem'||r.st==='conf').length;
     return `<tr><td>${esc(o.nome)}</td>${RELS.some(x=>x.vend)?'<td>'+esc(o.vend||'')+'</td>':''}<td>${esc(o.ped)}</td><td class="num">${o.its.length}</td><td class="num">${brl(o.its.reduce((a,r)=>a+r.tq*r.pr,0))}</td><td class="num">${T.mg==null?'—':n2(T.mg)+'%'}</td><td><span class="pill p-${T.mg==null?'conf':T.ok?'ok':'fora'}">${T.mg==null?'SEM TABELA':T.ok?'ACIMA DA META':'ABAIXO DA META'}</span>${fora?` <small>${fora} item(ns) abaixo</small>`:''}${sem?` <small>${sem} sem tabela/kg</small>`:''}</td><td><button class="acao des" data-rel="${i}">Abrir</button></td></tr>`}).join('')+'</tbody></table></div></div>';
   el.hidden=false;$('#relBusca').oninput=e=>{const q=semAc(e.target.value);el.querySelectorAll('tbody tr').forEach(tr=>tr.hidden=!!q&&!semAc(tr.cells[0].textContent).includes(q))}}
 function abrirRel(i){const o=RELS[i];if(!o)return;editId=null;
   orig={manual:true,name:'Relatório do ERP · '+o.nome};itens=o.its.map(it=>({id:++seq,cod:it.cod,desc:it.desc,uni:it.uni,pr:it.pr,q:[it.tq],tq:it.tq}));exc=new Set();filtro='todos';
   $('#mNome').value=o.nome.replace(/^PROENCA\s+/i,'').replace(/(?<!\bLJ)\s+\d+$/,'');$('#mCli').value=o.nome;$('#resumo').dataset.arq=orig.name;
   atual={dt:new Date(),v:usuario||'Vendedor',cli:o.nome,venda:0,custo:0,it:0,exc:0,exp:false,its:[],vivo:true};SESS.unshift(atual);
-  cabMan();msg('Pedido '+o.ped+' de '+o.nome+' carregado. Preencha CNPJ e código da loja para exportar.','ok');drawRes();$('#resumo').scrollIntoView({behavior:'smooth'})}
+  (typeof DB!=='undefined'&&o.linha?DB.usarTabela(o.linha):Promise.resolve()).then(()=>{cabMan();drawRes()});cabMan();msg('Pedido '+o.ped+' de '+o.nome+' carregado. Preencha CNPJ e código da loja para exportar.','ok');drawRes();$('#resumo').scrollIntoView({behavior:'smooth'})}
 $('#relLista').addEventListener('click',e=>{const b=e.target.closest('[data-rel]');if(b)abrirRel(+b.dataset.rel)});
 const lerRel=async f=>{try{msg('Lendo o relatório…');RELS=await lerPdfRel(f);msg('');listaRel()}catch(err){msg(err.message||'Não consegui ler o PDF.','err')}};
 $('#arqRel').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)lerRel(f)};
@@ -1059,9 +1061,11 @@ $('#tabFile').onchange=async e=>{if(typeof DB!=='undefined'&&DB.importarVarias){
 
 /* relatórios */
 let rTipo='ped';
-const evIts=its=>its.map(it=>({...it,...avaliar(it.cod,it.pr,it.uni,it.desc)}));
+const LINHA_NOME={MERCADOS:'Custo (Mercados)',CEASA_PEDRA:'Ceasa e Pedra'};
+const tabLinha=l=>{const T2=window.TABS2;if(!l||!T2||!(l in T2))return null;const m=T2[l];return m?new Map([...m].map(([c,p])=>[c,{p}])):new Map()};
+const evIts=(its,o)=>{const x=o&&o.linha?tabLinha(o.linha):null;TBLX=x;try{return its.map(it=>({...it,...avaliar(it.cod,it.pr,it.uni,it.desc)}))}finally{TBLX=null}};
 function ordensRel(){
-  if($('#rSrc').value==='erp')return RELS.map(o=>({nome:o.nome,ped:o.ped,its:evIts(o.its)}));
+  if($('#rSrc').value==='erp')return RELS.map(o=>({nome:o.nome,ped:o.ped,linha:o.linha,semSetor:o.semSetor,its:evIts(o.its,o)}));
   return SESS.filter(a=>a.full&&a.full.length).map(a=>({nome:a.cli||'Pedido',ped:'',its:a.full}))}
 let rDados={cab:[],lin:[],nome:'relatorio'};
 function drawRel(){
@@ -1081,18 +1085,14 @@ function drawRel(){
     kp=[['Produtos com referência',lin.length],['Com itens abaixo da meta',lin.filter(l=>l[8]>0).length,'r'],['Preço médio abaixo da referência',lin.filter(l=>l[7]<0).length,'r'],['Pedidos analisados',O.length]];
     info='Preço médio ponderado pela quantidade contra o preço de referência (em que o item sozinho atinge a meta). Só entram itens com custo.';
   }else if(rTipo==='fora'){
-    const T2=window.TABS2,rs=(m,c)=>{if(!m)return'SEM TABELA';const r=(VINC[c]&&VINC[c].p)||(BAND[c]&&BAND[c].p)||c;if(!m.has(r))return'NÃO ESTÁ';return m.get(r)==null?'SEM CUSTO':'TEM CUSTO'};
-    cab=T2?['Cód.','Produto','Unid.','O que falta','Custo (Mercados)','Ceasa e Pedra','Pedidos','Quantidade','Valor vendido','Preço médio vendido']:['Cód.','Produto','Unid.','Motivo','Pedidos','Quantidade','Valor vendido','Preço médio vendido'];
-    const P=new Map();O.forEach(o=>o.its.forEach(i=>{if(/frete/i.test(i.desc))return;const sm=T2?rs(T2.MERCADOS,i.cod):'',sc=T2?rs(T2.CEASA_PEDRA,i.cod):'';
-      if(T2?(sm==='TEM CUSTO'&&sc==='TEM CUSTO'&&i.st!=='conf'):(i.st!=='sem'&&i.st!=='conf'))return;
-      const k=i.cod+'|'+i.uni,p=P.get(k)||{cod:i.cod,desc:i.desc,uni:i.uni,st:i.st,sm,sc,L:new Set(),q:0,v:0};p.L.add(o.ped||o.nome);p.q+=i.tq;p.v+=i.tq*i.pr;P.set(k,p)}));
-    [...P.values()].sort((a,b)=>b.v-a.v).forEach(p=>{
-      if(T2){const fm=p.sm!=='TEM CUSTO',fc=p.sc!=='TEM CUSTO',mot=fm&&fc?'FALTA NAS DUAS TABELAS':fm?'FALTA NO CUSTO (MERCADOS)':fc?'FALTA NA CEASA E PEDRA':'INFORMAR KG/CX';
-        lin.push([p.cod,p.desc,p.uni,mot,p.sm,p.sc,p.L.size,r2(p.q),r2(p.v),r2(p.v/p.q)])}
-      else lin.push([p.cod,p.desc,p.uni,p.st==='sem'?(p.mot==='zero'?'NA TABELA, SEM CUSTO':'NÃO ESTÁ NA TABELA DO DIA'):'INFORMAR KG/CX',p.L.size,r2(p.q),r2(p.v),r2(p.v/p.q)])});
-    const iv=T2?8:6,tv=lin.reduce((a,l)=>a+l[iv],0),tt=O.reduce((a,o)=>a+o.its.filter(i=>!/frete/i.test(i.desc)).reduce((b,i)=>b+i.tq*i.pr,0),0);
+    cab=['Cód.','Produto','Unid.','Tabela','Motivo','Pedidos','Quantidade','Valor vendido','Preço médio vendido'];
+    const P=new Map();O.forEach(o=>o.its.forEach(i=>{if(/frete/i.test(i.desc)||(i.st!=='sem'&&i.st!=='conf'))return;
+      const tb=o.linha?LINHA_NOME[o.linha]+(o.semSetor?' (cliente sem setor)':''):'—',mot=i.st==='conf'?'INFORMAR KG/CX':i.mot==='zero'?'NA TABELA, SEM CUSTO':'NÃO ESTÁ NA TABELA',k=i.cod+'|'+i.uni+'|'+tb+'|'+mot,
+      p=P.get(k)||{cod:i.cod,desc:i.desc,uni:i.uni,tb,mot,L:new Set(),q:0,v:0};p.L.add(o.ped||o.nome);p.q+=i.tq;p.v+=i.tq*i.pr;P.set(k,p)}));
+    [...P.values()].sort((a,b)=>b.v-a.v).forEach(p=>lin.push([p.cod,p.desc,p.uni,p.tb,p.mot,p.L.size,r2(p.q),r2(p.v),r2(p.v/p.q)]));
+    const tv=lin.reduce((a,l)=>a+l[7],0),tt=O.reduce((a,o)=>a+o.its.filter(i=>!/frete/i.test(i.desc)).reduce((b,i)=>b+i.tq*i.pr,0),0);
     kp=[['Produtos com problema',lin.length,lin.length?'r':'g'],['Valor vendido sem custo',brl(tv),tv?'r':'g'],['% do valor (sem frete)',tt?n2(tv/tt*100)+'%':'—'],['Pedidos analisados',O.length]];
-    info='Produtos que não entram na margem em pelo menos uma das tabelas do dia (Custo/Mercados ou Ceasa e Pedra). Frete não entra. NÃO ESTÁ = o código não existe na tabela; SEM CUSTO = existe com custo vazio ou 0; INFORMAR KG/CX = falta o kg por caixa. Ordenado pelo valor vendido.';
+    info='Cada pedido é avaliado na tabela do setor do cliente (MERCADO = Custo; CEASA e PEDRA = Ceasa e Pedra). Frete não entra. NÃO ESTÁ NA TABELA = o código não existe na tabela do dia; NA TABELA, SEM CUSTO = existe com custo vazio ou 0; INFORMAR KG/CX = falta o kg por caixa. Ordenado pelo valor vendido.';
   }else{
     cab=['Loja / cliente','Pedido','Cód.','Produto','Unid.','Quantidade','Preço vendido','Preço de referência','Margem item','Diferença até a referência (R$)'];
     O.forEach(o=>o.its.forEach(i=>{if(i.st!=='fora')return;lin.push([o.nome,o.ped||'',i.cod,i.desc,i.uni,r2(i.tq),i.pr,i.ref,r2(i.mg),r2((i.ref-i.pr)*i.tq)])}));
@@ -1142,7 +1142,7 @@ function verificar(){const L=[],add=(st,t,d,f)=>L.push({st,t,d,f:f||''});
       add(f.length?'aten':'ok','Pedido em tela: cabeçalho da planilha',f.length?'Faltam: '+f.join(', ')+'.':'CNPJ, código e nome da loja preenchidos.',f.length?'Sem isso o ERP não liga o pedido ao cliente na importação.':'')}
   }else add('pend','Pedido em tela','Nenhum pedido aberto para verificar.','Importe ou lance um pedido e clique em Atualizar.');
   /* relatório do ERP */
-  if(RELS.length){const fora=new Map(),vl=new Map();RELS.forEach(o=>evIts(o.its).forEach(i=>{if(i.st==='sem'||i.st==='conf'){fora.set(i.cod,i.desc);vl.set(i.cod,(vl.get(i.cod)||0)+i.tq*i.pr)}}));
+  if(RELS.length){const fora=new Map(),vl=new Map();RELS.forEach(o=>evIts(o.its,o).forEach(i=>{if(i.st==='sem'||i.st==='conf'){fora.set(i.cod,i.desc);vl.set(i.cod,(vl.get(i.cod)||0)+i.tq*i.pr)}}));
     add(fora.size?'aten':'ok','Relatório do ERP: produtos sem preço na tabela',fora.size?fora.size+' produto(s) (R$ '+n2([...vl.values()].reduce((a,b)=>a+b,0))+' vendidos), do maior valor para o menor: '+[...fora].sort((a,b)=>vl.get(b[0])-vl.get(a[0])).map(([c,d])=>c+' '+d+' R$ '+n2(vl.get(c))).join(', '):'Todos os produtos do relatório estão na tabela.',fora.size?'Esses itens ficam fora do cálculo da margem. Cadastrar na tabela de preços.':'')}
   /* meta */
   add(soma()===23?'pend':'ok','Meta da diretoria',(soma()===23?'Ainda é o valor padrão (10% + 8% + 5% = 23%).':'Meta definida: '+n2(soma())+'%.'),soma()===23?'A diretoria precisa confirmar margem, despesa fixa e despesa variável (aba Diretoria).':'');
