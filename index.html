@@ -542,7 +542,7 @@ const DB=(()=>{
       const its={};
       for(let i=0;i<cabs.length;i+=100){const cods=cabs.slice(i,i+100).map(c=>c.cod);
         (await pagina(()=>sb.from('pedidos_itens_erp').select('cod,seq,cod_produto,produto,unidade,quantidade,valor_unit,perc_desc_item').eq('emp',EMP).in('cod',cods).order('cod').order('seq'))).forEach(x=>(its[x.cod]=its[x.cod]||[]).push(x))}
-      PALL=cabs.filter(c=>(its[c.cod]||[]).length).map(c=>{
+      PALL=cabs.filter(c=>!/frete/i.test(c.vendedor||'')&&(its[c.cod]||[]).length).map(c=>{
         const L=its[c.cod],liq=L.map(x=>(+x.quantidade||0)*(+x.valor_unit||0)*(1-(+x.perc_desc_item||0)/100)),S=liq.reduce((a,b)=>a+b,0);
         const f=(+c.tot_pedido>0&&S>0)?+c.tot_pedido/S:1; /* desconto do pedido distribuído nos itens: a soma dos itens fecha com o Total Pedido do ERP */
         return{nome:c.cliente||('Cliente '+c.cod_cliente),vend:c.vendedor||'',setor:c.cod_setor,linha:(c.cod_setor===14||c.cod_setor===15)?'CEASA_PEDRA':'MERCADOS',semSetor:![13,14,15].includes(c.cod_setor),ped:String(c.cod),emissao:c.emissao,entrega:c.entrega,
