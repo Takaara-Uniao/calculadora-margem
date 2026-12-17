@@ -338,6 +338,7 @@ tr.fora td{background:#fff6e5}
       <label><span>Origem dos pedidos</span><select class="inp" id="rSrc"><option value="erp">Pedidos do ERP do dia (ou relatório PDF carregado)</option><option value="ses">Pedidos conferidos nesta sessão</option></select></label>
       <div class="modo" id="rTipo"><button data-r="ped" class="on">Pedidos</button><button data-r="prod">Produtos</button><button data-r="itn">Itens abaixo da meta</button><button data-r="fora">Fora da tabela</button></div>
       <button class="btn" id="rXls" type="button">Baixar Excel</button>
+      <button class="btn" id="rPrint" type="button" style="background:#fff;color:var(--g6);border:1px solid var(--g6)">Imprimir</button>
     </div>
     <div class="rkpi" id="rKpi"></div>
     <p id="rInfo" style="margin:10px 0 8px;font-size:13px;color:var(--mut)"></p>
@@ -1100,7 +1101,7 @@ function drawRel(){
     kp=[['Itens abaixo da meta',lin.length,lin.length?'r':'g'],['Diferença total até a referência',brl(tot),tot?'r':'g'],['Maior diferença',lin.length?brl(lin[0][9]):'—'],['Lojas com itens abaixo',new Set(lin.map(l=>l[0])).size]];
     info='Cada linha é um item com margem abaixo da meta. A diferença mostra quanto o pedido teria a mais se o item fosse vendido no preço de referência. Como a meta vale para o pedido inteiro, nem todo item abaixo precisa ser corrigido.';
   }
-  rDados={cab,lin,nome:{ped:'Relatorio pedidos',prod:'Relatorio produtos',itn:'Relatorio itens abaixo da meta',fora:'Relatorio produtos fora da tabela'}[rTipo]};
+  rDados={cab,lin,kp,info,tit:{ped:'Pedidos',prod:'Produtos',itn:'Itens abaixo da meta',fora:'Fora da tabela'}[rTipo],nome:{ped:'Relatorio pedidos',prod:'Relatorio produtos',itn:'Relatorio itens abaixo da meta',fora:'Relatorio produtos fora da tabela'}[rTipo]};
   $('#rKpi').innerHTML=kp.map(k=>`<div><small>${k[0]}</small><b class="${k[2]||''}">${k[1]}</b></div>`).join('');
   $('#rInfo').textContent=lin.length?info:vaz;
   const num_=v=>typeof v==='number',fm=(v,j)=>v==null||v===''?'—':num_(v)?(/R\$|Valor|Custo|Falta|Diferença até|Preço/.test(cab[j])?brl(v):/%|Margem|Meta/.test(cab[j])?n2(v)+'%':String(v).replace('.',',')):esc(v);
@@ -1108,9 +1109,16 @@ function drawRel(){
   $('#rBody').innerHTML=lin.map(l=>'<tr>'+l.map((v,j)=>{
     if(cab[j]==='Situação')return `<td><span class="pill p-${v==='ACIMA DA META'?'ok':v==='SEM TABELA'?'conf':'fora'}">${v}</span></td>`;
     return `<td class="${num_(v)?'num':''}">${fm(v,j)}</td>`}).join('')+'</tr>').join('')||`<tr><td colspan="${cab.length}" class="vazio">${vaz}</td></tr>`;
-  $('#rXls').disabled=!lin.length}
+  $('#rXls').disabled=!lin.length;$('#rPrint').disabled=!lin.length}
 $('#rSrc').onchange=()=>{if($('#rSrc').value==='erp'&&!RELS.length)DB.pedidosBuscar().then(drawRel);else drawRel()};
 $('#rTipo').onclick=e=>{const b=e.target.closest('button');if(!b)return;rTipo=b.dataset.r;document.querySelectorAll('#rTipo button').forEach(x=>x.classList.toggle('on',x===b));drawRel()};
+$('#rPrint').onclick=()=>{const {kp,info,tit,lin}=rDados;if(!lin.length)return;
+  const dia=($('#selDia')&&$('#selDia').value)||'',fd=s=>s?s.split('-').reverse().join('/'):'',ve=$('#pVend')&&$('#pVend').value,hj=new Date().toLocaleString('pt-BR');
+  const css='@page{size:A4 landscape;margin:10mm}body{font:11px Arial,sans-serif;color:#111;margin:0}h1{font-size:16px;margin:0 0 2px}.sub{color:#555;margin-bottom:8px}.kp{display:flex;gap:8px;margin:8px 0}.kp div{border:1px solid #bbb;border-radius:4px;padding:4px 8px}.kp b{display:block;font-size:13px}.info{font-size:10px;color:#444;margin-bottom:8px}table{border-collapse:collapse;width:100%}th{background:#0e8f45;color:#fff;text-align:left;padding:4px 5px;font-size:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}td{border-bottom:1px solid #ccc;padding:3px 5px;vertical-align:top}td.num,th.num{text-align:right}tr{page-break-inside:avoid}thead{display:table-header-group}';
+  const html='<!doctype html><html><head><meta charset="utf-8"><title>Calculadora de Margem · '+esc(tit)+'</title><style>'+css+'</style></head><body><h1>Calculadora de Margem · '+esc(tit)+'</h1><div class="sub">Dia '+fd(dia)+(ve?' · Vendedor: '+esc(ve):'')+' · Impresso em '+hj+'</div><div class="kp">'+kp.map(k=>'<div>'+esc(String(k[0]))+'<b>'+esc(String(k[1]))+'</b></div>').join('')+'</div><div class="info">'+esc(info)+'</div><table><thead>'+$('#rHead').innerHTML+'</thead><tbody>'+$('#rBody').innerHTML+'</tbody></table></body></html>';
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+  const d=f.contentWindow.document;d.open();d.write(html);d.close();
+  setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),2000)},300)};
 $('#rXls').onclick=async()=>{const {cab,lin,nome}=rDados;if(!lin.length)return;
   const ws=XLSX.utils.aoa_to_sheet([cab,...lin]);ws['!cols']=cab.map((c,j)=>({wch:Math.min(40,Math.max(c.length+2,...lin.slice(0,50).map(l=>String(l[j]??'').length+2)))}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Relatorio');
