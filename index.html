@@ -531,7 +531,7 @@ const DB=(()=>{
     }
     const e=$('#impLog');if(e){e.hidden=false;e.textContent=log.join('\n')}
     msg(ok+' de '+files.length+' planilhas importadas às '+hora(),ok<files.length);
-    await carregarPrecos();refresh();
+    await carregarPrecos();ULTP=0;try{await carregarAmbas(dia||hojeSP())}catch(e){}refresh();
   }
   /* pedidos do ERP (empresa 503): no lugar do PDF */
   const EMP=503;let PALL=[],pedidosJa=false,ULTP=0,DEVCFG={perda:100,min:5000},DMAP=new Map(),DEVMED=0,DEVOK=false;
