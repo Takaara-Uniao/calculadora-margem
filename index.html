@@ -508,15 +508,21 @@ const DB=(()=>{
         const t=lerPlanilha(XLSX.read(await f.arrayBuffer(),{type:'array'}),f.name);
         let q=await sb.from('tabelas_erp').select('cod_erp').eq('linha',t.linha).eq('origem','planilha').eq('valido_ini',t.ini).eq('valido_fim',t.fim).limit(1);
         if(q.error)throw q.error;
-        let cod=q.data&&q.data[0]&&q.data[0].cod_erp;
-        if(!cod){q=await sb.from('tabelas_erp').select('cod_erp').gte('cod_erp',900000).order('cod_erp',{ascending:false}).limit(1);
+        let cod=q.data&&q.data[0]&&q.data[0].cod_erp,novo=false;
+        if(!cod){novo=true;q=await sb.from('tabelas_erp').select('cod_erp').gte('cod_erp',900000).order('cod_erp',{ascending:false}).limit(1);
           if(q.error)throw q.error;cod=((q.data&&q.data[0]&&q.data[0].cod_erp)||899999)+1}
         let r=await sb.from('tabelas_erp').upsert({cod_erp:cod,linha:t.linha,descricao:'Planilha '+f.name,valido_ini:t.ini,valido_fim:t.fim,origem:'planilha',atualizado_em:new Date().toISOString()},{onConflict:'cod_erp'});
         if(r.error)throw r.error;
+        /* mesma linha e mesmo período: complementa (não apaga o que já estava) */
+        const velho=new Map();
+        if(!novo){const ex=await sb.from('precos_erp').select('cod,produto,preco').eq('cod_erp',cod).range(0,4999);if(ex.error)throw ex.error;(ex.data||[]).forEach(x=>velho.set(x.cod,x))}
+        const juntos=new Map(velho);
+        t.itens.forEach(x=>{const o=juntos.get(x.cod);juntos.set(x.cod,{cod:x.cod,produto:x.produto,preco:x.preco!=null?x.preco:(o?o.preco:null)})});
+        const lista=[...juntos.values()];
         r=await sb.from('precos_erp').delete().eq('cod_erp',cod);if(r.error)throw r.error;
-        r=await sb.from('precos_erp').insert(t.itens.map(x=>({cod_erp:cod,cod:x.cod,produto:x.produto,unidade:null,preco:x.preco})));
+        r=await sb.from('precos_erp').insert(lista.map(x=>({cod_erp:cod,cod:x.cod,produto:x.produto,unidade:null,preco:x.preco})));
         if(r.error)throw r.error;
-        ok++;log.push('✔ '+f.name+' → '+(t.linha==='CEASA_PEDRA'?'Ceasa e Pedra':'Mercados')+' · '+fmtD(t.ini)+' a '+fmtD(t.fim)+' · '+t.itens.length+' produtos ('+t.itens.filter(x=>x.preco==null).length+' sem custo)'+(t.semCod.length?' · sem código, ignorados: '+t.semCod.join(', '):''));
+        ok++;log.push('✔ '+f.name+(velho.size?' (complementou a tabela do mesmo período: '+velho.size+' já existentes, agora '+lista.length+')':'')+' → '+(t.linha==='CEASA_PEDRA'?'Ceasa e Pedra':'Mercados')+' · '+fmtD(t.ini)+' a '+fmtD(t.fim)+' · '+t.itens.length+' produtos ('+t.itens.filter(x=>x.preco==null).length+' sem custo)'+(t.semCod.length?' · sem código, ignorados: '+t.semCod.join(', '):''));
       }catch(err){console.error(err);log.push('✖ '+f.name+': '+(err.message||err))}
     }
     const e=$('#impLog');if(e){e.hidden=false;e.textContent=log.join('\n')}
