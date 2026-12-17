@@ -723,7 +723,7 @@ function avaliar(cod,preco,uni,desc){
   const vn=VINC[cod],t=tget(vn?vn.p:cod);
   if(!t||t.p==null)return{st:'sem',mot:t?'zero':'nao',ref:null,mg:null,cu:null};
   let cu=t.p*((vn&&vn.f)||1),kg=null;
-  if(uni==='KG'){kg=kgcx[cod]||(vn&&(vn.kg||kgcx[vn.p]))||kgDesc(desc);if(!kg)return{st:'conf',ref:null,mg:null,cu:null};cu=t.p/kg}
+  if(uni==='KG'){kg=(vn&&vn.p!==cod&&vn.kg)||kgcx[cod]||(vn&&kgcx[vn.p])||kgDesc(desc);if(!kg)return{st:'conf',ref:null,mg:null,cu:null};cu=t.p/kg}
   const mg=pn>0?(pn-cu)/pn*100:-100;
   return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg,dv,ref:rf(cu)};
 }
