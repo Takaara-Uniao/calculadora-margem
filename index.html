@@ -543,8 +543,8 @@ const DB=(()=>{
     if(U==='KG'&&a.op==='/'&&+e.peso>1&&Math.abs(+a.f-(+e.peso))>1e-9)return null;/* cadastro do ERP inconsistente (peso x fator): não usa */
     return a.op==='/'?1/(+a.f):+a.f};
   window.unidKgErp=c=>{const m=window.unidConv(c,'KG');const e=UNID.get(c);return(m!=null&&e&&e.un!=='KG')?1/m:null};
-  window.freteCli=cod=>{const x=FMAP.get(cod);if(x&&+x.valor>=FRETCFG.min)return{f:(+x.perc/100)*(FRETCFG.perda/100),perc:+x.perc,sem:false,media:false};return{f:FRETMED,perc:null,sem:true,media:true}};
-  window.devCli=cod=>{const x=DMAP.get(cod);if(x&&+x.faturado>=DEVCFG.min)return{f:(+x.perc/100)*(DEVCFG.perda/100),perc:+x.perc,sem:false,media:false};return{f:DEVMED,perc:null,sem:true,media:true}};
+  window.freteCli=cod=>{const x=FMAP.get(cod);if(x&&+x.valor>=FRETCFG.min)return{f:(+x.perc/100)*(FRETCFG.perda/100),perc:+x.perc,sem:false,media:false};return{f:0,perc:null,sem:false,media:false}};
+  window.devCli=cod=>{const x=DMAP.get(cod);if(x&&+x.faturado>=DEVCFG.min)return{f:(+x.perc/100)*(DEVCFG.perda/100),perc:+x.perc,sem:false,media:false};return{f:0,perc:null,sem:false,media:false}};
   async function carregarDev(){
     try{const dv=await pagina(()=>sb.from('devolucao_cliente').select('cod_cliente,faturado,devolvido,perc').order('cod_cliente'));DMAP=new Map(dv.map(x=>[x.cod_cliente,x]));
       const ok=dv.filter(x=>+x.faturado>=DEVCFG.min),F=ok.reduce((a,x)=>a+(+x.faturado||0),0),D=ok.reduce((a,x)=>a+(+x.devolvido||0),0);DEVMED=F>0?(D/F)*(DEVCFG.perda/100):0;DEVOK=true}catch(e){DEVOK=false}
