@@ -726,13 +726,18 @@ function avaliar(cod,preco,uni,desc){
   const dv=devAtual(),pn=preco*(1-dv),rf=c=>fator()>0?r2(c/(fator()*(1-dv))):null;/* devolução esperada do cliente: parte do preço não se realiza */
   const bd=BAND[cod];
   if(bd&&uni!=='KG'){const tp=tget(bd.p),cx=tp?tp.p:null;if(cx==null)return{st:'sem',mot:tp?'zero':'nao',ref:null,mg:null,cu:null};
-    const cu=cx/((kgcx[bd.p]||bd.kg)/(bd.g/1000))+TAXA_BD,mg=pn>0?(pn-cu)/pn*100:-100;
+    const ui=(typeof unidInfo==='function')?unidInfo(cod):null,gr=(ui&&+ui.peso>0&&+ui.peso<5)?+ui.peso*1000:bd.g,kb=((typeof unidKgErp==='function')?unidKgErp(bd.p):null)||kgcx[bd.p]||bd.kg;/* gramatura e caixa conforme o ERP */
+    const cu=cx/(kb/(gr/1000))+TAXA_BD,mg=pn>0?(pn-cu)/pn*100:-100;
     return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg:null,dv,ref:rf(cu)}}
   const vn=VINC[cod],t=tget(vn?vn.p:cod);
   if(!t||t.p==null)return{st:'sem',mot:t?'zero':'nao',ref:null,mg:null,cu:null};
   let cu=t.p*((vn&&vn.f)||1),kg=null;const src=vn?vn.p:cod,cvf=(typeof unidConv==='function')?unidConv:()=>null;/* unidades do ERP */
-  if(uni==='KG'){kg=(vn&&vn.p!==cod&&vn.kg)||kgcx[cod]||(vn&&kgcx[vn.p])||null;
-    if(kg)cu=t.p/kg;else{const m=cvf(src,'KG');if(m!=null){cu=t.p*m;kg=1/m}else{kg=kgDesc(desc);if(!kg)return{st:'conf',ref:null,mg:null,cu:null};cu=t.p/kg}}}
+  if(uni==='KG'){/* o cadastro do ERP manda: kg do próprio produto, depois o da caixa base do vínculo; só sem ERP vale o kg digitado */
+    const ke=(typeof unidKgErp==='function')?unidKgErp:()=>null;
+    kg=ke(cod)||(vn&&vn.p!==cod&&ke(vn.p))||null;
+    if(kg)cu=t.p/kg;
+    else{const m=cvf(src,'KG');if(m!=null){cu=t.p*m;kg=1/m}
+      else{kg=(vn&&vn.p!==cod&&vn.kg)||kgcx[cod]||(vn&&kgcx[vn.p])||kgDesc(desc);if(!kg)return{st:'conf',ref:null,mg:null,cu:null};cu=t.p/kg}}}
   else{const m=cvf(src,uni);if(m!=null)cu=cu*m}
   const mg=pn>0?(pn-cu)/pn*100:-100;
   return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg,dv,ref:rf(cu)};
@@ -1216,7 +1221,7 @@ function verificar(){const L=[],add=(st,t,d,f)=>L.push({st,t,d,f:f||''});
   const sus=TAB.filter(t=>{if(t.p==null||t.p>=20||PUNI[t.c])return false;const e=(typeof unidInfo==='function')?unidInfo(t.c):null;return!(e&&e.un!=='CX'&&e.un!=='SC')});/* o ERP diz a unidade do preço: UN, MC, BD, PT, PC e KG não são caixa */
   if(sus.length)add('aten','Preço da tabela muito baixo (unidade ou caixa?)',sus.map(t=>t.c+' '+t.n+' R$ '+n2(t.p)).join(', '),'Se o preço é por UNIDADE/maço e o pedido vem em UN, confira se o ERP lança por unidade ou por caixa. Pedido em UN usa o preço da tabela como preço da unidade.');
   if(typeof unidKgErp==='function'){const dif=TAB.filter(t=>{const k=unidKgErp(t.c);return k!=null&&kgcx[t.c]&&Math.abs(kgcx[t.c]-k)>1e-9});
-    add(dif.length?'aten':'ok','kg por caixa diferente do ERP',dif.length?dif.map(t=>t.c+' '+t.n+' (calculadora '+kgcx[t.c]+' · ERP '+unidKgErp(t.c)+')').join(', '):'Os kg por caixa batem com o cadastro de unidades do ERP.',dif.length?'Corrigir o kg/cx na aba Tabela de preços (ou o cadastro no ERP, se for ele o errado).':'')}
+    add(dif.length?'pend':'ok','kg por caixa diferente do ERP',dif.length?dif.map(t=>t.c+' '+t.n+' (calculadora '+kgcx[t.c]+' · ERP '+unidKgErp(t.c)+')').join(', '):'Os kg por caixa batem com o cadastro de unidades do ERP.',dif.length?'O cálculo já usa o kg do ERP. Para a tela ficar igual, rode o 19_alinhar_com_erp.sql ou ajuste na aba Tabela de preços.':'')}
   try{if(localStorage.getItem('tabfull'))add('pend','Tabela alterada neste navegador','A tabela foi editada e está salva só neste navegador (não vale para outros vendedores).','Para valer para todos, o preço precisa vir do ERP (view do SQL Server).')}catch(e){}
   /* pedido em tela */
   if(orig&&itens.length){const rs=avaliarTodos().filter(r=>!r.ex);
