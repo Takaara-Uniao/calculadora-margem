@@ -524,7 +524,7 @@ const DB=(()=>{
     await carregarPrecos();refresh();
   }
   /* pedidos do ERP (empresa 503): no lugar do PDF */
-  const EMP=503;let PALL=[],pedidosJa=false,DEVCFG={perda:100,min:5000},DMAP=new Map(),DEVMED=0,DEVOK=false;
+  const EMP=503;let PALL=[],pedidosJa=false,ULTP=0,DEVCFG={perda:100,min:5000},DMAP=new Map(),DEVMED=0,DEVOK=false;
   window.devCli=cod=>{const x=DMAP.get(cod);if(x&&+x.faturado>=DEVCFG.min)return{f:(+x.perc/100)*(DEVCFG.perda/100),perc:+x.perc,sem:false,media:false};return{f:DEVMED,perc:null,sem:true,media:true}};
   async function carregarDev(){
     try{const dv=await pagina(()=>sb.from('devolucao_cliente').select('cod_cliente,faturado,devolvido,perc').order('cod_cliente'));DMAP=new Map(dv.map(x=>[x.cod_cliente,x]));
@@ -561,7 +561,7 @@ const DB=(()=>{
       const vs=[...new Set(PALL.map(o=>o.vend))].sort((a,b)=>a.localeCompare(b,'pt-BR')),sel=$('#pVend'),atual=sel.value;
       sel.innerHTML='<option value="">Todos os vendedores ('+PALL.length+')</option>'+vs.map(v=>`<option value="${esc(v)}">${esc(v||'(sem vendedor)')} (${PALL.filter(o=>o.vend===v).length})</option>`).join('');
       if(vs.includes(atual))sel.value=atual;
-      pedidosFiltrar();
+      pedidosFiltrar();ULTP=Date.now();
       msg(PALL.length?PALL.length+' pedidos de '+fmtD(d)+' ('+(campo==='entrega'?'entrega':'emissão')+') · '+(tabela==='CEASA_PEDRA'?'Ceasa e Pedra':'Mercados'):'Nenhum pedido da empresa '+EMP+' com '+(campo==='entrega'?'entrega':'emissão')+' em '+fmtD(d)+'. O envio do ERP guarda os últimos dias; veja a rotina de vendas.',!PALL.length);
     }catch(err){console.error(err);msg('Erro ao ler pedidos: '+(err.message||err),true)}
   }
@@ -676,12 +676,12 @@ const DB=(()=>{
   $('#selDia').onchange=async e=>{dia=e.target.value||hojeSP();clearTimeout(tmr);await carregarPrecos();refresh();if(pedidosJa)await pedidosBuscar()};
   $('#selTab').onchange=async()=>{tabela=$('#selTab').value;clearTimeout(tmr);await carregarPrecos();refresh()};
   sb.auth.getSession().then(({data})=>{if(data&&data.session&&data.session.user)iniciar(data.session.user)});
-  return{usarTabela,pedidosBuscar,importarVarias,erp:()=>fonte==='erp',salvarData,salvarFim,depoisImportar,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
+  return{todosPedidos:()=>PALL,pedidosAtualizar:async()=>{if(!pedidosJa||Date.now()-ULTP>120000)await pedidosBuscar()},usarTabela,pedidosBuscar,importarVarias,erp:()=>fonte==='erp',salvarData,salvarFim,depoisImportar,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
 })();
 
 /* abas */
 let usuario='',atual=null;const ehDir=()=>/^(diretoria|suporte)$/i.test(usuario);const SESS=[];
-function abrir(v){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='tabela')drawTab();if(v==='dir')drawDir();if(v==='rel'){if($('#rSrc').value==='erp'&&!RELS.length&&!window.__relCarr){window.__relCarr=1;DB.pedidosBuscar().then(()=>{window.__relCarr=0;drawRel()})}drawRel()}if(v==='sup')drawSup();if(v==='usu')DB.usuarios()}
+function abrir(v){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='tabela')drawTab();if(v==='dir')drawDir();if(v==='rel'){drawRel();if(typeof DB!=='undefined'&&DB.pedidosAtualizar)DB.pedidosAtualizar().then(drawRel)}if(v==='sup')drawSup();if(v==='usu')DB.usuarios()}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)abrir(b.dataset.v)};
 
 /* regra: a meta é da margem do PEDIDO inteiro */
@@ -1096,7 +1096,7 @@ const LINHA_NOME={MERCADOS:'Custo (Mercados)',CEASA_PEDRA:'Ceasa e Pedra'};
 const tabLinha=l=>{const T2=window.TABS2;if(!l||!T2||!(l in T2))return null;const m=T2[l];return m?new Map([...m].map(([c,p])=>[c,{p}])):new Map()};
 const evIts=(its,o)=>{const x=o&&o.linha?tabLinha(o.linha):null;TBLX=x;DEVX=o&&o.dev!=null?o.dev:null;try{return its.map(it=>({...it,...avaliar(it.cod,it.pr,it.uni,it.desc)}))}finally{TBLX=null;DEVX=null}};
 function ordensRel(){
-  if($('#rSrc').value==='erp')return RELS.map(o=>({nome:o.nome,ped:o.ped,linha:o.linha,semSetor:o.semSetor,its:evIts(o.its,o)}));
+  if($('#rSrc').value==='erp')return((typeof DB!=='undefined'&&DB.todosPedidos&&DB.todosPedidos().length)?DB.todosPedidos():RELS).map(o=>({nome:o.nome,ped:o.ped,linha:o.linha,semSetor:o.semSetor,its:evIts(o.its,o)}));
   return SESS.filter(a=>a.full&&a.full.length).map(a=>({nome:a.cli||'Pedido',ped:'',its:a.full}))}
 let rDados={cab:[],lin:[],nome:'relatorio'};
 function drawRel(){
