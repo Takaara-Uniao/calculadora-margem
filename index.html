@@ -534,8 +534,8 @@ const DB=(()=>{
     await carregarPrecos();ULTP=0;try{await carregarAmbas(dia||hojeSP())}catch(e){}refresh();
   }
   /* pedidos do ERP (empresa 503): no lugar do PDF */
-  const EMP=503;let PALL=[],pedidosJa=false,ULTP=0,DEVCFG={perda:100,min:5000},DMAP=new Map(),DEVMED=0,DEVOK=false;
-  let FMAP=new Map(),FRETMED=0,FRETCFG={perda:100,min:5000},FRETOK=false;
+  const EMP=503;let PALL=[],pedidosJa=false,ULTP=0,DEVCFG={perda:100,min:0},DMAP=new Map(),DEVMED=0,DEVOK=false;
+  let FMAP=new Map(),FRETMED=0,FRETCFG={perda:100,min:0},FRETOK=false;
   /* unidades do ERP (principal e alternativas): como converter a unidade do pedido para a unidade do preço da tabela */
   let UNID=new Map();
   window.unidInfo=cod=>UNID.get(cod)||null;
@@ -630,7 +630,7 @@ const DB=(()=>{
   }
   async function carregarRegras(){
     const [c,v,b,t]=await Promise.all([sb.from('config').select('chave,valor'),sb.from('vinculos').select('*'),sb.from('bandejas').select('*'),sb.from('tabelas_preco').select('codigo,nome,data_vigencia,valido_fim').order('ordem')]);
-    (c.data||[]).forEach(x=>{if(x.chave==='percentuais'&&x.valor)PCT={margem:+x.valor.margem||0,fixa:+x.valor.fixa||0,variavel:+x.valor.variavel||0};if(x.chave==='devolucao'&&x.valor)DEVCFG={perda:+x.valor.perda>=0?+x.valor.perda:100,min:+x.valor.min>=0?+x.valor.min:5000};if(x.chave==='frete'&&x.valor)FRETCFG={perda:+x.valor.perda>=0?+x.valor.perda:100,min:+x.valor.min>=0?+x.valor.min:5000};if(x.chave==='taxa_bandeja')TAXA_BD=+x.valor||0});
+    (c.data||[]).forEach(x=>{if(x.chave==='percentuais'&&x.valor)PCT={margem:+x.valor.margem||0,fixa:+x.valor.fixa||0,variavel:+x.valor.variavel||0};if(x.chave==='devolucao'&&x.valor)DEVCFG={perda:+x.valor.perda>=0?+x.valor.perda:100,min:0};if(x.chave==='frete'&&x.valor)FRETCFG={perda:+x.valor.perda>=0?+x.valor.perda:100,min:0};if(x.chave==='taxa_bandeja')TAXA_BD=+x.valor||0});
     Object.keys(VINC).forEach(k=>delete VINC[k]);
     (v.data||[]).forEach(x=>{const o={p:x.cod_base};if(+x.kg>0)o.kg=+x.kg;if(+x.fator!==1)o.f=+x.fator;VINC[x.cod]=o});
     Object.keys(BAND).forEach(k=>delete BAND[k]);
