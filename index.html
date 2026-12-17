@@ -546,10 +546,13 @@ const DB=(()=>{
   async function carregarAmbas(d){
     const out={};
     for(const lin of ['MERCADOS','CEASA_PEDRA']){
-      const te=await sb.from('tabelas_erp').select('cod_erp').eq('linha',lin).lte('valido_ini',d).gte('valido_fim',d).order('cod_erp',{ascending:false}).limit(1);
+      const te=await sb.from('tabelas_erp').select('cod_erp').eq('linha',lin).lte('valido_ini',d).gte('valido_fim',d).order('cod_erp',{ascending:false}).limit(30);
       if(te.error||!te.data||!te.data[0]){out[lin]=null;continue}
-      const pr=await pagina(()=>sb.from('precos_erp').select('cod,preco').eq('cod_erp',te.data[0].cod_erp).order('cod'));
-      out[lin]=new Map(pr.map(r=>[r.cod,r.preco==null?null:+r.preco]));
+      const M=new Map();
+      for(const tb of [...te.data].reverse()){
+        const pr=await pagina(()=>sb.from('precos_erp').select('cod,preco').eq('cod_erp',tb.cod_erp).order('cod'));
+        pr.forEach(r=>{const p=r.preco==null?null:+r.preco,o=M.get(r.cod);M.set(r.cod,p!=null&&p>0?p:(o>0?o:p))})}
+      out[lin]=M;
     }
     window.TABS2=out;
   }
