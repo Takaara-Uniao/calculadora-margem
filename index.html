@@ -274,6 +274,7 @@ tr.fora td{background:#fff6e5}
       <div class="msg" id="msg" role="status"></div>
     </div>
   </div>
+  <div class="card" id="cliBar" style="padding:12px 16px;margin-top:12px" hidden><label style="display:block"><span style="font-size:13px;font-weight:500">Cliente do pedido (desconto padrão e devolução esperada)</span><input class="inp" id="cliSel" list="mCliL" placeholder="Código ou nome do cliente" autocomplete="off" style="margin-top:6px"></label><div id="cliInfo" style="font-size:12.5px;color:var(--mut);margin-top:6px"></div></div>
   <div id="relLista" hidden></div>
   <div id="resumo"></div>
 </section>
@@ -522,7 +523,14 @@ const DB=(()=>{
     await carregarPrecos();refresh();
   }
   /* pedidos do ERP (empresa 503): no lugar do PDF */
-  const EMP=503;let PALL=[],pedidosJa=false,DEVCFG={perda:100,min:5000};
+  const EMP=503;let PALL=[],pedidosJa=false,DEVCFG={perda:100,min:5000},DMAP=new Map(),DEVMED=0,DEVOK=false;
+  window.devCli=cod=>{const x=DMAP.get(cod);if(x&&+x.faturado>=DEVCFG.min)return{f:(+x.perc/100)*(DEVCFG.perda/100),perc:+x.perc,sem:false,media:false};return{f:DEVMED,perc:null,sem:true,media:true}};
+  async function carregarDev(){
+    try{const dv=await pagina(()=>sb.from('devolucao_cliente').select('cod_cliente,faturado,devolvido,perc').order('cod_cliente'));DMAP=new Map(dv.map(x=>[x.cod_cliente,x]));
+      const ok=dv.filter(x=>+x.faturado>=DEVCFG.min),F=ok.reduce((a,x)=>a+(+x.faturado||0),0),D=ok.reduce((a,x)=>a+(+x.devolvido||0),0);DEVMED=F>0?(D/F)*(DEVCFG.perda/100):0;DEVOK=true}catch(e){DEVOK=false}
+    try{const cl=await pagina(()=>sb.from('clientes_erp').select('cod_cliente,nome,cnpj,desc_padrao').order('nome'));
+      setClientes(cl.map(x=>{const dg=String(x.cnpj||'').replace(/\D/g,'');return{c:x.cod_cliente,n:x.nome||('Cliente '+x.cod_cliente),cnpj:dg.length===14?dg.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):dg,loja:String(x.cod_cliente),nome:x.nome||'',d1:'',desc:+x.desc_padrao||0}}))}catch(e){setClientes([])}
+    setLockCli(true)}
   async function pagina(q){let out=[],de=0;for(;;){const r=await q().range(de,de+999);if(r.error)throw r.error;out=out.concat(r.data||[]);if(!r.data||r.data.length<1000)break;de+=1000}return out}
   async function carregarAmbas(d){
     const out={};
@@ -539,14 +547,14 @@ const DB=(()=>{
     msg('Buscando pedidos de '+fmtD(d)+'…');
     try{
       let cabs;try{cabs=await pagina(()=>sb.from('pedidos_erp').select('cod,cod_cliente,cliente,cidade,cod_vendedor,vendedor,emissao,entrega,tot_pedido,perc_desc,cod_setor').eq('emp',EMP).eq(campo,d).order('cod'))}catch(e){cabs=await pagina(()=>sb.from('pedidos_erp').select('cod,cod_cliente,cliente,cidade,cod_vendedor,vendedor,emissao,entrega,tot_pedido,perc_desc').eq('emp',EMP).eq(campo,d).order('cod'))}
-      let dmap=new Map();try{const dv=await pagina(()=>sb.from('devolucao_cliente').select('cod_cliente,faturado,perc').order('cod_cliente'));dv.forEach(x=>dmap.set(x.cod_cliente,x))}catch(e){dmap=null}
+      await carregarDev();
       const its={};
       for(let i=0;i<cabs.length;i+=100){const cods=cabs.slice(i,i+100).map(c=>c.cod);
         (await pagina(()=>sb.from('pedidos_itens_erp').select('cod,seq,cod_produto,produto,unidade,quantidade,valor_unit,perc_desc_item').eq('emp',EMP).in('cod',cods).order('cod').order('seq'))).forEach(x=>(its[x.cod]=its[x.cod]||[]).push(x))}
       PALL=cabs.filter(c=>!/frete/i.test(c.vendedor||'')&&(its[c.cod]||[]).length).map(c=>{
         const L=its[c.cod],liq=L.map(x=>(+x.quantidade||0)*(+x.valor_unit||0)*(1-(+x.perc_desc_item||0)/100)),S=liq.reduce((a,b)=>a+b,0);
         const f=(+c.tot_pedido>0&&S>0)?+c.tot_pedido/S:1; /* desconto do pedido distribuído nos itens: a soma dos itens fecha com o Total Pedido do ERP */
-        return{nome:c.cliente||('Cliente '+c.cod_cliente),vend:c.vendedor||'',setor:c.cod_setor,dev:dmap?(()=>{const x=dmap.get(c.cod_cliente);return x&&+x.faturado>=DEVCFG.min?(+x.perc/100)*(DEVCFG.perda/100):0})():null,devPerc:dmap&&dmap.get(c.cod_cliente)?+dmap.get(c.cod_cliente).perc:null,devSem:dmap?!(dmap.get(c.cod_cliente)&&+dmap.get(c.cod_cliente).faturado>=DEVCFG.min):false,linha:(c.cod_setor===14||c.cod_setor===15)?'CEASA_PEDRA':'MERCADOS',semSetor:![13,14,15].includes(c.cod_setor),ped:String(c.cod),emissao:c.emissao,entrega:c.entrega,
+        return{nome:c.cliente||('Cliente '+c.cod_cliente),vend:c.vendedor||'',setor:c.cod_setor,dev:DEVOK?devCli(c.cod_cliente).f:null,devPerc:DEVOK?devCli(c.cod_cliente).perc:null,devSem:DEVOK?devCli(c.cod_cliente).sem:false,linha:(c.cod_setor===14||c.cod_setor===15)?'CEASA_PEDRA':'MERCADOS',semSetor:![13,14,15].includes(c.cod_setor),ped:String(c.cod),emissao:c.emissao,entrega:c.entrega,
           its:L.map((x,k)=>({cod:+x.cod_produto,desc:x.produto||'',uni:String(x.unidade||'CX').trim().toUpperCase(),pr:(+x.valor_unit||0)*(1-(+x.perc_desc_item||0)/100)*f,tq:+x.quantidade||0})).filter(x=>x.tq>0&&!/frete/i.test(x.desc))}});
       try{await carregarAmbas(d)}catch(e){console.error(e);window.TABS2=null}
       const vs=[...new Set(PALL.map(o=>o.vend))].sort((a,b)=>a.localeCompare(b,'pt-BR')),sel=$('#pVend'),atual=sel.value;
@@ -624,7 +632,7 @@ const DB=(()=>{
     const {data:p,error}=await sb.from('perfis').select('nome,papel,ativo').eq('id',user.id).maybeSingle();
     if(error||!p||p.ativo===false){await sb.auth.signOut();$('#erro').textContent='Usuário sem permissão. Peça ao administrador.';return false}
     perfil=p;pode=p.papel==='admin';
-    await carregarRegras();await carregarPrecos();
+    await carregarRegras();await carregarDev();await carregarPrecos();
     usuario=pode?'suporte':'diretoria';
     $('#erro').textContent='';$('#nome').textContent='Olá, '+(p.nome||user.email);
     $('#login').style.display='none';$('#app').style.display='block';
@@ -683,7 +691,7 @@ const refCx=t=>t&&t.p!=null&&fator()>0?r2(t.p/fator()):null;
 /* bandejas (planilha bandeja_preco_1.xlsx): custo da bandeja = custo da caixa digitado ÷ (kg da caixa ÷ kg da bandeja) + taxa fixa */
 const BAND={};
 let TAXA_BD=1;/* taxa fixa por bandeja (R$) */
-let TBLX=null,DEVX=null,DEV=0,DEVINFO=null;const tget=c=>(TBLX||byCod).get(c);const devAtual=()=>DEVX!=null?DEVX:DEV;
+let TBLX=null,DEVX=null,DEV=0,DEVINFO=null,DEVP=0,DESCP=0,CLISEL=null,LOCKCLI=false;function setLockCli(v){LOCKCLI=!!v}const tget=c=>(TBLX||byCod).get(c);const devAtual=()=>DEVX!=null?DEVX:DEV;
 function avaliar(cod,preco,uni,desc){
   const dv=devAtual(),pn=preco*(1-dv),rf=c=>fator()>0?r2(c/(fator()*(1-dv))):null;/* devolução esperada do cliente: parte do preço não se realiza */
   const bd=BAND[cod];
@@ -727,8 +735,8 @@ function lerPlanilha(rows,r0,c0){
 }
 const msg=(t,k)=>{const m=$('#msg');m.textContent=t||'';m.className='msg'+(k?' '+k:'')};
 function processar(rows,meta){
-  DEV=0;DEVINFO=null;
-  try{const {out,lc,cnpj}=lerPlanilha(rows,meta.r0,meta.c0);itens=out;lojas=lc;orig=meta;exc=new Set();filtro='todos';$('#resumo').dataset.cnpj=cnpj;$('#resumo').dataset.arq=meta.name;msg('');
+  DEV=0;DEVP=0;DESCP=0;CLISEL=null;DEVINFO=null;$('#cliBar').hidden=false;
+  try{const {out,lc,cnpj}=lerPlanilha(rows,meta.r0,meta.c0);itens=out;lojas=lc;orig=meta;exc=new Set();filtro='todos';$('#resumo').dataset.cnpj=cnpj;$('#resumo').dataset.arq=meta.name;msg('');autoCli(cnpj);
     atual={dt:new Date(),v:usuario||'Vendedor',cli:lc.map(l=>l.nome+(l.cod?' ('+l.cod+')':'')).join(', ')||meta.name,venda:0,custo:0,it:0,exc:0,exp:false,its:[],vivo:true};SESS.unshift(atual);drawRes()}
   catch(err){orig=null;itens=[];$('#resumo').innerHTML='<div class="card res"><div class="vazio" style="color:var(--r)"></div></div>';$('#resumo .vazio').textContent=err.message}
   botoes();
@@ -749,6 +757,7 @@ function rowHtml(r){const man=orig&&orig.manual;
   <td><span class="pill p-${r.ex?'exc':r.st}">${r.ex?'EXCLUÍDO':lbl(r)}</span></td>
   <td>${r.ex?`<button class="acao des" data-des="${r.id}">Desfazer</button>`:(man?`<button class="acao des" data-edit="${r.id}">Editar</button> `:'')+`<button class="acao" data-exc="${r.id}">Excluir</button>`}</td></tr>`}
 function drawRes(){
+  if(LOCKCLI&&!ehDir()&&orig&&!orig.erp&&!CLISEL){$('#resumo').innerHTML='<div class="card res"><div class="vazio">Escolha o cliente do pedido para ver a margem.</div></div>';return}
   const rs=avaliarTodos(),dir=ehDir();
   const ord={fora:0,conf:1,sem:2,ok:3};rs.sort((a,b)=>(a.ex-b.ex)||ord[a.st]-ord[b.st]||(a.mg??0)-(b.mg??0));
   const at=rs.filter(r=>!r.ex),c=s=>at.filter(r=>r.st===s).length,nx=rs.length-at.length;
@@ -760,8 +769,8 @@ function drawRes(){
   const ped=T.mg==null?`<div class="ped"><div class="pst">Sem itens com custo para calcular</div></div>`:`
   <div class="ped ${T.ok?'ok':'fora'}">
     <div class="pst">${T.ok?'PEDIDO DENTRO DA META':'PEDIDO ABAIXO DA META'}</div>
-    <div class="pnum"><div><small>Margem do pedido</small><b>${n2(T.mg)}%</b></div><div><small>Meta da diretoria</small><b>${n2(soma())}%</b></div><div><small>Valor do pedido</small><b>${brl(T.bruto)}</b></div>${DEV>0?`<div><small>Devolução esperada</small><b>${n2(DEV*100)}%</b></div>`:''}${dir?`<div><small>Custo (tabela)</small><b>${brl(T.custo)}</b></div>`:''}</div>
-    <div class="pdica">${T.ok?(c('fora')===1?'O item abaixo da meta está sendo compensado pelos itens acima.':c('fora')?'Os '+c('fora')+' itens abaixo da meta estão sendo compensados pelos itens acima.':'Todos os itens estão acima da meta.')+(T.falta<0?' Sobra de '+brl(-T.falta)+' acima da meta.':''):'Para atingir a meta, o pedido precisa de mais '+brl(T.falta)+' no valor (aumentando preço) ou excluir itens com margem baixa.'}${semCu?' '+semCu+' item(ns) sem custo não entram na conta.':''}${DEV>0?' A margem já desconta a devolução esperada deste cliente ('+n2(DEV*100)+'% do valor, média dos últimos 90 dias).':(DEVINFO&&DEVINFO.semHist?' Cliente sem histórico suficiente de devolução: não descontada.':'')}</div>
+    <div class="pnum"><div><small>Margem do pedido</small><b>${n2(T.mg)}%</b></div><div><small>Meta da diretoria</small><b>${n2(soma())}%</b></div><div><small>Valor do pedido</small><b>${brl(T.bruto)}</b></div>${DESCP>0?`<div><small>Desconto padrão</small><b>${n2(DESCP*100)}%</b></div>`:''}${DEVP>0?`<div><small>Devolução esperada</small><b>${n2(DEVP*100)}%</b></div>`:''}${dir?`<div><small>Custo (tabela)</small><b>${brl(T.custo)}</b></div>`:''}</div>
+    <div class="pdica">${T.ok?(c('fora')===1?'O item abaixo da meta está sendo compensado pelos itens acima.':c('fora')?'Os '+c('fora')+' itens abaixo da meta estão sendo compensados pelos itens acima.':'Todos os itens estão acima da meta.')+(T.falta<0?' Sobra de '+brl(-T.falta)+' acima da meta.':''):'Para atingir a meta, o pedido precisa de mais '+brl(T.falta)+' no valor (aumentando preço) ou excluir itens com margem baixa.'}${semCu?' '+semCu+' item(ns) sem custo não entram na conta.':''}${dicaCli()}</div>
   </div>`;
   $('#resumo').innerHTML=ped+`
   <div class="kpis">
@@ -801,6 +810,7 @@ const semAc=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLower
 function codProd(){const v=mp.value.trim();if(!v)return NaN;const m=v.match(/^(\d+)\s*(·|$)/);if(m&&byCod.has(+m[1]))return +m[1];const q=semAc(v);let r=TP.filter(t=>semAc(t.n)===q);if(!r.length)r=TP.filter(t=>semAc(t.n).includes(q)||String(t.c)===q);return r.length===1?r[0].c:NaN}
 function syncMan(){const u=$('#mUni').value;$('#mKgL').style.visibility=u==='KG'?'visible':'hidden';const k=kgcx[codProd()];if(u==='KG'&&!$('#mKg').dataset.mexeu)$('#mKg').value=k?String(k).replace('.',','):'';prevMan()}
 function prevMan(){const cod=codProd(),u=$('#mUni').value,pr=num($('#mPr').value),kg=num($('#mKg').value),pv=$('#mPrev');
+  if(LOCKCLI&&!ehDir()&&!CLISEL){pv.textContent='Escolha o cliente para ver a margem do item.';return}
   if(u==='KG'&&kg>0)kgcx[cod]=kg;
   if(isNaN(cod)){pv.textContent=mp.value.trim()?'Produto não encontrado. Escolha um da lista (por código ou nome).':'Escolha o produto, a quantidade e o preço para ver a margem do item antes de adicionar.';return}
   if(pr==null){pv.textContent='Digite o preço para ver a margem do item antes de adicionar.';return}
@@ -814,15 +824,31 @@ $('#mKg').addEventListener('input',()=>{$('#mKg').dataset.mexeu='1';prevMan()});
 function cabMan(){if(!orig||!orig.manual)return;lojas=[{nome:$('#mNome').value.trim()||'Loja',cod:$('#mLoja').value.trim(),abs:5}];$('#resumo').dataset.cnpj=$('#mCnpj').value.trim();if(atual)atual.cli=($('#mNome').value.trim()||'Loja')+($('#mLoja').value.trim()?' ('+$('#mLoja').value.trim()+')':'')}
 ['#mCnpj','#mLoja','#mNome'].forEach(s=>$(s).addEventListener('input',()=>{cabMan();if(orig&&orig.manual&&itens.length)drawRes()}));
 /* cadastro de clientes (exemplo para apresentação; na versão real vem de uma view do ERP) */
-const CLI=[{c:1301,n:'Carrefour Prudente',cnpj:'03.723.502/0001-39',loja:'1301',nome:'Prudente',d1:''},
+let CLI=[{c:1301,n:'Carrefour Prudente',cnpj:'03.723.502/0001-39',loja:'1301',nome:'Prudente',d1:''},
 {c:1302,n:'Carrefour Rio Preto',cnpj:'03.723.502/0002-10',loja:'1302',nome:'Rio Preto',d1:''},
 {c:1303,n:'Carrefour Araçatuba',cnpj:'03.723.502/0003-00',loja:'1303',nome:'Araçatuba',d1:''},
 {c:2101,n:'Supermercado Bom Preço Matriz',cnpj:'12.345.678/0001-95',loja:'2101',nome:'Bom Preço',d1:''},
 {c:2102,n:'Atacadão Votuporanga',cnpj:'45.543.915/0021-77',loja:'2102',nome:'Votuporanga',d1:''}];
-$('#mCliL').innerHTML=CLI.map(c=>`<option value="${c.c} · ${esc(c.n)}">`).join('');
-function achaCli(){const v=$('#mCli').value.trim();if(!v)return null;const m=v.match(/^(\d+)\s*(·|$)/);if(m){const r=CLI.find(c=>c.c===+m[1]);if(r)return r}
+function setClientes(l){CLI=l;$('#mCliL').innerHTML=CLI.map(c=>`<option value="${c.c} · ${esc(c.n)}">`).join('')}
+setClientes(CLI);
+function aplicaCli(c){CLISEL=c||null;
+  if(!c){DEVP=0;DESCP=0;DEV=0;DEVINFO=null;return}
+  const dd=(typeof devCli==='function')?devCli(c.c):{f:0,perc:null,sem:false,media:false};
+  DEVP=dd.f;DESCP=(+c.desc||0)/100;DEV=1-(1-DEVP)*(1-DESCP);DEVINFO={perc:dd.perc,semHist:dd.sem,media:dd.media}}
+function cliInfoTxt(){const c=CLISEL;
+  if(c)return esc(c.n)+' · desconto padrão '+n2(DESCP*100)+'% · devolução esperada '+n2(DEVP*100)+'%'+(DEVINFO&&DEVINFO.media?' (média geral, cliente sem histórico)':'');
+  return LOCKCLI&&!ehDir()?'Escolha o cliente para ver a margem.':'Sem cliente escolhido: a margem não considera desconto padrão nem devolução.'}
+function mostraCli(){const i=$('#cliInfo');if(i)i.innerHTML=cliInfoTxt()}
+function autoCli(cnpj){const dg=String(cnpj||'').replace(/\D/g,''),m=dg?CLI.filter(c=>String(c.cnpj||'').replace(/\D/g,'')===dg):[];
+  if(m.length===1){aplicaCli(m[0]);$('#cliSel').value=m[0].c+' · '+m[0].n}else{aplicaCli(null);$('#cliSel').value=''}mostraCli()}
+function dicaCli(){
+  if(DESCP>0||DEVP>0)return ' A margem já desconta '+[DESCP>0?'o desconto padrão do cliente ('+n2(DESCP*100)+'%)':'',DEVP>0?'a devolução esperada ('+n2(DEVP*100)+'% do valor, últimos 90 dias'+(DEVINFO&&DEVINFO.media?', média geral por falta de histórico':'')+')':''].filter(Boolean).join(' e ')+'.';
+  if(LOCKCLI&&!CLISEL&&!(orig&&orig.erp))return ' Sem cliente escolhido: margem sem desconto padrão nem devolução.';return ''}
+$('#cliSel').addEventListener('input',()=>{const c=achaCli($('#cliSel').value);if(c){aplicaCli(c)}else if(!$('#cliSel').value.trim()){aplicaCli(null)}else return;mostraCli();if(orig)drawRes()});
+
+function achaCli(s){const v=(s==null?$('#mCli').value:s).trim();if(!v)return null;const m=v.match(/^(\d+)\s*(·|$)/);if(m){const r=CLI.find(c=>c.c===+m[1]);if(r)return r}
   const q=semAc(v),r=CLI.filter(c=>semAc(c.n).includes(q));return r.length===1?r[0]:null}
-$('#mCli').addEventListener('input',()=>{const c=achaCli();if(!c)return;$('#mCnpj').value=c.cnpj;$('#mLoja').value=c.loja;$('#mNome').value=c.nome;$('#mD1').value=c.d1;cabMan();if(orig&&orig.manual&&itens.length)drawRes()});
+$('#mCli').addEventListener('input',()=>{if(orig&&orig.erp)return;const c=achaCli();if(!c){if(!$('#mCli').value.trim()){aplicaCli(null);prevMan();if(orig&&orig.manual&&itens.length)drawRes()}return}aplicaCli(c);prevMan();$('#mCnpj').value=c.cnpj;$('#mLoja').value=c.loja;$('#mNome').value=c.nome;$('#mD1').value=c.d1;cabMan();if(orig&&orig.manual&&itens.length)drawRes()});
 $('#mAdd').onclick=()=>{const cod=codProd(),t=byCod.get(cod),u=$('#mUni').value,q=num($('#mQtd').value),pr=num($('#mPr').value),pv=$('#mPrev');
   if(isNaN(cod)){pv.innerHTML='<span class="err">Produto não encontrado. Escolha um da lista (código ou nome).</span>';mp.focus();return}
   if(!(q>0)){pv.innerHTML='<span class="err">Informe a quantidade.</span>';$('#mQtd').focus();return}
@@ -837,7 +863,7 @@ $('#mPr').addEventListener('keydown',e=>{if(e.key==='Enter')$('#mAdd').click()})
 $('#modo').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.m===modo)return;modo=b.dataset.m;
   document.querySelectorAll('#modo button').forEach(x=>x.classList.toggle('on',x===b));
   $('#man').hidden=modo==='imp';$('#drop').hidden=modo!=='imp';$('#dropRel').hidden=modo!=='rel';{const eb=$('#erpBox');eb.hidden=modo!=='erp';eb.style.display=modo==='erp'?'flex':'none'}$('#relLista').hidden=true;$('#relLista').innerHTML='';
-  editId=null;orig=null;itens=[];exc=new Set();msg('');emptyRes();if(modo!=='imp')syncMan();if(modo==='erp')DB.pedidosBuscar()};
+  editId=null;orig=null;itens=[];exc=new Set();msg('');aplicaCli(null);$('#mCli').value='';$('#cliSel').value='';$('#cliBar').hidden=true;emptyRes();if(modo!=='imp')syncMan();if(modo==='erp')DB.pedidosBuscar()};
 function montarManual(){
   const d1=$('#mD1').value.trim(),cnpj=$('#mCnpj').value.replace(/\D/g,''),lc=$('#mLoja').value.trim(),nm=$('#mNome').value.trim();
   const n=v=>/^\d+$/.test(v)?Number(v):(v||null);
@@ -888,7 +914,7 @@ function listaRel(){const el=$('#relLista');
     return `<tr><td>${esc(o.nome)}</td>${RELS.some(x=>x.vend)?'<td>'+esc(o.vend||'')+'</td>':''}<td>${esc(o.ped)}</td><td class="num">${o.its.length}</td><td class="num">${brl(o.its.reduce((a,r)=>a+r.tq*r.pr,0))}</td><td class="num">${T.mg==null?'—':n2(T.mg)+'%'}</td><td><span class="pill p-${T.mg==null?'conf':T.ok?'ok':'fora'}">${T.mg==null?'SEM TABELA':T.ok?'ACIMA DA META':'ABAIXO DA META'}</span>${fora?` <small>${fora} item(ns) abaixo</small>`:''}${sem?` <small>${sem} sem tabela/kg</small>`:''}</td><td><button class="acao des" data-rel="${i}">Abrir</button></td></tr>`}).join('')+'</tbody></table></div></div>';
   el.hidden=false;$('#relBusca').oninput=e=>{const q=semAc(e.target.value);el.querySelectorAll('tbody tr').forEach(tr=>tr.hidden=!!q&&!semAc(tr.cells[0].textContent).includes(q))}}
 function abrirRel(i){const o=RELS[i];if(!o)return;editId=null;
-  DEV=o.dev||0;DEVINFO=o.dev!=null?{perc:o.devPerc,semHist:o.devSem}:null;orig={manual:true,name:'Relatório do ERP · '+o.nome};itens=o.its.map(it=>({id:++seq,cod:it.cod,desc:it.desc,uni:it.uni,pr:it.pr,q:[it.tq],tq:it.tq}));exc=new Set();filtro='todos';
+  DEV=o.dev||0;DEVP=DEV;DESCP=0;CLISEL=null;DEVINFO=o.dev!=null?{perc:o.devPerc,semHist:o.devSem,media:o.devSem}:null;orig={manual:true,erp:true,name:'Relatório do ERP · '+o.nome};itens=o.its.map(it=>({id:++seq,cod:it.cod,desc:it.desc,uni:it.uni,pr:it.pr,q:[it.tq],tq:it.tq}));exc=new Set();filtro='todos';
   $('#mNome').value=o.nome.replace(/^PROENCA\s+/i,'').replace(/(?<!\bLJ)\s+\d+$/,'');$('#mCli').value=o.nome;$('#resumo').dataset.arq=orig.name;
   atual={dt:new Date(),v:usuario||'Vendedor',cli:o.nome,venda:0,custo:0,it:0,exc:0,exp:false,its:[],vivo:true};SESS.unshift(atual);
   (typeof DB!=='undefined'&&o.linha?DB.usarTabela(o.linha):Promise.resolve()).then(()=>{cabMan();drawRes()});cabMan();msg('Pedido '+o.ped+' de '+o.nome+' carregado. Preencha CNPJ e código da loja para exportar.','ok');drawRes();$('#resumo').scrollIntoView({behavior:'smooth'})}
