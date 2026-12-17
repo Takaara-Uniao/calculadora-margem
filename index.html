@@ -522,7 +522,7 @@ const DB=(()=>{
     await carregarPrecos();refresh();
   }
   /* pedidos do ERP (empresa 503): no lugar do PDF */
-  const EMP=503;let PALL=[];
+  const EMP=503;let PALL=[],pedidosJa=false;
   async function pagina(q){let out=[],de=0;for(;;){const r=await q().range(de,de+999);if(r.error)throw r.error;out=out.concat(r.data||[]);if(!r.data||r.data.length<1000)break;de+=1000}return out}
   async function carregarAmbas(d){
     const out={};
@@ -535,7 +535,7 @@ const DB=(()=>{
     window.TABS2=out;
   }
   async function pedidosBuscar(){
-    const campo=$('#pCampo').value,d=dia||hojeSP();
+    const campo=$('#pCampo').value,d=dia||hojeSP();pedidosJa=true;
     msg('Buscando pedidos de '+fmtD(d)+'…');
     try{
       let cabs;try{cabs=await pagina(()=>sb.from('pedidos_erp').select('cod,cod_cliente,cliente,cidade,cod_vendedor,vendedor,emissao,entrega,tot_pedido,perc_desc,cod_setor').eq('emp',EMP).eq(campo,d).order('cod'))}catch(e){cabs=await pagina(()=>sb.from('pedidos_erp').select('cod,cod_cliente,cliente,cidade,cod_vendedor,vendedor,emissao,entrega,tot_pedido,perc_desc').eq('emp',EMP).eq(campo,d).order('cod'))}
@@ -663,7 +663,7 @@ const DB=(()=>{
   async function sair(){try{await sb.auth.signOut()}catch(e){}perfil=null;pode=false;msg('')}
   $('#tabDataIn').onchange=e=>salvarData(e.target.value);
   $('#tabFimIn').onchange=e=>salvarFim(e.target.value);
-  $('#selDia').onchange=async e=>{dia=e.target.value||hojeSP();clearTimeout(tmr);await carregarPrecos();refresh()};
+  $('#selDia').onchange=async e=>{dia=e.target.value||hojeSP();clearTimeout(tmr);await carregarPrecos();refresh();if(pedidosJa)await pedidosBuscar()};
   $('#selTab').onchange=async()=>{tabela=$('#selTab').value;clearTimeout(tmr);await carregarPrecos();refresh()};
   sb.auth.getSession().then(({data})=>{if(data&&data.session&&data.session.user)iniciar(data.session.user)});
   return{usarTabela,pedidosBuscar,importarVarias,erp:()=>fonte==='erp',salvarData,salvarFim,depoisImportar,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
