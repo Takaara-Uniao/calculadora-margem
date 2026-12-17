@@ -536,6 +536,13 @@ const DB=(()=>{
   /* pedidos do ERP (empresa 503): no lugar do PDF */
   const EMP=503;let PALL=[],pedidosJa=false,ULTP=0,DEVCFG={perda:100,min:5000},DMAP=new Map(),DEVMED=0,DEVOK=false;
   let FMAP=new Map(),FRETMED=0,FRETCFG={perda:100,min:5000},FRETOK=false;
+  /* unidades do ERP (principal e alternativas): como converter a unidade do pedido para a unidade do preço da tabela */
+  let UNID=new Map();
+  window.unidInfo=cod=>UNID.get(cod)||null;
+  window.unidConv=(s,U)=>{const e=UNID.get(s);if(!e||!U)return null;if(e.un===U)return 1;const a=e.alts&&e.alts[U];if(!a||!(+a.f>0))return null;
+    if(U==='KG'&&a.op==='/'&&+e.peso>1&&Math.abs(+a.f-(+e.peso))>1e-9)return null;/* cadastro do ERP inconsistente (peso x fator): não usa */
+    return a.op==='/'?1/(+a.f):+a.f};
+  window.unidKgErp=c=>{const m=window.unidConv(c,'KG');const e=UNID.get(c);return(m!=null&&e&&e.un!=='KG')?1/m:null};
   window.freteCli=cod=>{const x=FMAP.get(cod);if(x&&+x.valor>=FRETCFG.min)return{f:(+x.perc/100)*(FRETCFG.perda/100),perc:+x.perc,sem:false,media:false};return{f:FRETMED,perc:null,sem:true,media:true}};
   window.devCli=cod=>{const x=DMAP.get(cod);if(x&&+x.faturado>=DEVCFG.min)return{f:(+x.perc/100)*(DEVCFG.perda/100),perc:+x.perc,sem:false,media:false};return{f:DEVMED,perc:null,sem:true,media:true}};
   async function carregarDev(){
@@ -543,6 +550,7 @@ const DB=(()=>{
       const ok=dv.filter(x=>+x.faturado>=DEVCFG.min),F=ok.reduce((a,x)=>a+(+x.faturado||0),0),D=ok.reduce((a,x)=>a+(+x.devolvido||0),0);DEVMED=F>0?(D/F)*(DEVCFG.perda/100):0;DEVOK=true}catch(e){DEVOK=false}
     try{const fr=await pagina(()=>sb.from('frete_cliente').select('cod_cliente,valor,frete,perc').order('cod_cliente'));FMAP=new Map(fr.map(x=>[x.cod_cliente,x]));
       const ok=fr.filter(x=>+x.valor>=FRETCFG.min),V=ok.reduce((s,x)=>s+(+x.valor||0),0),F=ok.reduce((s,x)=>s+(+x.frete||0),0);FRETMED=V>0?(F/V)*(FRETCFG.perda/100):0;FRETOK=true}catch(e){FRETOK=false}
+    try{const un=await pagina(()=>sb.from('produtos_unidades').select('cod,un,peso,alts').order('cod'));UNID=new Map(un.map(x=>[x.cod,x]))}catch(e){UNID=new Map()}
     try{const cl=await pagina(()=>sb.from('clientes_erp').select('cod_cliente,nome,cnpj,desc_padrao').order('nome'));
       setClientes(cl.map(x=>{const dg=String(x.cnpj||'').replace(/\D/g,'');return{c:x.cod_cliente,n:x.nome||('Cliente '+x.cod_cliente),cnpj:dg.length===14?dg.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):dg,loja:String(x.cod_cliente),nome:x.nome||'',d1:'',desc:+x.desc_padrao||0}}))}catch(e){setClientes([])}
     setLockCli(true)}
@@ -722,8 +730,10 @@ function avaliar(cod,preco,uni,desc){
     return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg:null,dv,ref:rf(cu)}}
   const vn=VINC[cod],t=tget(vn?vn.p:cod);
   if(!t||t.p==null)return{st:'sem',mot:t?'zero':'nao',ref:null,mg:null,cu:null};
-  let cu=t.p*((vn&&vn.f)||1),kg=null;
-  if(uni==='KG'){kg=(vn&&vn.p!==cod&&vn.kg)||kgcx[cod]||(vn&&kgcx[vn.p])||kgDesc(desc);if(!kg)return{st:'conf',ref:null,mg:null,cu:null};cu=t.p/kg}
+  let cu=t.p*((vn&&vn.f)||1),kg=null;const src=vn?vn.p:cod,cvf=(typeof unidConv==='function')?unidConv:()=>null;/* unidades do ERP */
+  if(uni==='KG'){kg=(vn&&vn.p!==cod&&vn.kg)||kgcx[cod]||(vn&&kgcx[vn.p])||null;
+    if(kg)cu=t.p/kg;else{const m=cvf(src,'KG');if(m!=null){cu=t.p*m;kg=1/m}else{kg=kgDesc(desc);if(!kg)return{st:'conf',ref:null,mg:null,cu:null};cu=t.p/kg}}}
+  else{const m=cvf(src,uni);if(m!=null)cu=cu*m}
   const mg=pn>0?(pn-cu)/pn*100:-100;
   return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg,dv,ref:rf(cu)};
 }
@@ -1199,12 +1209,14 @@ let SUP=[];
 /* produtos cujo preço da tabela NÃO é por caixa (confirmado pelo David) */
 const PUNI={150:'unidade',146:'unidade',29:'unidade',77:'peça',812:'kg'};
 function verificar(){const L=[],add=(st,t,d,f)=>L.push({st,t,d,f:f||''});
-  const M=soma(),ptab=TAB.filter(t=>t.p==null),pkg=TAB.filter(t=>t.p!=null&&!kgcx[t.c]);
+  const M=soma(),ptab=TAB.filter(t=>t.p==null),pkg=TAB.filter(t=>t.p!=null&&!kgcx[t.c]&&!(typeof unidConv==='function'&&unidConv(t.c,'KG')!=null));
   /* tabela */
   add(ptab.length?'pend':'ok','Produtos da tabela sem preço',ptab.length?ptab.length+' produto(s): '+ptab.map(t=>t.c+' '+t.n).join(', '):'Todos os produtos têm preço.',ptab.length?'Informar o preço na aba Tabela de preços (usuário diretoria) ou tirar o produto.':'');
   add(pkg.length?'pend':'ok','Kg por caixa não informado',pkg.length?pkg.length+' de '+TAB.filter(t=>t.p!=null).length+' produtos não têm kg/cx: '+pkg.slice(0,12).map(t=>t.c+' '+t.n).join(', ')+(pkg.length>12?'…':''):'Todos os produtos têm kg/cx.',pkg.length?'Sem isso, item vendido em KG fica "INFORMAR KG/CX" e não entra na margem. Informar na aba Tabela de preços.':'');
-  const sus=TAB.filter(t=>t.p!=null&&t.p<20&&!PUNI[t.c]);
+  const sus=TAB.filter(t=>{if(t.p==null||t.p>=20||PUNI[t.c])return false;const e=(typeof unidInfo==='function')?unidInfo(t.c):null;return!(e&&e.un!=='CX'&&e.un!=='SC')});/* o ERP diz a unidade do preço: UN, MC, BD, PT, PC e KG não são caixa */
   if(sus.length)add('aten','Preço da tabela muito baixo (unidade ou caixa?)',sus.map(t=>t.c+' '+t.n+' R$ '+n2(t.p)).join(', '),'Se o preço é por UNIDADE/maço e o pedido vem em UN, confira se o ERP lança por unidade ou por caixa. Pedido em UN usa o preço da tabela como preço da unidade.');
+  if(typeof unidKgErp==='function'){const dif=TAB.filter(t=>{const k=unidKgErp(t.c);return k!=null&&kgcx[t.c]&&Math.abs(kgcx[t.c]-k)>1e-9});
+    add(dif.length?'aten':'ok','kg por caixa diferente do ERP',dif.length?dif.map(t=>t.c+' '+t.n+' (calculadora '+kgcx[t.c]+' · ERP '+unidKgErp(t.c)+')').join(', '):'Os kg por caixa batem com o cadastro de unidades do ERP.',dif.length?'Corrigir o kg/cx na aba Tabela de preços (ou o cadastro no ERP, se for ele o errado).':'')}
   try{if(localStorage.getItem('tabfull'))add('pend','Tabela alterada neste navegador','A tabela foi editada e está salva só neste navegador (não vale para outros vendedores).','Para valer para todos, o preço precisa vir do ERP (view do SQL Server).')}catch(e){}
   /* pedido em tela */
   if(orig&&itens.length){const rs=avaliarTodos().filter(r=>!r.ex);
