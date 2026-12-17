@@ -722,7 +722,7 @@ function lerPlanilha(rows,r0,c0){
   const isInt=v=>Number.isInteger(num(v));
   let cc=-1,best=0;for(let c=0;c<pc;c++){const k=data.filter(d=>isInt(d.r[c])).length;if(k>best){best=k;cc=c}}
   let dc=-1,bl=0;for(let c=0;c<pc;c++){const a=data.reduce((s,d)=>s+(typeof d.r[c]==='string'?d.r[c].length:0),0);if(a>bl){bl=a;dc=c}}
-  let uc=-1;for(let c=0;c<pc;c++){if(data.filter(d=>typeof d.r[c]==='string'&&/^(KG|CX|UN|UND|BDJ|SCO|MC|DZ)$/i.test(d.r[c].trim())).length>data.length/3)uc=c}
+  let uc=-1;for(let c=0;c<pc;c++){if(data.filter(d=>typeof d.r[c]==='string'&&/^(KG|CX|UN|BD|DZ|MC|PT|PC|SC)$/i.test(d.r[c].trim())).length>data.length/3)uc=c}
   const lc=[];for(let c=pc+1;c<ncol;c++){if(data.some(d=>num(d.r[c])>0)){const nm=String(rows[h][c]??'').trim(),cd=h>0?rows[h-1][c]:null;lc.push({c,abs:c+c0,nome:nm||('Coluna '+(c+1)),cod:cd!=null?String(cd):''})}}
   const out=[];
   data.forEach(({r,i})=>{const cod=num(r[cc]),pr=num(r[pc]);if(cod==null||pr==null||!Number.isInteger(cod))return;
