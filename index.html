@@ -516,6 +516,9 @@ const DB=(()=>{
         /* mesma linha e mesmo período: complementa (não apaga o que já estava) */
         const velho=new Map();
         const subst=!!($('#impSubst')&&$('#impSubst').checked);
+        if(subst){const ov=await sb.from('tabelas_erp').select('cod_erp').eq('linha',t.linha).eq('origem','planilha').lte('valido_ini',t.fim).gte('valido_fim',t.ini).neq('cod_erp',cod);
+          if(ov.error)throw ov.error;
+          for(const o of (ov.data||[])){let d=await sb.from('precos_erp').delete().eq('cod_erp',o.cod_erp);if(d.error)throw d.error;d=await sb.from('tabelas_erp').delete().eq('cod_erp',o.cod_erp);if(d.error)throw d.error}}
         if(!novo&&!subst){const ex=await sb.from('precos_erp').select('cod,produto,preco').eq('cod_erp',cod).range(0,4999);if(ex.error)throw ex.error;(ex.data||[]).forEach(x=>velho.set(x.cod,x))}
         const juntos=new Map(velho);
         t.itens.forEach(x=>{const o=juntos.get(x.cod);juntos.set(x.cod,{cod:x.cod,produto:x.produto,preco:x.preco!=null?x.preco:(o?o.preco:null)})});
@@ -579,7 +582,7 @@ const DB=(()=>{
     carregando=true;
     try{
       if(!dia)dia=hojeSP();
-      const te=await sb.from('tabelas_erp').select('cod_erp,descricao,valido_ini,valido_fim,origem').eq('linha',tabela).lte('valido_ini',dia).gte('valido_fim',dia).order('cod_erp',{ascending:false}).limit(1);
+      const te=await sb.from('tabelas_erp').select('cod_erp,descricao,valido_ini,valido_fim,origem').eq('linha',tabela).lte('valido_ini',dia).gte('valido_fim',dia).order('cod_erp',{ascending:false}).limit(30);
       if(te.error)throw te.error;
       const kq=await sb.from('produtos_kg').select('cod,kg_cx').range(0,4999);
       if(kq.error)throw kq.error;
@@ -587,9 +590,13 @@ const DB=(()=>{
       (kq.data||[]).forEach(r=>{if(+r.kg_cx>0)kgcx[r.cod]=+r.kg_cx});
       if(te.data&&te.data[0]){
         fonte='erp';erp=te.data[0];
-        const pr=await sb.from('precos_erp').select('cod,produto,preco').eq('cod_erp',erp.cod_erp).range(0,4999);
-        if(pr.error)throw pr.error;
-        (pr.data||[]).forEach(r=>{TAB.push({c:r.cod,n:r.produto,p:r.preco==null?null:+r.preco});dbCods.add(r.cod)});
+        /* junta todas as tabelas que valem no dia (a mais nova vence; custo vazio não apaga custo existente) */
+        const M=new Map();
+        for(const tb of [...te.data].reverse()){
+          const pr=await sb.from('precos_erp').select('cod,produto,preco').eq('cod_erp',tb.cod_erp).range(0,4999);
+          if(pr.error)throw pr.error;
+          (pr.data||[]).forEach(r=>{const o=M.get(r.cod),p=r.preco==null?null:+r.preco;M.set(r.cod,{c:r.cod,n:r.produto,p:p!=null&&p>0?p:(o&&o.p>0?o.p:p)})})}
+        M.forEach(v=>{TAB.push(v);dbCods.add(v.c)});
       }else{
         fonte='manual';erp=null;
         const ja=await sb.from('tabelas_erp').select('cod_erp').eq('linha',tabela).limit(1);
