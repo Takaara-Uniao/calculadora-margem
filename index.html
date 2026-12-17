@@ -228,9 +228,9 @@ tr.fora td{background:#fff6e5}
       <button class="btn" id="pSalvar">Salvar meta</button>
     </div>
     <div class="mf"><span id="pForm"></span><span id="pMsg" class="pmsg" role="status"></span></div>
-    <div class="auto"><b>Automático do ERP, quando ligar ao SQL:</b><span>Desconto do cliente · cadastro</span><span>Devolução do cliente · mês anterior</span><span>Frete da linha · mês anterior</span></div>
+    <div class="auto"><b>Automático do ERP:</b><span>Desconto padrão · cadastro do cliente</span><span>Devolução · últimos 90 dias</span><span>Frete · últimos 120 dias</span></div>
   </div>
-  <p class="amostra">Dados de exemplo para a apresentação. Os pedidos que você conferir nesta sessão entram na lista com a marca verde.</p>
+  <p class="amostra">Pedidos do ERP do dia selecionado, avaliados na tabela do dia. Os pedidos que você conferir nesta sessão entram na lista com a marca verde.</p>
   <div class="dk" id="dK"></div>
   <div class="dg">
     <div class="card dc"><h4>Margem dos pedidos por vendedor</h4><p class="s">Margem média ponderada pelo valor · a linha preta é a meta</p><div id="dVend"></div></div>
@@ -702,7 +702,7 @@ const DB=(()=>{
 
 /* abas */
 let usuario='',atual=null;const ehDir=()=>/^(diretoria|suporte)$/i.test(usuario);const SESS=[];
-function abrir(v){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='tabela')drawTab();if(v==='dir')drawDir();if(v==='rel'){drawRel();if(typeof DB!=='undefined'&&DB.pedidosAtualizar)DB.pedidosAtualizar().then(drawRel)}if(v==='sup')drawSup();if(v==='usu')DB.usuarios()}
+function abrir(v){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='tabela')drawTab();if(v==='dir'){if(typeof DB!=='undefined'&&DB.pedidosAtualizar)DB.pedidosAtualizar().then(()=>drawDir(1));}if(v==='dir')drawDir();if(v==='rel'){drawRel();if(typeof DB!=='undefined'&&DB.pedidosAtualizar)DB.pedidosAtualizar().then(drawRel)}if(v==='sup')drawSup();if(v==='usu')DB.usuarios()}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)abrir(b.dataset.v)};
 
 /* regra: a meta é da margem do PEDIDO inteiro */
@@ -1030,9 +1030,13 @@ $('#pSalvar').onclick=()=>{const v=lerP();const m=$('#pMsg');
   PCT=v;DB.salvarPct();
   m.textContent='Meta salva: '+n2(soma())+'%. Conferência de pedidos, calculadora e tabela já usam o novo valor.';m.className='pmsg ok';pctUI();if(itens.length)drawRes();calc();drawDir(true)};
 const mgP=p=>p.venda>0?(p.venda-p.custo)/p.venda*100:null;
+/* diretoria com pedidos reais do ERP do dia (versão com banco) */
+function erpDir(){const hoje=new Date();hoje.setHours(9,0,0,0);
+  return DB.todosPedidos().map(o=>{const rs=evIts(o.its,o).map(i=>({...i,ex:false})),T=totais(rs);
+    return{dt:hoje,v:o.vend||'(sem vendedor)',cli:o.nome,venda:T.n?T.venda:0,custo:T.custo,it:T.n,exc:0,exp:false,its:rs.filter(r=>r.mg!=null).map(r=>[r.cod,r.mg])}})}
 function drawDir(semUI){if(!semUI)pctUI();
   const M=soma(),lim=new Date();lim.setHours(0,0,0,0);lim.setDate(lim.getDate()-(dPer-1));
-  const L=[...SESS,...DEMO].filter(p=>p.dt>=lim&&p.venda>0).sort((a,b)=>b.dt-a.dt);
+  const L=[...SESS,...(typeof DB!=='undefined'&&DB.todosPedidos?erpDir():DEMO)].filter(p=>p.dt>=lim&&p.venda>0).sort((a,b)=>b.dt-a.dt);
   const tv=L.reduce((a,p)=>a+p.venda,0),tc=L.reduce((a,p)=>a+p.custo,0),mg=tv?(tv-tc)/tv*100:null,ab=L.filter(p=>mgP(p)<M).length;
   $('#dK').innerHTML=`<div><small>Pedidos conferidos</small><b>${L.length}</b></div><div><small>Valor conferido</small><b>${brl(tv).replace(/,\d\d$/,'')}</b></div><div><small>Margem média dos pedidos</small><b class="${mg!=null&&mg<M?'r':'g'}">${mg==null?'—':n2(mg)+'%'}</b><small>meta ${n2(M)}%</small></div><div><small>Pedidos abaixo da meta</small><b class="${ab?'r':'g'}">${ab}</b><small>de ${L.length} pedidos</small></div>`;
   const V={};L.forEach(p=>{const o=V[p.v]||(V[p.v]={v:0,c:0,n:0,ab:0});o.v+=p.venda;o.c+=p.custo;o.n++;if(mgP(p)<M)o.ab++});
