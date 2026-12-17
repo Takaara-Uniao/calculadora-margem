@@ -340,6 +340,7 @@ tr.fora td{background:#fff6e5}
       <div class="modo" id="rTipo"><button data-r="ped" class="on">Pedidos</button><button data-r="prod">Produtos</button><button data-r="itn">Itens abaixo da meta</button><button data-r="fora">Fora da tabela</button></div>
       <button class="btn" id="rXls" type="button">Baixar Excel</button>
       <button class="btn" id="rPrint" type="button" style="background:#fff;color:var(--g6);border:1px solid var(--g6)">Imprimir</button>
+      <button class="btn" id="rTab" type="button" hidden style="background:#fff;color:var(--g6);border:1px solid var(--g6)">Planilha de custo para preencher</button>
     </div>
     <div class="rkpi" id="rKpi"></div>
     <p id="rInfo" style="margin:10px 0 8px;font-size:13px;color:var(--mut)"></p>
@@ -1115,10 +1116,10 @@ function drawRel(){
     kp=[['Produtos com referência',lin.length],['Com itens abaixo da meta',lin.filter(l=>l[8]>0).length,'r'],['Preço médio abaixo da referência',lin.filter(l=>l[7]<0).length,'r'],['Pedidos analisados',O.length]];
     info='Preço médio ponderado pela quantidade contra o preço de referência (em que o item sozinho atinge a meta). Só entram itens com custo.';
   }else if(rTipo==='fora'){
-    cab=['Cód.','Produto','Unid.','Tabela','Motivo','Pedidos','Quantidade','Valor vendido','Preço médio vendido'];
+    rTabIt=[];cab=['Cód.','Produto','Unid.','Tabela','Motivo','Pedidos','Quantidade','Valor vendido','Preço médio vendido'];
     const P=new Map();O.forEach(o=>o.its.forEach(i=>{if(/frete/i.test(i.desc)||(i.st!=='sem'&&i.st!=='conf'))return;
       const tb=o.linha?LINHA_NOME[o.linha]+(o.semSetor?' (cliente sem setor)':''):'—',mot=i.st==='conf'?'INFORMAR KG/CX':i.mot==='zero'?'NA TABELA, SEM CUSTO':'NÃO ESTÁ NA TABELA',k=i.cod+'|'+i.uni+'|'+tb+'|'+mot,
-      p=P.get(k)||{cod:i.cod,desc:i.desc,uni:i.uni,tb,mot,L:new Set(),q:0,v:0};p.L.add(o.ped||o.nome);p.q+=i.tq;p.v+=i.tq*i.pr;P.set(k,p)}));
+      p=P.get(k)||{cod:i.cod,desc:i.desc,uni:i.uni,tb,mot,L:new Set(),q:0,v:0};if(i.st==='sem'){const lk=o.linha||'MERCADOS';if(!rTabIt.some(x=>x.cod===i.cod&&x.lk===lk))rTabIt.push({cod:i.cod,desc:i.desc,lk})}p.L.add(o.ped||o.nome);p.q+=i.tq;p.v+=i.tq*i.pr;P.set(k,p)}));
     [...P.values()].sort((a,b)=>b.v-a.v).forEach(p=>lin.push([p.cod,p.desc,p.uni,p.tb,p.mot,p.L.size,r2(p.q),r2(p.v),r2(p.v/p.q)]));
     const tv=lin.reduce((a,l)=>a+l[7],0),tt=O.reduce((a,o)=>a+o.its.filter(i=>!/frete/i.test(i.desc)).reduce((b,i)=>b+i.tq*i.pr,0),0);
     kp=[['Produtos com problema',lin.length,lin.length?'r':'g'],['Valor vendido sem custo',brl(tv),tv?'r':'g'],['% do valor (sem frete)',tt?n2(tv/tt*100)+'%':'—'],['Pedidos analisados',O.length]];
@@ -1138,7 +1139,16 @@ function drawRel(){
   $('#rBody').innerHTML=lin.map(l=>'<tr>'+l.map((v,j)=>{
     if(cab[j]==='Situação')return `<td><span class="pill p-${v==='ACIMA DA META'?'ok':v==='SEM TABELA'?'conf':'fora'}">${v}</span></td>`;
     return `<td class="${num_(v)?'num':''}">${fm(v,j)}</td>`}).join('')+'</tr>').join('')||`<tr><td colspan="${cab.length}" class="vazio">${vaz}</td></tr>`;
-  $('#rXls').disabled=!lin.length;$('#rPrint').disabled=!lin.length}
+  $('#rXls').disabled=!lin.length;$('#rPrint').disabled=!lin.length;$('#rTab').hidden=rTipo!=='fora';$('#rTab').disabled=!rTabIt.length}
+let rTabIt=[];
+$('#rTab').onclick=async()=>{if(!rTabIt.length)return;const hj=new Date(),p2=n=>String(n).padStart(2,'0'),ds=p2(hj.getDate())+'/'+p2(hj.getMonth()+1)+'/'+hj.getFullYear(),m=$('#rMsg'),ok=[];
+  for(const lk of ['MERCADOS','CEASA_PEDRA']){const L=rTabIt.filter(x=>x.lk===lk).sort((a,b)=>a.cod-b.cod);if(!L.length)continue;
+    const aoa=[[lk==='CEASA_PEDRA'?'Tabela Ceasa':'Tabela de Custo'],['Data:'+ds+' a '+ds],[],['Cód.','Espécie','Custo (R$)'],...L.map(x=>[x.cod,x.desc,null])];
+    const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:8},{wch:40},{wch:12}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Tabela');
+    const blob=new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]),fn=(lk==='CEASA_PEDRA'?'Custo_Ceasa_preencher ':'Custo_preencher ')+hj.getFullYear()+'-'+p2(hj.getMonth()+1)+'-'+p2(hj.getDate())+'.xlsx';
+    try{if(dl){await dl.save({filename:fn,data:blob})}else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}ok.push(fn)}
+    catch(err){m.textContent=err&&err.code==='declined'?'Download cancelado.':'Não foi possível gerar a planilha.';m.className='msg err';return}}
+  m.textContent=ok.length?'Planilha(s) gerada(s): '+ok.join(' e ')+'. Preencha o custo e importe na aba Tabela de preço.':'';m.className='msg ok'};
 $('#rSrc').onchange=()=>{if($('#rSrc').value==='erp'&&!RELS.length)DB.pedidosBuscar().then(drawRel);else drawRel()};
 $('#rTipo').onclick=e=>{const b=e.target.closest('button');if(!b)return;rTipo=b.dataset.r;document.querySelectorAll('#rTipo button').forEach(x=>x.classList.toggle('on',x===b));drawRel()};
 $('#rPrint').onclick=()=>{const {kp,info,tit,lin}=rDados;if(!lin.length)return;
