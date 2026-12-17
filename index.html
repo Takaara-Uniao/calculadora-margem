@@ -846,7 +846,7 @@ let modo='imp',seq=0;
 const mp=$('#mProd');const TP=TAB.filter(t=>t.p!=null);$('#mProdL').innerHTML=TP.map(t=>`<option value="${t.c} · ${esc(t.n)}">`).join('');
 const semAc=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const descRegra=n=>{const q=semAc(n||'');return DESCREG.find(r=>r&&r.p&&q.includes(r.p))||null};
-const finOf=n=>{const r=descRegra(n);return r?(+r.fin||0)/100:0};
+const finOf=n=>{const r=descRegra(n);return r?1-(1-(+r.conc||0)/100)*(1-(+r.fin||0)/100):0};
 function codProd(){const v=mp.value.trim();if(!v)return NaN;const m=v.match(/^(\d+)\s*(·|$)/);if(m&&byCod.has(+m[1]))return +m[1];const q=semAc(v);let r=TP.filter(t=>semAc(t.n)===q);if(!r.length)r=TP.filter(t=>semAc(t.n).includes(q)||String(t.c)===q);return r.length===1?r[0].c:NaN}
 function syncMan(){const u=$('#mUni').value;$('#mKgL').style.visibility=u==='KG'?'visible':'hidden';const k=kgcx[codProd()];if(u==='KG'&&!$('#mKg').dataset.mexeu)$('#mKg').value=k?String(k).replace('.',','):'';prevMan()}
 function prevMan(){const cod=codProd(),u=$('#mUni').value,pr=num($('#mPr').value),kg=num($('#mKg').value),pv=$('#mPrev');
@@ -875,15 +875,15 @@ function aplicaCli(c){CLISEL=c||null;
   if(!c){DEVP=0;DESCP=0;CONCP=0;FINP=0;FRETP=0;FRETINFO=null;DEV=0;DEVINFO=null;return}
   const dd=(typeof devCli==='function')?devCli(c.c):{f:0,perc:null,sem:false,media:false};
   const ff=(typeof freteCli==='function')?freteCli(c.c):{f:0,perc:null,sem:false,media:false};
-  DEVP=dd.f;FRETP=ff.f;FRETINFO={perc:ff.perc,media:ff.media};const rg=descRegra(c.n);FINP=rg?(+rg.fin||0)/100:0;CONCP=(rg&&rg.conc!=null)?(+rg.conc||0)/100:(+c.desc||0)/100;DESCP=1-(1-CONCP)*(1-FINP);DEV=1-(1-DEVP)*(1-DESCP)*(1-FRETP);DEVINFO={perc:dd.perc,semHist:dd.sem,media:dd.media}}
+  DEVP=dd.f;FRETP=ff.f;FRETINFO={perc:ff.perc,media:ff.media};FINP=finOf(c.n);CONCP=(+c.desc||0)/100;DESCP=1-(1-CONCP)*(1-FINP);DEV=1-(1-DEVP)*(1-DESCP)*(1-FRETP);DEVINFO={perc:dd.perc,semHist:dd.sem,media:dd.media}}
 function cliInfoTxt(){const c=CLISEL;
-  if(c)return esc(c.n)+' · desconto padrão '+n2(CONCP*100)+'%'+(FINP>0?' · desconto financeiro '+n2(FINP*100)+'%':'')+' · devolução esperada '+n2(DEVP*100)+'% · frete esperado '+n2(FRETP*100)+'%'+((DEVINFO&&DEVINFO.media)||(FRETINFO&&FRETINFO.media)?' (média geral onde o cliente não tem histórico)':'');
+  if(c)return esc(c.n)+' · desconto padrão '+n2(CONCP*100)+'%'+(FINP>0?' · desconto concedido + financeiro '+n2(FINP*100)+'%':'')+' · devolução esperada '+n2(DEVP*100)+'% · frete esperado '+n2(FRETP*100)+'%'+((DEVINFO&&DEVINFO.media)||(FRETINFO&&FRETINFO.media)?' (média geral onde o cliente não tem histórico)':'');
   return LOCKCLI&&!ehDir()?'Escolha o cliente para ver a margem.':'Sem cliente escolhido: a margem não considera desconto padrão nem devolução.'}
 function mostraCli(){const i=$('#cliInfo');if(i)i.innerHTML=cliInfoTxt()}
 function autoCli(cnpj){const dg=String(cnpj||'').replace(/\D/g,''),m=dg?CLI.filter(c=>String(c.cnpj||'').replace(/\D/g,'')===dg):[];
   if(m.length===1){aplicaCli(m[0]);$('#cliSel').value=m[0].c+' · '+m[0].n}else{aplicaCli(null);$('#cliSel').value=''}mostraCli()}
 function dicaCli(){
-  if(DESCP>0||DEVP>0||FRETP>0)return ' A margem já desconta '+[CONCP>0?'o desconto padrão do cliente ('+n2(CONCP*100)+'%)':'',FINP>0?'o desconto financeiro ('+n2(FINP*100)+'%)':'',FRETP>0?'o frete esperado ('+n2(FRETP*100)+'% do valor, últimos 120 dias'+(FRETINFO&&FRETINFO.media?', média geral por falta de histórico':'')+')':'',DEVP>0?'a devolução esperada ('+n2(DEVP*100)+'% do valor, últimos 90 dias'+(DEVINFO&&DEVINFO.media?', média geral por falta de histórico':'')+')':''].filter(Boolean).join(' e ')+'.';
+  if(DESCP>0||DEVP>0||FRETP>0)return ' A margem já desconta '+[CONCP>0?'o desconto padrão do cliente ('+n2(CONCP*100)+'%)':'',FINP>0?'o desconto concedido + financeiro ('+n2(FINP*100)+'%)':'',FRETP>0?'o frete esperado ('+n2(FRETP*100)+'% do valor, últimos 120 dias'+(FRETINFO&&FRETINFO.media?', média geral por falta de histórico':'')+')':'',DEVP>0?'a devolução esperada ('+n2(DEVP*100)+'% do valor, últimos 90 dias'+(DEVINFO&&DEVINFO.media?', média geral por falta de histórico':'')+')':''].filter(Boolean).join(' e ')+'.';
   if(LOCKCLI&&!CLISEL&&!(orig&&orig.erp))return ' Sem cliente escolhido: margem sem desconto padrão nem devolução.';return ''}
 $('#cliSel').addEventListener('input',()=>{const c=achaCli($('#cliSel').value);if(c){aplicaCli(c)}else if(!$('#cliSel').value.trim()){aplicaCli(null)}else return;mostraCli();if(orig)drawRes()});
 

@@ -1,7 +1,6 @@
 -- Desconto concedido e desconto financeiro por rede de clientes. Pode rodar de novo.
 -- padrao = trecho do nome do cliente (minusculo, sem acento). Vale para todas as lojas cujo nome contem o trecho.
--- concedido = % de desconto concedido (troca o desconto padrao do cadastro; no pedido do ERP ele ja vem dentro do preco).
--- financeiro = % de desconto financeiro (nao vem no preco do ERP; entra na margem de todos os pedidos).
+-- concedido e financeiro = % que vem POR CIMA do desconto que ja existe no sistema (valem em todos os pedidos, inclusive os do ERP).
 create table if not exists public.descontos_cliente (
   padrao text primary key,
   concedido numeric(6,2),
