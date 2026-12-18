@@ -130,6 +130,7 @@ table.g td.ant{color:var(--mut)}
 .us table{width:100%;border-collapse:collapse;font-size:14px}.us th,.us td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 .us .f{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.us .f .inp{height:40px;width:auto;flex:1 1 150px}
 .us select.inp{flex:0 1 150px}
+.busca{border:1px solid var(--bd,#d6e0ea);border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;min-width:190px;margin-right:10px}table.g td.up{color:#b3261e}table.g td.dn{color:#0e8f45}table.g td.eq,table.g td.ant{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -175,7 +176,7 @@ table.g td.ant{color:var(--mut)}
 </div></header>
 <main id="app"><div class="card"><div class="vazio">Carregando a tabela…</div></div></main>
 <section id="usu" class="us" style="max-width:1000px;margin:0 auto;padding:0 16px 48px" hidden></section>
-<dialog id="dlg"><h3 id="dT"></h3><p id="dP" style="margin:0;color:var(--mut)"></p><div class="acts" id="dA"></div></dialog>
+<dialog id="dlg"><h3 id="dT"></h3><p id="dP" style="margin:0;color:var(--mut);white-space:pre-line"></p><div class="acts" id="dA"></div></dialog>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -198,7 +199,7 @@ function anteriorDe(t){const w=fromIso(t).getDay();return addD(t,w===1?-3:-2)}
 function datasEdicao(hoje){const v=validaHoje(hoje),out=[];for(let i=-9;i<=16;i++){const s=addD(hoje,i),w=fromIso(s).getDay();if(w===1||w===3||w===5)out.push(s)}return out}
 let ME={edit:false,id:null,nome:'',admin:false};
 let PRODS=[],LIB={},RAS={},NOMES={};
-let tipo='custo',sel=null,vis='v',soAlt=false,painelProd=false,msg={t:'',k:''};
+let tipo='custo',sel=null,vis='v',soAlt=false,busca='',painelProd=false,msg={t:'',k:''};
 const hoje=()=>iso(new Date());
 const get=(src,d,t,c)=>{const o=src[d];return o&&o[t]&&o[t][c]!=null?o[t][c]:null};
 const base=d=>RAS[d]||LIB[d]||{custo:{},ceasa:{}};
@@ -275,6 +276,38 @@ async function baixaExcel(datas,comVar){
   render(true)
 }
 
+
+/* ---------- importar Excel (so Administrador) ---------- */
+async function lerArquivo(f){
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+  const alvo=((rows[0]&&rows[0][0])||'')+' '+wb.SheetNames[0]+' '+f.name;
+  const t=/ceasa/i.test(alvo)?'ceasa':/custo/i.test(alvo)?'custo':null;
+  let d=null,m=String((rows[1]&&rows[1][0])||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  if(m)d=m[3]+'-'+m[2]+'-'+m[1];else{m=f.name.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)d=m[0]}
+  const precos={};rows.forEach(r=>{const c=Number(r&&r[0]),v=r&&r[2];if(Number.isInteger(c)&&c>0&&typeof v==='number'&&isFinite(v)&&v>0)precos[c]=Math.round(v*100)/100});
+  return {nome:f.name,t,d,precos}
+}
+async function importaExcel(files){
+  if(!window.XLSX){setMsg('A biblioteca de Excel não carregou. Atualize a página.','er');render(true);return}
+  const lidos=[];for(const f of files){try{lidos.push(await lerArquivo(f))}catch(e){lidos.push({nome:f.name,erro:true})}}
+  const ruins=lidos.filter(x=>x.erro||!x.t||!x.d||!Object.keys(x.precos||{}).length);
+  if(ruins.length){setMsg('Não consegui ler: '+ruins.map(x=>x.nome).join(', ')+'. Confira se é a planilha de Custo ou Ceasa.','er');render(true);return}
+  const conhecidos=new Set(PRODS.map(p=>+p.c));let resumo=[],rows=[];
+  for(const x of lidos){
+    const cods=Object.keys(x.precos).map(Number),fora=cods.filter(c=>!conhecidos.has(c)),dentro=cods.filter(c=>conhecidos.has(c));
+    const b=base(x.d)[x.t]||{};const mudam=dentro.filter(c=>b[c]!==x.precos[c]).length;
+    resumo.push(DC[fromIso(x.d).getDay()]+' '+dm(x.d)+' · '+(x.t==='custo'?'Custo':'Ceasa')+': '+dentro.length+' preços ('+mudam+' mudam)'+(fora.length?', '+fora.length+' códigos fora da lista ('+fora.slice(0,6).join(', ')+(fora.length>6?'…':'')+')':''));
+    dentro.forEach(c=>rows.push({data:x.d,tipo:x.t,cod:c,preco:x.precos[c],atualizado_em:new Date().toISOString()}));
+    x.dentro=dentro
+  }
+  const ok=await dlg('Importar estes preços?',resumo.join('\n')+'\n\nEntram como rascunho. Nada é liberado para os vendedores.',[{t:'Cancelar',c:'sec',v:false},{t:'Importar',v:true}]);
+  if(!ok){render(true);return}
+  for(let i=0;i<rows.length;i+=500){const q=await sb.from('tp_precos').upsert(rows.slice(i,i+500),{onConflict:'data,tipo,cod'});if(q.error){falha(q.error,'Não consegui importar.');render(true);return}}
+  rows.forEach(r=>{const o=RAS[r.data]||(RAS[r.data]={custo:{},ceasa:{},upd:0});o[r.tipo][r.cod]=r.preco;o.upd=Date.now();if(LIB[r.data])LIB[r.data][r.tipo][r.cod]=r.preco});
+  const d0=lidos[0].d;try{await carrega();sel=d0}catch(e){}
+  setMsg(rows.length+' preços importados como rascunho.','ok');render(true)
+}
+
 /* ---------- tela ---------- */
 function setMsg(t,k){msg={t,k}}
 function dlg(titulo,texto,botoes){return new Promise(res=>{$('#dT').textContent=titulo;$('#dP').textContent=texto;const a=$('#dA');a.innerHTML='';
@@ -296,7 +329,7 @@ function quem(l){if(!l||!l.por)return '';const n=NOMES[l.por];const h=new Date(l
 
 const temUn=()=>PRODS.some(p=>p.u);
 const thead=(ed)=>`<tr><th>COD.</th><th>PRODUTO</th>${temUn()?'<th>UN.</th>':''}<th>PREÇO</th>${ed?'<th>ANTERIOR</th><th>VARIAÇÃO</th>':''}</tr>`;
-const pillsHtml=()=>`<button class="pl ${tipo==='custo'?'on':''}" data-tipo="custo">Custo</button><button class="pl ${tipo==='ceasa'?'on':''}" data-tipo="ceasa">Ceasa</button>`;
+const pillsHtml=()=>`<button class="pl ${tipo==='custo'?'on':''}" data-tipo="custo">Custo</button><button class="pl ${tipo==='ceasa'?'on':''}" data-tipo="ceasa">Ceasa</button>${ME.edit?`<button class="pl ${tipo==='ambos'?'on':''}" data-tipo="ambos">Lado a lado</button>`:''}`;
 function telaVendedor(){
   const h=hoje(),V=validaHoje(h),N=proximaDe(V);
   const opts=[];if(LIB[V])opts.push(['v',V,'Válida hoje']);if(LIB[N])opts.push(['p',N,'Próxima']);
@@ -313,20 +346,25 @@ function telaVendedor(){
    ${linhas.map((p,i)=>`<tr class="${i%2?'z':''}"><td class="cod">${esc(p.c)}</td><td class="pn">${esc(p.n)}</td>${temUn()?`<td class="un">${esc(p.u||'')}</td>`:''}<td class="pv">${brl(get(LIB,D,tipo,p.c))}</td></tr>`).join('')||`<tr><td colspan="4" class="vazio">Sem preços nesta aba.</td></tr>`}
    </tbody></table></div></div>`
 }
+const NT={custo:'CUSTO',ceasa:'CEASA'};
+const theadEd=(ts)=>`<tr><th>COD.</th><th>PRODUTO</th>${temUn()?'<th>UN.</th>':''}${ts.map(t=>`<th>${ts.length>1?NT[t]:'PREÇO'}</th><th>${ts.length>1?'VS. ANT.':'ANTERIOR / VARIAÇÃO'}</th>`).join('')}</tr>`;
+function celEd(p,t,pa){const v=get({x:base(sel)},'x',t,p.c),a=get({x:base(pa)},'x',t,p.c),df=v!=null&&a!=null?Math.round((v-a)*100)/100:null;
+  const cls=df==null?'':df>0?'up':df<0?'dn':'eq',txt=df==null?(a==null?'':'ant. '+brl(a)):df===0?'igual':(df>0?'+':'')+brl(df);
+  return `<td><input class="pr" inputmode="decimal" data-c="${esc(p.c)}" data-t="${t}" value="${v==null?'':brl(v)}" placeholder="0,00" aria-label="${NT[t]} de ${esc(p.n)}"></td><td class="${cls}">${txt}</td>`}
 function telaEditor(){
   const h=hoje(),V=validaHoje(h),N=proximaDe(V),ds=datasEdicao(h);
   if(!sel||!ds.includes(sel))sel=ds.includes(N)?N:V;
   if(!PRODS.length)return `<div class="scr"><div class="ban am">A lista de produtos ainda está vazia.</div><div class="sb"><button class="btn" id="seed">Carregar a lista inicial (${SEED.length} produtos)</button></div>${msg.t?`<div class="msg ${msg.k}">${esc(msg.t)}</div>`:''}</div>`;
   const r=RAS[sel]||LIB[sel],l=LIB[sel],pa=anteriorDe(sel),w=fromIso(sel).getDay();
-  const linhas=PRODS.filter(p=>{if(!soAlt)return true;const v=get({x:base(sel)},'x',tipo,p.c),a=get({x:base(pa)},'x',tipo,p.c);return v!=null&&v!==a});
+  const tsel=tipo==='ambos'?['custo','ceasa']:[tipo],bq=busca.trim().toLowerCase();
+  const linhas=PRODS.filter(p=>{if(bq&&!(String(p.n).toLowerCase().includes(bq)||String(p.c)===bq))return false;if(!soAlt)return true;return tsel.some(t=>{const v=get({x:base(sel)},'x',t,p.c),a=get({x:base(pa)},'x',t,p.c);return v!=null&&v!==a})});
   const estado=l?`Liberada${esc(quem(l))}`:qtd(r)?'Não liberada (rascunho)':'Não liberada';
   return `<div class="scr"><div class="sb">${pillsHtml()}<span class="sp"></span><label class="dsel">Tabela de <select id="selD" aria-label="Data da tabela">${ds.map(d=>{const s=LIB[d]?' · liberada':qtd(RAS[d])?' · rascunho':'';return `<option value="${d}" ${d===sel?'selected':''}>${DIAS[fromIso(d).getDay()]} ${dm(d)}${s}</option>`}).join('')}</select></label></div>
    <div class="ban ${l?'ok':'ed'}"><span>Tabela de ${DIAS[w]} ${dm(sel)} (vale ${VALE[w].toLowerCase()}) &nbsp;·&nbsp; ${estado}</span><span class="sp"></span>${l?'<button class="btn warn big" id="recolher">Recolher liberação</button>':'<button class="btn big" id="liberar">Liberar para os vendedores</button>'}</div>
-   <div class="ban tl"><button class="btn sec s" id="copia">Copiar da anterior (${DC[fromIso(pa).getDay()]} ${dm(pa)})</button><button class="btn s" id="xls">Baixar Excel</button><button class="btn sec s" id="prodBtn">Produtos</button><span class="sp"></span><label class="sw"><input type="checkbox" id="soAlt" ${soAlt?'checked':''}> Só alterados</label></div>
+   <div class="ban tl"><button class="btn sec s" id="copia">Copiar da anterior (${DC[fromIso(pa).getDay()]} ${dm(pa)})</button><button class="btn s" id="xls">Baixar Excel</button>${ME.admin?'<button class="btn sec s" id="imp">Importar Excel</button><input type="file" id="impf" accept=".xlsx,.xls" multiple hidden>':''}<button class="btn sec s" id="prodBtn">Produtos</button><span class="sp"></span><input class="busca" id="busca" type="search" placeholder="Buscar produto ou código" value="${esc(busca)}" aria-label="Buscar produto"><label class="sw"><input type="checkbox" id="soAlt" ${soAlt?'checked':''}> Só alterados</label></div>
    ${msg.t?`<div class="msg ${msg.k}" role="status">${esc(msg.t)}</div>`:''}
-   <div class="tw"><table class="g"><thead>${thead(true)}</thead><tbody>
-   ${linhas.map((p,i)=>{const v=get({x:base(sel)},'x',tipo,p.c),a=get({x:base(pa)},'x',tipo,p.c),df=v!=null&&a!=null?Math.round((v-a)*100)/100:null;
-     return `<tr class="${i%2?'z':''}"><td class="cod">${esc(p.c)}</td><td class="pn">${esc(p.n)}</td>${temUn()?`<td class="un">${esc(p.u||'')}</td>`:''}<td><input class="pr" inputmode="decimal" data-c="${esc(p.c)}" value="${v==null?'':brl(v)}" placeholder="0,00" aria-label="Preço de ${esc(p.n)}"></td><td class="ant">${a==null?'':brl(a)}</td><td class="${df==null?'':df>0?'up':df<0?'dn':'eq'}">${df==null?'':df===0?'igual':(df>0?'+':'')+brl(df)}</td></tr>`}).join('')||'<tr><td colspan="6" class="vazio">Nenhum produto alterado nesta tabela.</td></tr>'}
+   <div class="tw"><table class="g"><thead>${theadEd(tsel)}</thead><tbody>
+   ${linhas.map((p,i)=>`<tr class="${i%2?'z':''}"><td class="cod">${esc(p.c)}</td><td class="pn">${esc(p.n)}</td>${temUn()?`<td class="un">${esc(p.u||'')}</td>`:''}${tsel.map(t=>celEd(p,t,pa)).join('')}</tr>`).join('')||`<tr><td colspan="${3+tsel.length*2}" class="vazio">Nenhum produto encontrado.</td></tr>`}
    </tbody></table></div></div>
   ${painelProd?painelProdutos():''}`
 }
@@ -350,12 +388,15 @@ function amarra(){
   q('#liberar',async()=>{const ok=await dlg('Liberar esta tabela?','Os vendedores passam a ver os preços de '+DC[fromIso(sel).getDay()]+' '+dm(sel)+' (Custo e Ceasa). Você ainda pode corrigir os preços depois.',[{t:'Cancelar',c:'sec',v:false},{t:'Liberar',v:true}]);if(ok)liberar(sel)});
   q('#recolher',async()=>{const ok=await dlg('Recolher a liberação?','Os vendedores deixam de ver esta tabela até você liberar de novo. Os preços digitados continuam guardados.',[{t:'Cancelar',c:'sec',v:false},{t:'Recolher',c:'warn',v:true}]);if(ok)recolher(sel)});
   q('#copia',async()=>{const ok=await dlg('Copiar da tabela anterior?','Os preços da tabela anterior entram só nos produtos que ainda estão sem preço aqui. Nada que você digitou é trocado.',[{t:'Cancelar',c:'sec',v:false},{t:'Copiar',v:true}]);if(ok)copiaAnterior(sel)});
+  const bq=$('#busca');if(bq)bq.oninput=()=>{busca=bq.value;const pos=bq.selectionStart;render(true);const nb=$('#busca');if(nb){nb.focus();nb.setSelectionRange(pos,pos)}};
+  q('#imp',()=>$('#impf').click());
+  const imf=$('#impf');if(imf)imf.onchange=()=>{if(imf.files.length)importaExcel([...imf.files]);imf.value=''};
   const sa=$('#soAlt');if(sa)sa.onchange=()=>{soAlt=sa.checked;render(true)};
   document.querySelectorAll('input.pr').forEach(i=>{
-    const salva=()=>{const c=i.dataset.c,n=toNum(i.value),cur=get({x:base(sel)},'x',tipo,PRODS.find(p=>String(p.c)===c)?.c??c);
+    const tt=i.dataset.t||tipo,salva=()=>{const c=i.dataset.c,n=toNum(i.value),cur=get({x:base(sel)},'x',tt,PRODS.find(p=>String(p.c)===c)?.c??c);
       if(Number.isNaN(n)){i.value=cur==null?'':brl(cur);setMsg('Preço inválido. Use números, como 12,50.','er');return}
       if(n===cur||(n==null&&cur==null)){i.value=cur==null?'':brl(cur);return}
-      i.value=n==null?'':brl(n);setMsg('','');gravaPreco(sel,tipo,String(c),n)};
+      i.value=n==null?'':brl(n);setMsg('','');gravaPreco(sel,tt,String(c),n)};
     i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();salva();const all=[...document.querySelectorAll('input.pr')],k=all.indexOf(i);if(all[k+1])all[k+1].focus()}};
     i.onblur=()=>{salva();setTimeout(()=>{if(adiado)render()},0)};
     i.onfocus=()=>i.select()});
