@@ -131,6 +131,8 @@ table.g td.ant{color:var(--mut)}
 .us .f{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.us .f .inp{height:40px;width:auto;flex:1 1 150px}
 .us select.inp{flex:0 1 150px}
 .busca{border:1px solid var(--bd,#d6e0ea);border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;min-width:190px;margin-right:10px}table.g td.up{color:#b3261e}table.g td.dn{color:#0e8f45}table.g td.eq,table.g td.ant{color:var(--mut)}
+@media print{@page{size:A4;margin:12mm}body{background:#fff!important}header.top,.sb,.ban,.msg,#usu,#pp,.tl,dialog,.busca,.sw{display:none!important}.scr{border:0!important;box-shadow:none!important;border-radius:0!important}.ptit{display:block!important;font-size:14px;font-weight:700;margin:0 0 8px;color:#000}.tw{overflow:visible!important}table.g{font-size:11px!important}table.g td,table.g th{height:auto!important;padding:2px 4px!important}input.pr{border:0!important;background:none!important;box-shadow:none!important;width:auto!important;text-align:right;font-size:11px!important;padding:0!important}tr{break-inside:avoid}thead{display:table-header-group}}
+.ptit{display:none}
 </style>
 </head>
 <body>
@@ -340,7 +342,8 @@ function telaVendedor(){
   const ban=opts.map(o=>{const d=o[1],w=fromIso(d).getDay(),dt=new Date(LIB[d].em||0),hh=pad(dt.getHours())+':'+pad(dt.getMinutes());
     const txt=o[0]==='v'?`Válida hoje: tabela de ${DIAS[w]} ${dm(d)} (vale ${VALE[w].toLowerCase().replace(' e ',' e ')})`:`Próxima: tabela de ${DIAS[w]} ${dm(d)}, liberada ${iso(dt)===h?'hoje':'em '+dm(iso(dt))} às ${hh}`;
     return `<button class="ban ${o[0]==='v'?'ok':'pr'} ${o[0]===vis&&opts.length>1?'sel':''}" data-vis="${o[0]}">${esc(txt)}</button>`}).join('');
-  return `<div class="scr"><div class="sb">${pillsHtml()}<span class="sp"></span><button class="btn sec s" id="xlsD">Baixar Excel</button>${opts.length>1?'<button class="btn sec s" id="xlsA">Baixar as duas</button>':''}</div>
+  const wv=fromIso(D).getDay();
+  return `<div class="scr"><div class="ptit">Tabela de Preços · ${({custo:'Custo',ceasa:'Ceasa',ambos:'Custo e Ceasa'}[tipo])} · ${DIAS[wv]} ${dm(D)} (vale ${(VALE[wv]||'').toLowerCase()}) · União Distribuidora | Takaara</div><div class="sb">${pillsHtml()}<span class="sp"></span><button class="btn sec s" id="xlsD">Baixar Excel</button><button class="btn sec s" id="prt">Imprimir</button>${opts.length>1?'<button class="btn sec s" id="xlsA">Baixar as duas</button>':''}</div>
    ${ban}${msg.t?`<div class="msg ${msg.k}" role="status">${esc(msg.t)}</div>`:''}
    <div class="tw"><table class="g"><thead>${thead(false)}</thead><tbody>
    ${linhas.map((p,i)=>`<tr class="${i%2?'z':''}"><td class="cod">${esc(p.c)}</td><td class="pn">${esc(p.n)}</td>${temUn()?`<td class="un">${esc(p.u||'')}</td>`:''}<td class="pv">${brl(get(LIB,D,tipo,p.c))}</td></tr>`).join('')||`<tr><td colspan="4" class="vazio">Sem preços nesta aba.</td></tr>`}
@@ -359,9 +362,9 @@ function telaEditor(){
   const tsel=tipo==='ambos'?['custo','ceasa']:[tipo],bq=busca.trim().toLowerCase();
   const linhas=PRODS.filter(p=>{if(bq&&!(String(p.n).toLowerCase().includes(bq)||String(p.c)===bq))return false;if(!soAlt)return true;return tsel.some(t=>{const v=get({x:base(sel)},'x',t,p.c),a=get({x:base(pa)},'x',t,p.c);return v!=null&&v!==a})});
   const estado=l?`Liberada${esc(quem(l))}`:qtd(r)?'Não liberada (rascunho)':'Não liberada';
-  return `<div class="scr"><div class="sb">${pillsHtml()}<span class="sp"></span><label class="dsel">Tabela de <select id="selD" aria-label="Data da tabela">${ds.map(d=>{const s=LIB[d]?' · liberada':qtd(RAS[d])?' · rascunho':'';return `<option value="${d}" ${d===sel?'selected':''}>${DIAS[fromIso(d).getDay()]} ${dm(d)}${s}</option>`}).join('')}</select></label></div>
+  return `<div class="scr"><div class="ptit">Tabela de Preços · ${({custo:'Custo',ceasa:'Ceasa',ambos:'Custo e Ceasa'}[tipo])} · ${DIAS[w]} ${dm(sel)} (vale ${VALE[w].toLowerCase()}) · União Distribuidora | Takaara</div><div class="sb">${pillsHtml()}<span class="sp"></span><label class="dsel">Tabela de <select id="selD" aria-label="Data da tabela">${ds.map(d=>{const s=LIB[d]?' · liberada':qtd(RAS[d])?' · rascunho':'';return `<option value="${d}" ${d===sel?'selected':''}>${DIAS[fromIso(d).getDay()]} ${dm(d)}${s}</option>`}).join('')}</select></label></div>
    <div class="ban ${l?'ok':'ed'}"><span>Tabela de ${DIAS[w]} ${dm(sel)} (vale ${VALE[w].toLowerCase()}) &nbsp;·&nbsp; ${estado}</span><span class="sp"></span>${l?'<button class="btn warn big" id="recolher">Recolher liberação</button>':'<button class="btn big" id="liberar">Liberar para os vendedores</button>'}</div>
-   <div class="ban tl"><button class="btn sec s" id="copia">Copiar da anterior (${DC[fromIso(pa).getDay()]} ${dm(pa)})</button><button class="btn s" id="xls">Baixar Excel</button>${ME.admin?'<button class="btn sec s" id="imp">Importar Excel</button><input type="file" id="impf" accept=".xlsx,.xls" multiple hidden>':''}<button class="btn sec s" id="prodBtn">Produtos</button><span class="sp"></span><input class="busca" id="busca" type="search" placeholder="Buscar produto ou código" value="${esc(busca)}" aria-label="Buscar produto"><label class="sw"><input type="checkbox" id="soAlt" ${soAlt?'checked':''}> Só alterados</label></div>
+   <div class="ban tl"><button class="btn sec s" id="copia">Copiar da anterior (${DC[fromIso(pa).getDay()]} ${dm(pa)})</button><button class="btn s" id="xls">Baixar Excel</button><button class="btn sec s" id="prt">Imprimir</button>${ME.admin?'<button class="btn sec s" id="imp">Importar Excel</button><input type="file" id="impf" accept=".xlsx,.xls" multiple hidden>':''}<button class="btn sec s" id="prodBtn">Produtos</button><span class="sp"></span><input class="busca" id="busca" type="search" placeholder="Buscar produto ou código" value="${esc(busca)}" aria-label="Buscar produto"><label class="sw"><input type="checkbox" id="soAlt" ${soAlt?'checked':''}> Só alterados</label></div>
    ${msg.t?`<div class="msg ${msg.k}" role="status">${esc(msg.t)}</div>`:''}
    <div class="tw"><table class="g"><thead>${theadEd(tsel)}</thead><tbody>
    ${linhas.map((p,i)=>`<tr class="${i%2?'z':''}"><td class="cod">${esc(p.c)}</td><td class="pn">${esc(p.n)}</td>${temUn()?`<td class="un">${esc(p.u||'')}</td>`:''}${tsel.map(t=>celEd(p,t,pa)).join('')}</tr>`).join('')||`<tr><td colspan="${3+tsel.length*2}" class="vazio">Nenhum produto encontrado.</td></tr>`}
@@ -384,6 +387,7 @@ function amarra(){
   q('#xlsD',()=>{const h=hoje(),V=validaHoje(h),N=proximaDe(V);baixaExcel([vis==='p'?N:V],false)});
   q('#xlsA',()=>{const h=hoje(),V=validaHoje(h),N=proximaDe(V);baixaExcel([V,N].filter(d=>LIB[d]),false)});
   q('#xls',()=>baixaExcel([sel],true));
+  q('#prt',()=>window.print());
   q('#prodBtn',()=>{painelProd=!painelProd;render(true);if(painelProd)setTimeout(()=>{const e=$('#pp');e&&e.scrollIntoView({behavior:'smooth'})},50)});
   q('#liberar',async()=>{const ok=await dlg('Liberar esta tabela?','Os vendedores passam a ver os preços de '+DC[fromIso(sel).getDay()]+' '+dm(sel)+' (Custo e Ceasa). Você ainda pode corrigir os preços depois.',[{t:'Cancelar',c:'sec',v:false},{t:'Liberar',v:true}]);if(ok)liberar(sel)});
   q('#recolher',async()=>{const ok=await dlg('Recolher a liberação?','Os vendedores deixam de ver esta tabela até você liberar de novo. Os preços digitados continuam guardados.',[{t:'Cancelar',c:'sec',v:false},{t:'Recolher',c:'warn',v:true}]);if(ok)recolher(sel)});
