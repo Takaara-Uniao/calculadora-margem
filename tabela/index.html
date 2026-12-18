@@ -449,6 +449,7 @@ async function usuarios(){
   </tbody></table></div>
   <div class="f"><input class="inp" id="uNome" placeholder="Nome"><input class="inp" id="uEmail" type="email" placeholder="E-mail"><input class="inp" id="uSenha" type="text" placeholder="Senha (mín. 8)"><select class="inp" id="uPapel"><option value="vendedor">Vendedor</option><option value="editor">Editor</option></select><button class="btn s" id="uAdd">Criar usuário</button><button class="btn sec s" id="uFecha">Fechar</button></div></div>`;
   if(error)um(error.message,true);
+  box.scrollIntoView({behavior:'smooth',block:'start'});
   $('#uFecha').onclick=()=>{box.hidden=true};
   $('#uAdd').onclick=async()=>{if(await rpcMsg('tp_criar_usuario',{p_email:$('#uEmail').value,p_senha:$('#uSenha').value,p_nome:$('#uNome').value,p_papel:$('#uPapel').value},'Usuário criado. Passe a senha a ele pessoalmente.'))usuarios()};
   box.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
