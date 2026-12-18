@@ -1186,7 +1186,7 @@ function drawRel(){
   $('#rXls').disabled=!lin.length;$('#rPrint').disabled=!lin.length;$('#rTab').hidden=rTipo!=='fora';$('#rTab').disabled=!rTabIt.length}
 let rTabIt=[];
 $('#rTab').onclick=async()=>{if(!rTabIt.length)return;const hj=new Date(),p2=n=>String(n).padStart(2,'0'),iso=(($('#selDia')||{}).value||'').match(/^\d{4}-\d{2}-\d{2}$/)?$('#selDia').value:hj.getFullYear()+'-'+p2(hj.getMonth()+1)+'-'+p2(hj.getDate()),ds=iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4),m=$('#rMsg'),ok=[];
-  for(const lk of ['MERCADOS','CEASA_PEDRA']){const L=rTabIt.filter(x=>x.lk===lk).sort((a,b)=>a.cod-b.cod);if(!L.length)continue;
+  for(const lk of ['MERCADOS','CEASA_PEDRA']){const L=rTabIt.filter(x=>x.lk===lk).sort((a,b)=>String(a.desc).localeCompare(String(b.desc),'pt-BR')||a.cod-b.cod);if(!L.length)continue;
     const aoa=[[lk==='CEASA_PEDRA'?'Tabela Ceasa':'Tabela de Custo'],['Data:'+ds+' a '+ds],[],['Cód.','Espécie','Custo (R$)'],...L.map(x=>[x.cod,x.desc,null])];
     const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:8},{wch:40},{wch:12}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Tabela');
     const blob=new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]),fn=(lk==='CEASA_PEDRA'?'Custo_Ceasa_preencher ':'Custo_preencher ')+iso+'.xlsx';
