@@ -32,3 +32,8 @@ Nunca coloque aqui a chave secreta (`sb_secret_…`), a senha do banco ou arquiv
 ## Envio automático dos preços do ERP (`sync/`)
 `sync/sync_precos.ps1` lê as tabelas de preço do ERP (TABELA DE CUSTO → Mercados; TABELA CEASA → Ceasa e Pedra; só à vista, ativas, não encerradas) e grava no Supabase. Roda no PC, a cada 30 min, pela tarefa criada por `instalar_tarefa.bat`.
 Copie `config.exemplo.json` para `config.local.json` e preencha (esse arquivo nunca vai para o GitHub).
+
+## Tabela de Preços (pasta `tabela/`)
+Tela de preços do dia (abas Custo e Ceasa) em `https://takaara-uniao.github.io/calculadora-margem/tabela/`.
+Mesmo Supabase da calculadora; usuários próprios (`tp_perfis`): **editor** digita e libera, **vendedor** só vê o liberado.
+SQL: `supabase/21_tabela_precos.sql`. Produtos e preços ficam só no banco (a carga fica no PC, `03_carga_*.sql`, fora do GitHub).

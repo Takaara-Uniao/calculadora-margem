@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjMwMCAyMjAgNDEwIDM4MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJnIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY3g9IjUwOC4yIiBjeT0iMjg0LjQiIHI9IjMwMi44Ij4KPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjAzNjJCIi8+PHN0b3Agb2Zmc2V0PSIwLjI4IiBzdG9wLWNvbG9yPSIjRDUyQTIwIi8+PHN0b3Agb2Zmc2V0PSIwLjYyIiBzdG9wLWNvbG9yPSIjQTMxRTE1Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOEMxQTEyIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PGNpcmNsZSBjeD0iNTI5IiBjeT0iNDA5IiByPSIxNzMiIGZpbGw9InVybCgjZykiLz48cGF0aCBkPSJNMzE0LjA5LDQ3OC4zNkMzMTUuMzUsNDc4LjE1IDMxNy42MSw0NzcuNzYgMzE5LjEyLDQ3Ny40OUMzMjAuNjQsNDc3LjIyIDMyMi4yOSw0NzcuMDAgMzIyLjc5LDQ3Ny4wMEMzMjMuMzAsNDc3LjAwIDMyNC44NSw0NzYuNzcgMzI2LjI1LDQ3Ni41MEMzMjcuNjUsNDc2LjIzIDMyOS42Nyw0NzYuMDAgMzMwLjc1LDQ3Ni4wMEMzMzEuODMsNDc2LjAwIDMzMy44NSw0NzUuNzcgMzM1LjI1LDQ3NS41MEMzMzYuNjUsNDc1LjIzIDMzOC4yMiw0NzUuMDAgMzM4Ljc1LDQ3NS4wMEMzMzkuMjgsNDc1LjAwIDM0MC44NSw0NzQuNzcgMzQyLjI1LDQ3NC41MEMzNDMuNjUsNDc0LjIzIDM0NS43MSw0NzQuMDAgMzQ2LjgzLDQ3NC4wMEMzNDcuOTYsNDczLjk5IDM0OS42Niw0NzMuODIgMzUwLjYyLDQ3My42MkMzNTEuNTksNDczLjQyIDM1My4zMCw0NzMuMTMgMzU0LjQzLDQ3Mi45OUMzNjIuNDQsNDcyLjAwIDM2OC4xNSw0NjcuODQgMzc5LjAxLDQ1NS4xMkMzODIuNzEsNDUwLjc5IDQwMS45MCw0MzEuNTggNDA0LjEyLDQyOS45OUM0MDQuOTUsNDI5LjQwIDQwNy44OCw0MjYuNzEgNDEwLjYyLDQyNC4wMEM0MTMuMzgsNDIxLjI5IDQxNi4zMCw0MTguNTkgNDE3LjEyLDQxNy45OUM0MTcuOTUsNDE3LjM5IDQxOS41Miw0MTYuMDUgNDIwLjYyLDQxNS4wMEM0MjEuNzMsNDEzLjk1IDQyMy4zMCw0MTIuNjAgNDI0LjEyLDQxMi4wMEM0MjQuOTUsNDExLjM5IDQyNi4zMCw0MTAuMjcgNDI3LjEyLDQwOS41MEM0MjcuOTUsNDA4LjczIDQyOS4zMCw0MDcuNjEgNDMwLjEyLDQwNy4wMEM0MzAuOTUsNDA2LjQwIDQzMi4yNCw0MDUuMzIgNDMzLjAwLDQwNC42MkM0MzMuNzYsNDAzLjkxIDQzNS4xNiw0MDIuNzMgNDM2LjEyLDQwMi4wMEM0MzcuMDksNDAxLjI4IDQzOC4yMSw0MDAuMzcgNDM4LjYyLDM5OS45OUM0MzkuMDQsMzk5LjYyIDQ0MS4wNiwzOTguMDUgNDQzLjEyLDM5Ni41MEM0NDUuMTksMzk0Ljk1IDQ0Ny4yMSwzOTMuMzggNDQ3LjYyLDM5My4wMEM0NDguNzQsMzkxLjk4IDQ1My4zNCwzODguNTMgNDU1LjYyLDM4Ny4wMUM0NTYuNzMsMzg2LjI3IDQ1OC4zMCwzODUuMTQgNDU5LjEyLDM4NC41MEM0NjEuMDEsMzgzLjAyIDQ4My40MywzNjguMDcgNDg2LjEyLDM2Ni40OUM0ODkuMTIsMzY0LjczIDQ5MS45NSwzNjMuMDQgNDkzLjYyLDM2MS45OUM0OTQuNDUsMzYxLjQ4IDQ5Ni41OSwzNjAuMzAgNDk4LjM4LDM1OS4zNkM1MDAuMTYsMzU4LjQzIDUwMi4xMiwzNTcuMzMgNTAyLjczLDM1Ni45MkM1MDQuMjcsMzU1Ljg3IDUyMy4yMSwzNDYuNDEgNTI1LjU3LDM0NS41MEM1MjYuNjUsMzQ1LjA5IDUyOC41MCwzNDQuMzEgNTI5LjcwLDM0My43N0M1MzIuMTYsMzQyLjY2IDUzNS45NSwzNDEuMDMgNTQwLjM4LDMzOS4yMEM1NDYuOTUsMzM2LjQ4IDU2OS40OSwzMjkuMTYgNTc2LjI1LDMyNy41NEM1ODcuODMsMzI0Ljc4IDU5MC40NSwzMjQuMjIgNTkyLjY4LDMyNC4wMEM1OTMuODksMzIzLjg5IDU5NS44MywzMjMuNjIgNTk3LjAwLDMyMy40MEM1OTguMTcsMzIzLjE5IDYwMC41MywzMjIuNzggNjAyLjI1LDMyMi41MEM2MDMuOTcsMzIyLjIxIDYwNi42MSwzMjEuNzYgNjA4LjEyLDMyMS40OUM2MDkuNjQsMzIxLjIyIDYxMS4yNywzMjEuMDAgNjExLjc1LDMyMS4wMEM2MTIuMjMsMzIxLjAwIDYxMy44NiwzMjAuNzggNjE1LjM4LDMyMC41MUM2MTYuODksMzIwLjI0IDYxOS41MywzMTkuNzkgNjIxLjI1LDMxOS41MEM2MjIuOTcsMzE5LjIxIDYyNS42MSwzMTguNzYgNjI3LjEyLDMxOC40OUM2MjguNjQsMzE4LjIyIDYzMC4zMywzMTguMDAgNjMwLjg4LDMxOC4wMEM2MzEuNDIsMzE3Ljk5IDYzMi44OSwzMTcuNzggNjM0LjEyLDMxNy41M0M2MzUuMzYsMzE3LjI3IDYzNi45MCwzMTYuOTggNjM3LjU0LDMxNi44OUM2NDEuOTksMzE2LjI2IDY0MC4wNSwzMTMuMDQgNjM0LjczLDMxMi4yM0M2MzMuNzEsMzEyLjA3IDYzMS43MSwzMTEuNzMgNjMwLjI5LDMxMS40N0M2MjguODYsMzExLjIxIDYyNy4wNCwzMTEuMDAgNjI2LjI0LDMxMS4wMEM2MjUuNDQsMzExLjAwIDYyMy42NSwzMTAuNzcgNjIyLjI1LDMxMC41MEM2MjAuNTgsMzEwLjE3IDYxOC43MCwzMTAuMDAgNjE2Ljc1LDMxMC4wMEM2MTQuODAsMzEwLjAwIDYxMi45MiwzMDkuODMgNjExLjI1LDMwOS41MEM2MDkuMDIsMzA5LjA2IDYwNy43MCwzMDkuMDAgNjAwLjI1LDMwOS4wMEM1OTIuODAsMzA5LjAwIDU5MS40OCwzMDguOTQgNTg5LjI1LDMwOC41MEM1ODYuODAsMzA4LjAyIDU4NS43MCwzMDguMDAgNTU3LjAwLDMwOC4wMEM1MjguMzAsMzA4LjAwIDUyNy4yMCwzMDguMDIgNTI0Ljc1LDMwOC41MEM1MjIuNTYsMzA4LjkzIDUyMS4yMCwzMDkuMDAgNTE0Ljc1LDMwOS4wMEM1MDguMzAsMzA5LjAwIDUwNi45NCwzMDkuMDcgNTA0Ljc1LDMwOS41MEM1MDMuMDgsMzA5LjgzIDUwMS4yMCwzMTAuMDAgNDk5LjI1LDMxMC4wMEM0OTcuMzAsMzEwLjAwIDQ5NS40MiwzMTAuMTcgNDkzLjc1LDMxMC41MEM0OTEuOTUsMzEwLjg1IDQ5MC4yMCwzMTEuMDAgNDg3Ljc1LDMxMS4wMEM0ODUuMzAsMzExLjAwIDQ4My41NSwzMTEuMTUgNDgxLjc1LDMxMS41MEM0ODAuMjYsMzExLjc5IDQ3OC4yMCwzMTIuMDAgNDc2Ljc1LDMxMi4wMEM0NzUuMzAsMzEyLjAwIDQ3My4yNCwzMTIuMjEgNDcxLjc1LDMxMi41MEM0NzAuMzUsMzEyLjc3IDQ2OC41NSwzMTMuMDAgNDY3Ljc1LDMxMy4wMEM0NjYuOTUsMzEzLjAwIDQ2NS4xNSwzMTMuMjMgNDYzLjc1LDMxMy41MEM0NjIuMzUsMzEzLjc3IDQ2MC41NSwzMTQuMDAgNDU5Ljc1LDMxNC4wMEM0NTguOTUsMzE0LjAwIDQ1Ny4xNSwzMTQuMjMgNDU1Ljc1LDMxNC41MEM0NTQuMzUsMzE0Ljc3IDQ1Mi43OCwzMTUuMDAgNDUyLjI1LDMxNS4wMEM0NTEuNzIsMzE1LjAwIDQ1MC4xNSwzMTUuMjMgNDQ4Ljc1LDMxNS41MEM0NDcuMzUsMzE1Ljc3IDQ0NS43OCwzMTYuMDAgNDQ1LjI1LDMxNi4wMEM0NDQuNzIsMzE2LjAwIDQ0My4xNSwzMTYuMjMgNDQxLjc1LDMxNi41MEM0NDAuMzUsMzE2Ljc3IDQzOC44MCwzMTcuMDAgNDM4LjI5LDMxNy4wMEM0MzcuNzksMzE3LjAwIDQzNS4wMSwzMTcuNDQgNDMyLjEyLDMxNy45OUM0MjkuMjQsMzE4LjU0IDQyNS40NywzMTkuMjIgNDIzLjc1LDMxOS41MEM0MjIuMDMsMzE5Ljc5IDQxOC4xNSwzMjAuNDcgNDE1LjEyLDMyMS4wMkM0MTIuMTAsMzIxLjU3IDQwOC4zMywzMjIuMjUgNDA2Ljc1LDMyMi41NEM0MDQuMDgsMzIzLjAxIDQwMC45MSwzMjMuNzAgMzkxLjM4LDMyNS44OUMzODkuMzEsMzI2LjM2IDM4NS42MCwzMjcuMTQgMzgzLjEzLDMyNy42M0MzODAuNjYsMzI4LjExIDM3Ny43OSwzMjguNzggMzc2Ljc0LDMyOS4xMUMzNzUuNjksMzI5LjQ0IDM3My44OSwzMjkuODQgMzcyLjczLDMzMC4wMEMzNzAuNTcsMzMwLjMwIDM1My43NiwzMzQuNDAgMzUxLjc1LDMzNS4xMkMzNTEuMTMsMzM1LjM1IDM0OC44MiwzMzUuOTcgMzQ2LjYyLDMzNi41MkMzNDQuNDMsMzM3LjA2IDM0MS43OCwzMzcuNzggMzQwLjc1LDMzOC4xMkMzMzkuNzIsMzM4LjQ2IDMzOC4xNCwzMzguOTEgMzM3LjI1LDMzOS4xMUMzMzYuMzYsMzM5LjMyIDMzNC45NSwzMzkuNzIgMzM0LjEyLDM0MC4wMEMzMzMuMzAsMzQwLjI5IDMzMC42MCwzNDEuMDMgMzI4LjEyLDM0MS42NEMzMTkuNzYsMzQzLjcyIDMxNC43NCwzNDcuMTYgMzE3LjkyLDM0OC42NEMzMTkuMDIsMzQ5LjE2IDMzMi4zNiwzNDkuMDYgMzM1LjE1LDM0OC41MkMzMzYuNzMsMzQ4LjIxIDMzOC43OSwzNDguMDAgMzQwLjI2LDM0OC4wMEMzNDEuNzAsMzQ4LjAwIDM0My43NiwzNDcuNzkgMzQ1LjI1LDM0Ny41MEMzNDYuOTIsMzQ3LjE3IDM0OC44MCwzNDcuMDAgMzUwLjc1LDM0Ny4wMEMzNTIuNzAsMzQ3LjAwIDM1NC41OCwzNDYuODMgMzU2LjI1LDM0Ni41MEMzNTcuOTIsMzQ2LjE3IDM1OS44MCwzNDYuMDAgMzYxLjc1LDM0Ni4wMEMzNjMuNzAsMzQ2LjAwIDM2NS41OCwzNDUuODMgMzY3LjI1LDM0NS41MEMzNjguNjUsMzQ1LjIyIDM3MC40NSwzNDUuMDAgMzcxLjI1LDM0NS4wMEMzNzIuMDUsMzQ1LjAwIDM3My44NSwzNDQuNzcgMzc1LjI1LDM0NC41MEMzNzcuNDYsMzQ0LjA2IDM3OC44MCwzNDQuMDAgMzg1Ljc1LDM0NC4wMEMzOTIuNzAsMzQ0LjAwIDM5NC4wNCwzNDMuOTQgMzk2LjI1LDM0My41MEMzOTkuMTgsMzQyLjkyIDQ0Mi41NywzNDIuNzEgNDQ0LjU2LDM0My4yNkM0NDcuMTgsMzQzLjk5IDQ0Ni43MCwzNDUuNDEgNDQyLjcwLDM0OC42N0M0NDEuMDUsMzUwLjAyIDQzOC45OCwzNTEuNzIgNDM4LjEwLDM1Mi40NUM0MzcuMjIsMzUzLjE3IDQzMy45NCwzNTUuNjkgNDMwLjgxLDM1OC4wNEM0MjcuNjgsMzYwLjM4IDQyNC43OSwzNjIuNjIgNDI0LjM4LDM2My4wMEM0MjMuOTYsMzYzLjM4IDQyMS45NSwzNjQuOTUgNDE5LjkwLDM2Ni41MEM0MTcuODUsMzY4LjA0IDQxNS40NywzNjkuODggNDE0LjYxLDM3MC41OUM0MTIuMTUsMzcyLjYyIDQwOS43OCwzNzQuNTEgNDA3Ljg4LDM3NS45N0M0MDYuOTIsMzc2LjcxIDQwNS4yOCwzNzguMTMgNDA0LjI1LDM3OS4xMkM0MDMuMjIsMzgwLjEwIDQwMS43MCwzODEuNDAgNDAwLjg4LDM4Mi4wMEM0MDAuMDUsMzgyLjU5IDM5OC4wOCwzODQuMzQgMzk2LjUwLDM4NS44OEMzOTQuOTIsMzg3LjQyIDM5Mi44NCwzODkuMjggMzkxLjg4LDM5MC4wMUMzOTAuOTEsMzkwLjc1IDM4Ni4wNywzOTUuMzEgMzgxLjEyLDQwMC4xNUMzNzYuMTgsNDA0Ljk5IDM3MC45NCw0MDkuOTYgMzY5LjUwLDQxMS4yMEMzNjUuOTQsNDE0LjI1IDMzOC4wMyw0NDIuMzEgMzM2Ljk5LDQ0My44OEMzMzYuNTQsNDQ0LjU2IDMzMy4wMCw0NDguMzMgMzI5LjEyLDQ1Mi4yNUMzMjUuMjUsNDU2LjE3IDMyMS41OSw0NjAuMDUgMzIwLjk5LDQ2MC44OEMzMjAuMzksNDYxLjcwIDMxOS4wNSw0NjMuMjcgMzE4LjAwLDQ2NC4zOEMzMTYuOTYsNDY1LjQ4IDMxNS43OCw0NjYuODIgMzE1LjM3LDQ2Ny4zOEMzMTQuOTcsNDY3LjkzIDMxMy45MCw0NjkuMjcgMzEyLjk4LDQ3MC4zOEMzMDcuNTAsNDc2Ljk2IDMwNy44NCw0NzkuNDIgMzE0LjA5LDQ3OC4zNloiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzQxM0U4QiIgc3Ryb2tlLXdpZHRoPSIyLjYwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+">
+<title>Tabela de Preços Takaara</title>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* IDEA: a tabela de preço do Ceasa, impressa e conferida linha a linha
+   COLOUR/TYPE: Takaara Design System, Urbanist, verde #0E8F45, fundo #DEE9F4, vermelho para queda de preço
+   LAYOUT: barra verde no topo; cartão com datas, abas Custo/Ceasa e a tabela; empilha no celular */
+:root{color-scheme:light;--app:#dee9f4;--card:#f4f7fb;--line:#dee7f1;--in:#cfdae8;--ink:#191c18;--mut:#5b6675;--g6:#0e8f45;--g7:#0a7238;--gb:#169b4f;--gl:#e3f3ea;--r:#c4211c;--rl:#fbe7e6;--y:#a86a00;--yl:#fff3d6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--app);color:var(--ink);font:16px/1.5 Urbanist,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;cursor:pointer}
+.top{background:var(--g6);color:#fff}
+.top .in{max-width:1000px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{background:#fff;border-radius:12px;padding:6px 10px;line-height:0}
+.logo svg{height:44px;width:auto}
+.top h1{margin:0;font-size:22px;font-weight:600;line-height:1.1}
+.top p{margin:2px 0 0;font-size:13px;opacity:.9}
+.papel{margin-left:auto;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:4px 12px;white-space:nowrap}
+main{max-width:1000px;margin:0 auto;padding:16px 16px 48px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 16px rgba(23,37,60,.06),0 32px 64px -16px rgba(23,37,60,.22);padding:18px 20px}
+.card h2{margin:0 0 4px;font-size:18px;font-weight:600}
+.sub{margin:0 0 12px;font-size:14px;color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--in);background:#fff;border-radius:12px;padding:8px 12px;text-align:left;color:var(--ink);line-height:1.25}
+.chip b{display:block;font-size:15px;font-weight:600}
+.chip small{display:block;font-size:12px;color:var(--mut)}
+.chip.on{border-color:var(--g6);outline:2px solid var(--gb);background:var(--gl)}
+.chip .st{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:#b9c4d2}
+.chip .st.lib{background:var(--g6)}.chip .st.ras{background:#e0a100}
+.seg{display:inline-flex;gap:4px;background:#fff;border:1px solid var(--in);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;border-radius:9px;padding:9px 22px;font-weight:600;font-size:15px;color:var(--mut)}
+.seg button.on{background:var(--g6);color:#fff}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.bar .sp{flex:1}
+.btn{height:44px;border:0;border-radius:10px;background:var(--g6);color:#fff;font-weight:600;font-size:15px;padding:0 18px}
+.btn:hover{background:var(--g7)}
+.btn.sec{background:#fff;color:var(--g7);border:1px solid var(--in)}
+.btn.sec:hover{background:var(--gl)}
+.btn.warn{background:#fff;color:var(--r);border:1px solid var(--in)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.s{height:36px;font-size:13px;padding:0 12px}
+:focus-visible{outline:3px solid var(--gb);outline-offset:2px}
+.pill{display:inline-block;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600}
+.p-lib{background:var(--gl);color:var(--g7)}.p-ras{background:var(--yl);color:var(--y)}.p-vz{background:#e8edf4;color:var(--mut)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);padding:10px 12px;background:#f1f5fa;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pr{width:110px;height:38px;border:1px solid var(--in);border-radius:8px;padding:0 10px;font:inherit;text-align:right;background:#fff;font-variant-numeric:tabular-nums}
+.pr:focus{border-color:var(--gb);box-shadow:0 0 0 3px rgba(22,155,79,.3);outline:0}
+.pv{font-weight:600;font-size:17px}
+.up{color:var(--g7);font-weight:600}.dn{color:var(--r);font-weight:600}.eq{color:var(--mut)}
+.vazio{padding:28px 16px;text-align:center;color:var(--mut)}
+.aviso{border-radius:12px;padding:12px 14px;font-size:14px}
+.aviso.ok{background:var(--gl);color:var(--g7)}.aviso.am{background:var(--yl);color:var(--y)}.aviso.er{background:var(--rl);color:var(--r)}
+.mini{height:36px;border:1px solid var(--in);border-radius:8px;padding:0 8px;font:inherit;width:100%;background:#fff}
+.sw{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
+dialog{border:0;border-radius:20px;padding:22px;max-width:440px;width:calc(100% - 32px);box-shadow:0 32px 64px -16px rgba(23,37,60,.4);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(23,37,60,.45)}
+dialog h3{margin:0 0 8px;font-size:19px}
+dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.msg{font-size:14px;min-height:20px}
+.msg.ok{color:var(--g7)}.msg.er{color:var(--r)}
+@media(max-width:600px){.card{padding:14px}.seg button{padding:9px 16px}.pr{width:92px}th,td{padding:7px 8px}.top h1{font-size:19px}.papel{margin-left:0}}
+
+/* ---- visual da proposta: tela compacta com tabela verde e quadriculada ---- */
+:root{--bd:#d3dded;--sunk:#eef3f9}
+main{gap:12px}
+.scr{background:#fff;border:1px solid var(--in);border-radius:12px;overflow:hidden;box-shadow:0 8px 16px rgba(23,37,60,.06),0 32px 64px -16px rgba(23,37,60,.18)}
+.sb{background:var(--card);border-bottom:1px solid var(--bd);padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sb .sp{flex:1}
+.pl{border:0;border-radius:99px;padding:8px 22px;font-weight:600;font-size:15px;background:none;color:var(--mut)}
+.pl.on{background:var(--g6);color:#fff}
+.dsel{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink)}
+.dsel select{height:44px;border:1px solid var(--in);border-radius:10px;background:#fff;padding:0 12px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);min-width:230px}
+.dia{border:0;border-radius:8px;padding:7px 11px;font-size:13px;color:var(--mut);background:var(--sunk);line-height:1.2;text-align:center}
+.dia small{display:block;font-size:11px;opacity:.85}
+.dia.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 0 0 2px var(--gb)}
+.dia .st{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:#b9c4d2}
+.dia .st.lib{background:var(--g6)}.dia .st.ras{background:#e0a100}
+.ban{padding:11px 14px;font-weight:600;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:0;width:100%;text-align:left;font-family:inherit}
+.ban.ok{background:#e1f4e8;color:var(--g7)}.ban.pr{background:#e8eef8;color:#27456b}.ban.ed{background:#fff4d6;color:#7a5200}.ban.am{background:var(--yl);color:var(--y)}
+.ban.tl{background:#fff;font-weight:500;color:var(--mut);border-bottom:1px solid var(--bd)}
+button.ban{cursor:pointer}
+button.ban.sel{box-shadow:inset 0 0 0 3px var(--gb)}
+.ban .sp{flex:1}
+.btn.big{height:36px;font-size:14px}
+.scr .msg{padding:6px 14px 0}
+table.g{border-collapse:collapse;width:100%;table-layout:auto;font-size:15px}
+table.g th{background:var(--g6);color:#fff;border:1px solid var(--g7);height:38px;text-align:center;font-size:12px;letter-spacing:.04em;padding:0 10px}
+table.g td{border:1px solid var(--bd);height:42px;text-align:center;padding:0 10px}
+table.g td.cod{color:var(--mut);font-weight:700;width:72px;background:var(--sunk)}
+table.g td.pn{text-align:left;padding-left:12px;font-weight:700;background:var(--sunk)}
+table.g td.un{color:var(--mut);width:64px}
+table.g tr.z td.cod,table.g tr.z td.pn{background:#e9f0f8}
+table.g td.pv{font-weight:700;font-size:16px}
+table.g .pr{width:112px;height:34px;border:2px solid rgba(22,155,79,.6);background:#eff9f1;border-radius:4px;font-weight:700;text-align:center;padding:0 6px}
+table.g .pr:focus{border-color:var(--gb);box-shadow:0 0 0 3px rgba(22,155,79,.3)}
+table.g td.ant{color:var(--mut)}
+.tw{overflow-x:auto}
+@media(max-width:600px){.pl{padding:8px 16px}table.g td,table.g th{padding:0 5px}table.g td.cod{width:44px}table.g .pr{width:92px}}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+#login form{width:min(380px,100%);padding:32px 28px;text-align:center;animation:sobe .22s ease-out}
+@keyframes sobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#login .logo{width:160px}
+.fin{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--g7);font-weight:600;margin-top:4px}
+#login h1{font-size:28px;font-weight:500;line-height:1.18;margin:6px 0 20px}
+#login label{text-align:left}
+.campo{position:relative;margin-bottom:14px}
+.campo .inp{background:var(--card);padding-right:46px}
+.olho{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;padding:4px;line-height:0}
+.erro{color:var(--r);font-size:13px;min-height:18px;text-align:left}
+#login .btn{width:100%;margin-top:8px}
+.lbl{display:block;font-size:13px;font-weight:500;margin-bottom:6px;text-align:left}
+.inp{width:100%;height:48px;border:1px solid var(--in);border-radius:10px;background:var(--card);padding:0 14px;font:inherit;font-size:16px}
+.inp:focus{border-color:var(--gb);outline:0;box-shadow:0 0 0 2px var(--card),0 0 0 4px rgba(22,155,79,.55)}
+#login form.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 16px rgba(23,37,60,.06),0 32px 64px -16px rgba(23,37,60,.22)}
+#login .logo{display:inline-block}
+.hb{margin-left:8px;background:none;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.hb:hover{background:rgba(255,255,255,.15)}
+.us table{width:100%;border-collapse:collapse;font-size:14px}.us th,.us td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.us .f{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.us .f .inp{height:40px;width:auto;flex:1 1 150px}
+.us select.inp{flex:0 1 150px}
+</style>
+</head>
+<body>
+<section id="login">
+  <form class="card" id="flogin" autocomplete="off">
+    <span class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="170.0 196.0 718.0 578.0" role="img" aria-label="Takaara Hortifruti">
+
+<defs><radialGradient id="g0" gradientUnits="userSpaceOnUse" cx="508.2" cy="284.4" r="302.8">
+<stop offset="0" stop-color="#F0362B"/><stop offset="0.28" stop-color="#D52A20"/><stop offset="0.62" stop-color="#A31E15"/><stop offset="1" stop-color="#8C1A12"/></radialGradient></defs>
+<circle cx="529" cy="409" r="173" fill="url(#g0)"/>
+<path d="M314.09,478.36C315.35,478.15 317.61,477.76 319.12,477.49C320.64,477.22 322.29,477.00 322.79,477.00C323.30,477.00 324.85,476.77 326.25,476.50C327.65,476.23 329.67,476.00 330.75,476.00C331.83,476.00 333.85,475.77 335.25,475.50C336.65,475.23 338.22,475.00 338.75,475.00C339.28,475.00 340.85,474.77 342.25,474.50C343.65,474.23 345.71,474.00 346.83,474.00C347.96,473.99 349.66,473.82 350.62,473.62C351.59,473.42 353.30,473.13 354.43,472.99C362.44,472.00 368.15,467.84 379.01,455.12C382.71,450.79 401.90,431.58 404.12,429.99C404.95,429.40 407.88,426.71 410.62,424.00C413.38,421.29 416.30,418.59 417.12,417.99C417.95,417.39 419.52,416.05 420.62,415.00C421.73,413.95 423.30,412.60 424.12,412.00C424.95,411.39 426.30,410.27 427.12,409.50C427.95,408.73 429.30,407.61 430.12,407.00C430.95,406.40 432.24,405.32 433.00,404.62C433.76,403.91 435.16,402.73 436.12,402.00C437.09,401.28 438.21,400.37 438.62,399.99C439.04,399.62 441.06,398.05 443.12,396.50C445.19,394.95 447.21,393.38 447.62,393.00C448.74,391.98 453.34,388.53 455.62,387.01C456.73,386.27 458.30,385.14 459.12,384.50C461.01,383.02 483.43,368.07 486.12,366.49C489.12,364.73 491.95,363.04 493.62,361.99C494.45,361.48 496.59,360.30 498.38,359.36C500.16,358.43 502.12,357.33 502.73,356.92C504.27,355.87 523.21,346.41 525.57,345.50C526.65,345.09 528.50,344.31 529.70,343.77C532.16,342.66 535.95,341.03 540.38,339.20C546.95,336.48 569.49,329.16 576.25,327.54C587.83,324.78 590.45,324.22 592.68,324.00C593.89,323.89 595.83,323.62 597.00,323.40C598.17,323.19 600.53,322.78 602.25,322.50C603.97,322.21 606.61,321.76 608.12,321.49C609.64,321.22 611.27,321.00 611.75,321.00C612.23,321.00 613.86,320.78 615.38,320.51C616.89,320.24 619.53,319.79 621.25,319.50C622.97,319.21 625.61,318.76 627.12,318.49C628.64,318.22 630.33,318.00 630.88,318.00C631.42,317.99 632.89,317.78 634.12,317.53C635.36,317.27 636.90,316.98 637.54,316.89C641.99,316.26 640.05,313.04 634.73,312.23C633.71,312.07 631.71,311.73 630.29,311.47C628.86,311.21 627.04,311.00 626.24,311.00C625.44,311.00 623.65,310.77 622.25,310.50C620.58,310.17 618.70,310.00 616.75,310.00C614.80,310.00 612.92,309.83 611.25,309.50C609.02,309.06 607.70,309.00 600.25,309.00C592.80,309.00 591.48,308.94 589.25,308.50C586.80,308.02 585.70,308.00 557.00,308.00C528.30,308.00 527.20,308.02 524.75,308.50C522.56,308.93 521.20,309.00 514.75,309.00C508.30,309.00 506.94,309.07 504.75,309.50C503.08,309.83 501.20,310.00 499.25,310.00C497.30,310.00 495.42,310.17 493.75,310.50C491.95,310.85 490.20,311.00 487.75,311.00C485.30,311.00 483.55,311.15 481.75,311.50C480.26,311.79 478.20,312.00 476.75,312.00C475.30,312.00 473.24,312.21 471.75,312.50C470.35,312.77 468.55,313.00 467.75,313.00C466.95,313.00 465.15,313.23 463.75,313.50C462.35,313.77 460.55,314.00 459.75,314.00C458.95,314.00 457.15,314.23 455.75,314.50C454.35,314.77 452.78,315.00 452.25,315.00C451.72,315.00 450.15,315.23 448.75,315.50C447.35,315.77 445.78,316.00 445.25,316.00C444.72,316.00 443.15,316.23 441.75,316.50C440.35,316.77 438.80,317.00 438.29,317.00C437.79,317.00 435.01,317.44 432.12,317.99C429.24,318.54 425.47,319.22 423.75,319.50C422.03,319.79 418.15,320.47 415.12,321.02C412.10,321.57 408.33,322.25 406.75,322.54C404.08,323.01 400.91,323.70 391.38,325.89C389.31,326.36 385.60,327.14 383.13,327.63C380.66,328.11 377.79,328.78 376.74,329.11C375.69,329.44 373.89,329.84 372.73,330.00C370.57,330.30 353.76,334.40 351.75,335.12C351.13,335.35 348.82,335.97 346.62,336.52C344.43,337.06 341.78,337.78 340.75,338.12C339.72,338.46 338.14,338.91 337.25,339.11C336.36,339.32 334.95,339.72 334.12,340.00C333.30,340.29 330.60,341.03 328.12,341.64C319.76,343.72 314.74,347.16 317.92,348.64C319.02,349.16 332.36,349.06 335.15,348.52C336.73,348.21 338.79,348.00 340.26,348.00C341.70,348.00 343.76,347.79 345.25,347.50C346.92,347.17 348.80,347.00 350.75,347.00C352.70,347.00 354.58,346.83 356.25,346.50C357.92,346.17 359.80,346.00 361.75,346.00C363.70,346.00 365.58,345.83 367.25,345.50C368.65,345.22 370.45,345.00 371.25,345.00C372.05,345.00 373.85,344.77 375.25,344.50C377.46,344.06 378.80,344.00 385.75,344.00C392.70,344.00 394.04,343.94 396.25,343.50C399.18,342.92 442.57,342.71 444.56,343.26C447.18,343.99 446.70,345.41 442.70,348.67C441.05,350.02 438.98,351.72 438.10,352.45C437.22,353.17 433.94,355.69 430.81,358.04C427.68,360.38 424.79,362.62 424.38,363.00C423.96,363.38 421.95,364.95 419.90,366.50C417.85,368.04 415.47,369.88 414.61,370.59C412.15,372.62 409.78,374.51 407.88,375.97C406.92,376.71 405.28,378.13 404.25,379.12C403.22,380.10 401.70,381.40 400.88,382.00C400.05,382.59 398.08,384.34 396.50,385.88C394.92,387.42 392.84,389.28 391.88,390.01C390.91,390.75 386.07,395.31 381.12,400.15C376.18,404.99 370.94,409.96 369.50,411.20C365.94,414.25 338.03,442.31 336.99,443.88C336.54,444.56 333.00,448.33 329.12,452.25C325.25,456.17 321.59,460.05 320.99,460.88C320.39,461.70 319.05,463.27 318.00,464.38C316.96,465.48 315.78,466.82 315.37,467.38C314.97,467.93 313.90,469.27 312.98,470.38C307.50,476.96 307.84,479.42 314.09,478.36Z" fill="#fff" stroke="#413E8B" stroke-width="2.60" stroke-linejoin="round"/>
+<path d="M222.4 695 235.16 631.47H210L213.74 613.1H287.1L283.36 631.47H258.32L245.57 695ZM275.03 695 327.57 613.1H350.38L370.15 695H347.1L332.48 624.1H341.61L299.49 695ZM297.96 679.09 307.32 662.01H347.34L349.91 679.09ZM406.75 677.22 410.15 650.77 451.8 613.1H479.06L436.36 651.24L420.91 664.46ZM382.3 695 398.68 613.1H421.5L405.12 695ZM438.58 695 416.93 661.19 433.78 645.63 464.44 695ZM465.94 695 518.47 613.1H541.29L561.06 695H538.01L523.38 624.1H532.51L490.39 695ZM488.87 679.09 498.23 662.01H538.24L540.82 679.09ZM563.38 695 615.91 613.1H638.73L658.5 695H635.45L620.83 624.1H629.95L587.83 695ZM586.31 679.09 595.67 662.01H635.68L638.26 679.09ZM670.65 695 687.03 613.1H722.01Q737.81 613.1 746.41 620Q755 626.91 755 639.19Q755 649.49 750.03 657.15Q745.06 664.81 735.93 669.03Q726.81 673.24 714.41 673.24H687.85L700.13 663.29L693.81 695ZM722.01 695 705.28 665.16H729.26L746.23 695ZM699.55 665.98 691.47 655.34H715.46Q723.18 655.34 727.39 651.71Q731.6 648.08 731.6 641.41Q731.6 636.27 728.21 633.81Q724.82 631.35 718.73 631.35H696.39L708.79 620.35ZM752.88 695 805.41 613.1H828.23L848 695H824.95L810.33 624.1H819.45L777.33 695ZM775.81 679.09 785.17 662.01H825.19L827.76 679.09Z" fill="#413E8B"/>
+<path d="M226.69 709.8H229.29L225.65 728H223.05ZM212.6 728H210L213.64 709.8H216.24ZM224.92 719.89H214L214.45 717.63H225.37ZM258.31 728.21Q255.61 728.21 253.68 727.25Q251.76 726.28 250.76 724.56Q249.76 722.83 249.76 720.54Q249.76 718.28 250.54 716.29Q251.32 714.3 252.77 712.79Q254.23 711.28 256.26 710.44Q258.29 709.59 260.81 709.59Q263.54 709.59 265.46 710.55Q267.39 711.52 268.39 713.25Q269.39 714.97 269.39 717.26Q269.39 719.52 268.61 721.51Q267.83 723.5 266.37 725.01Q264.92 726.52 262.88 727.36Q260.83 728.21 258.31 728.21ZM258.55 725.89Q260.42 725.89 261.95 725.23Q263.49 724.57 264.55 723.38Q265.62 722.2 266.19 720.67Q266.76 719.13 266.76 717.42Q266.76 715.78 266.06 714.54Q265.36 713.31 263.98 712.61Q262.6 711.91 260.6 711.91Q258.7 711.91 257.18 712.57Q255.66 713.23 254.58 714.41Q253.5 715.6 252.93 717.13Q252.36 718.67 252.36 720.38Q252.36 722.02 253.07 723.25Q253.79 724.49 255.15 725.19Q256.52 725.89 258.55 725.89ZM289.83 728 293.47 709.8H300.25Q303.45 709.8 305.21 711.2Q306.96 712.61 306.96 715.13Q306.96 717.42 305.94 719.06Q304.91 720.69 302.98 721.57Q301.06 722.44 298.41 722.44H292.45L293.78 721.24L292.45 728ZM302.07 728 298.33 721.4H301.11L304.83 728ZM293.73 721.53 292.84 720.23H298.49Q301.27 720.23 302.81 718.99Q304.36 717.76 304.36 715.36Q304.36 713.73 303.24 712.89Q302.13 712.06 300.02 712.06H294.56L295.89 710.74ZM330.78 728 333.95 712.06H327.74L328.18 709.8H343.24L342.77 712.06H336.55L333.36 728ZM360.87 728 364.51 709.8H367.11L363.47 728ZM391.66 718.41H401.02L400.57 720.64H391.19ZM389.97 728H387.37L391.01 709.8H403.85L403.41 712.06H393.14ZM422.31 728 425.95 709.8H432.74Q435.94 709.8 437.69 711.2Q439.45 712.61 439.45 715.13Q439.45 717.42 438.42 719.06Q437.39 720.69 435.47 721.57Q433.55 722.44 430.89 722.44H424.94L426.27 721.24L424.94 728ZM434.56 728 430.82 721.4H433.6L437.32 728ZM426.21 721.53 425.33 720.23H430.97Q433.75 720.23 435.3 718.99Q436.85 717.76 436.85 715.36Q436.85 713.73 435.73 712.89Q434.61 712.06 432.51 712.06H427.05L428.37 710.74ZM467.4 728.21Q464.91 728.21 463.25 727.22Q461.6 726.23 460.95 724.42Q460.3 722.62 460.8 720.15L462.85 709.8H465.43L463.37 720.12Q462.8 722.98 463.94 724.44Q465.09 725.89 467.66 725.89Q470.08 725.89 471.56 724.5Q473.04 723.11 473.62 720.1L475.7 709.8H478.22L476.14 720.28Q475.33 724.26 473.15 726.23Q470.96 728.21 467.4 728.21ZM501.67 728 504.85 712.06H498.63L499.07 709.8H514.13L513.66 712.06H507.45L504.25 728ZM531.76 728 535.4 709.8H538L534.36 728Z" fill="#2BD900"/>
+</svg>
+</span>
+    <div class="fin">Tabela de preços</div>
+    <h1>Acesso restrito</h1>
+    <label class="lbl" for="usr">E-mail</label>
+    <div class="campo"><input class="inp" id="usr" type="email" placeholder="Digite o e-mail" autocomplete="username"></div>
+    <label class="lbl" for="pwd">Senha</label>
+    <div class="campo">
+      <input class="inp" id="pwd" type="password" placeholder="Digite a senha" autocomplete="current-password">
+      <button type="button" class="olho" id="olho" aria-label="Mostrar senha"><svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line class="risco" x1="3" y1="3" x2="21" y2="21" style="display:none"/></svg></button>
+    </div>
+    <div class="erro" id="erro"></div>
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+</section>
+<div id="appw" style="display:none">
+<header class="top"><div class="in">
+  <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="170.0 196.0 718.0 578.0" role="img" aria-label="Takaara Hortifruti">
+
+<defs><radialGradient id="g" gradientUnits="userSpaceOnUse" cx="508.2" cy="284.4" r="302.8">
+<stop offset="0" stop-color="#F0362B"/><stop offset="0.28" stop-color="#D52A20"/><stop offset="0.62" stop-color="#A31E15"/><stop offset="1" stop-color="#8C1A12"/></radialGradient></defs>
+<circle cx="529" cy="409" r="173" fill="url(#g)"/>
+<path d="M314.09,478.36C315.35,478.15 317.61,477.76 319.12,477.49C320.64,477.22 322.29,477.00 322.79,477.00C323.30,477.00 324.85,476.77 326.25,476.50C327.65,476.23 329.67,476.00 330.75,476.00C331.83,476.00 333.85,475.77 335.25,475.50C336.65,475.23 338.22,475.00 338.75,475.00C339.28,475.00 340.85,474.77 342.25,474.50C343.65,474.23 345.71,474.00 346.83,474.00C347.96,473.99 349.66,473.82 350.62,473.62C351.59,473.42 353.30,473.13 354.43,472.99C362.44,472.00 368.15,467.84 379.01,455.12C382.71,450.79 401.90,431.58 404.12,429.99C404.95,429.40 407.88,426.71 410.62,424.00C413.38,421.29 416.30,418.59 417.12,417.99C417.95,417.39 419.52,416.05 420.62,415.00C421.73,413.95 423.30,412.60 424.12,412.00C424.95,411.39 426.30,410.27 427.12,409.50C427.95,408.73 429.30,407.61 430.12,407.00C430.95,406.40 432.24,405.32 433.00,404.62C433.76,403.91 435.16,402.73 436.12,402.00C437.09,401.28 438.21,400.37 438.62,399.99C439.04,399.62 441.06,398.05 443.12,396.50C445.19,394.95 447.21,393.38 447.62,393.00C448.74,391.98 453.34,388.53 455.62,387.01C456.73,386.27 458.30,385.14 459.12,384.50C461.01,383.02 483.43,368.07 486.12,366.49C489.12,364.73 491.95,363.04 493.62,361.99C494.45,361.48 496.59,360.30 498.38,359.36C500.16,358.43 502.12,357.33 502.73,356.92C504.27,355.87 523.21,346.41 525.57,345.50C526.65,345.09 528.50,344.31 529.70,343.77C532.16,342.66 535.95,341.03 540.38,339.20C546.95,336.48 569.49,329.16 576.25,327.54C587.83,324.78 590.45,324.22 592.68,324.00C593.89,323.89 595.83,323.62 597.00,323.40C598.17,323.19 600.53,322.78 602.25,322.50C603.97,322.21 606.61,321.76 608.12,321.49C609.64,321.22 611.27,321.00 611.75,321.00C612.23,321.00 613.86,320.78 615.38,320.51C616.89,320.24 619.53,319.79 621.25,319.50C622.97,319.21 625.61,318.76 627.12,318.49C628.64,318.22 630.33,318.00 630.88,318.00C631.42,317.99 632.89,317.78 634.12,317.53C635.36,317.27 636.90,316.98 637.54,316.89C641.99,316.26 640.05,313.04 634.73,312.23C633.71,312.07 631.71,311.73 630.29,311.47C628.86,311.21 627.04,311.00 626.24,311.00C625.44,311.00 623.65,310.77 622.25,310.50C620.58,310.17 618.70,310.00 616.75,310.00C614.80,310.00 612.92,309.83 611.25,309.50C609.02,309.06 607.70,309.00 600.25,309.00C592.80,309.00 591.48,308.94 589.25,308.50C586.80,308.02 585.70,308.00 557.00,308.00C528.30,308.00 527.20,308.02 524.75,308.50C522.56,308.93 521.20,309.00 514.75,309.00C508.30,309.00 506.94,309.07 504.75,309.50C503.08,309.83 501.20,310.00 499.25,310.00C497.30,310.00 495.42,310.17 493.75,310.50C491.95,310.85 490.20,311.00 487.75,311.00C485.30,311.00 483.55,311.15 481.75,311.50C480.26,311.79 478.20,312.00 476.75,312.00C475.30,312.00 473.24,312.21 471.75,312.50C470.35,312.77 468.55,313.00 467.75,313.00C466.95,313.00 465.15,313.23 463.75,313.50C462.35,313.77 460.55,314.00 459.75,314.00C458.95,314.00 457.15,314.23 455.75,314.50C454.35,314.77 452.78,315.00 452.25,315.00C451.72,315.00 450.15,315.23 448.75,315.50C447.35,315.77 445.78,316.00 445.25,316.00C444.72,316.00 443.15,316.23 441.75,316.50C440.35,316.77 438.80,317.00 438.29,317.00C437.79,317.00 435.01,317.44 432.12,317.99C429.24,318.54 425.47,319.22 423.75,319.50C422.03,319.79 418.15,320.47 415.12,321.02C412.10,321.57 408.33,322.25 406.75,322.54C404.08,323.01 400.91,323.70 391.38,325.89C389.31,326.36 385.60,327.14 383.13,327.63C380.66,328.11 377.79,328.78 376.74,329.11C375.69,329.44 373.89,329.84 372.73,330.00C370.57,330.30 353.76,334.40 351.75,335.12C351.13,335.35 348.82,335.97 346.62,336.52C344.43,337.06 341.78,337.78 340.75,338.12C339.72,338.46 338.14,338.91 337.25,339.11C336.36,339.32 334.95,339.72 334.12,340.00C333.30,340.29 330.60,341.03 328.12,341.64C319.76,343.72 314.74,347.16 317.92,348.64C319.02,349.16 332.36,349.06 335.15,348.52C336.73,348.21 338.79,348.00 340.26,348.00C341.70,348.00 343.76,347.79 345.25,347.50C346.92,347.17 348.80,347.00 350.75,347.00C352.70,347.00 354.58,346.83 356.25,346.50C357.92,346.17 359.80,346.00 361.75,346.00C363.70,346.00 365.58,345.83 367.25,345.50C368.65,345.22 370.45,345.00 371.25,345.00C372.05,345.00 373.85,344.77 375.25,344.50C377.46,344.06 378.80,344.00 385.75,344.00C392.70,344.00 394.04,343.94 396.25,343.50C399.18,342.92 442.57,342.71 444.56,343.26C447.18,343.99 446.70,345.41 442.70,348.67C441.05,350.02 438.98,351.72 438.10,352.45C437.22,353.17 433.94,355.69 430.81,358.04C427.68,360.38 424.79,362.62 424.38,363.00C423.96,363.38 421.95,364.95 419.90,366.50C417.85,368.04 415.47,369.88 414.61,370.59C412.15,372.62 409.78,374.51 407.88,375.97C406.92,376.71 405.28,378.13 404.25,379.12C403.22,380.10 401.70,381.40 400.88,382.00C400.05,382.59 398.08,384.34 396.50,385.88C394.92,387.42 392.84,389.28 391.88,390.01C390.91,390.75 386.07,395.31 381.12,400.15C376.18,404.99 370.94,409.96 369.50,411.20C365.94,414.25 338.03,442.31 336.99,443.88C336.54,444.56 333.00,448.33 329.12,452.25C325.25,456.17 321.59,460.05 320.99,460.88C320.39,461.70 319.05,463.27 318.00,464.38C316.96,465.48 315.78,466.82 315.37,467.38C314.97,467.93 313.90,469.27 312.98,470.38C307.50,476.96 307.84,479.42 314.09,478.36Z" fill="#fff" stroke="#413E8B" stroke-width="2.60" stroke-linejoin="round"/>
+<path d="M222.4 695 235.16 631.47H210L213.74 613.1H287.1L283.36 631.47H258.32L245.57 695ZM275.03 695 327.57 613.1H350.38L370.15 695H347.1L332.48 624.1H341.61L299.49 695ZM297.96 679.09 307.32 662.01H347.34L349.91 679.09ZM406.75 677.22 410.15 650.77 451.8 613.1H479.06L436.36 651.24L420.91 664.46ZM382.3 695 398.68 613.1H421.5L405.12 695ZM438.58 695 416.93 661.19 433.78 645.63 464.44 695ZM465.94 695 518.47 613.1H541.29L561.06 695H538.01L523.38 624.1H532.51L490.39 695ZM488.87 679.09 498.23 662.01H538.24L540.82 679.09ZM563.38 695 615.91 613.1H638.73L658.5 695H635.45L620.83 624.1H629.95L587.83 695ZM586.31 679.09 595.67 662.01H635.68L638.26 679.09ZM670.65 695 687.03 613.1H722.01Q737.81 613.1 746.41 620Q755 626.91 755 639.19Q755 649.49 750.03 657.15Q745.06 664.81 735.93 669.03Q726.81 673.24 714.41 673.24H687.85L700.13 663.29L693.81 695ZM722.01 695 705.28 665.16H729.26L746.23 695ZM699.55 665.98 691.47 655.34H715.46Q723.18 655.34 727.39 651.71Q731.6 648.08 731.6 641.41Q731.6 636.27 728.21 633.81Q724.82 631.35 718.73 631.35H696.39L708.79 620.35ZM752.88 695 805.41 613.1H828.23L848 695H824.95L810.33 624.1H819.45L777.33 695ZM775.81 679.09 785.17 662.01H825.19L827.76 679.09Z" fill="#413E8B"/>
+<path d="M226.69 709.8H229.29L225.65 728H223.05ZM212.6 728H210L213.64 709.8H216.24ZM224.92 719.89H214L214.45 717.63H225.37ZM258.31 728.21Q255.61 728.21 253.68 727.25Q251.76 726.28 250.76 724.56Q249.76 722.83 249.76 720.54Q249.76 718.28 250.54 716.29Q251.32 714.3 252.77 712.79Q254.23 711.28 256.26 710.44Q258.29 709.59 260.81 709.59Q263.54 709.59 265.46 710.55Q267.39 711.52 268.39 713.25Q269.39 714.97 269.39 717.26Q269.39 719.52 268.61 721.51Q267.83 723.5 266.37 725.01Q264.92 726.52 262.88 727.36Q260.83 728.21 258.31 728.21ZM258.55 725.89Q260.42 725.89 261.95 725.23Q263.49 724.57 264.55 723.38Q265.62 722.2 266.19 720.67Q266.76 719.13 266.76 717.42Q266.76 715.78 266.06 714.54Q265.36 713.31 263.98 712.61Q262.6 711.91 260.6 711.91Q258.7 711.91 257.18 712.57Q255.66 713.23 254.58 714.41Q253.5 715.6 252.93 717.13Q252.36 718.67 252.36 720.38Q252.36 722.02 253.07 723.25Q253.79 724.49 255.15 725.19Q256.52 725.89 258.55 725.89ZM289.83 728 293.47 709.8H300.25Q303.45 709.8 305.21 711.2Q306.96 712.61 306.96 715.13Q306.96 717.42 305.94 719.06Q304.91 720.69 302.98 721.57Q301.06 722.44 298.41 722.44H292.45L293.78 721.24L292.45 728ZM302.07 728 298.33 721.4H301.11L304.83 728ZM293.73 721.53 292.84 720.23H298.49Q301.27 720.23 302.81 718.99Q304.36 717.76 304.36 715.36Q304.36 713.73 303.24 712.89Q302.13 712.06 300.02 712.06H294.56L295.89 710.74ZM330.78 728 333.95 712.06H327.74L328.18 709.8H343.24L342.77 712.06H336.55L333.36 728ZM360.87 728 364.51 709.8H367.11L363.47 728ZM391.66 718.41H401.02L400.57 720.64H391.19ZM389.97 728H387.37L391.01 709.8H403.85L403.41 712.06H393.14ZM422.31 728 425.95 709.8H432.74Q435.94 709.8 437.69 711.2Q439.45 712.61 439.45 715.13Q439.45 717.42 438.42 719.06Q437.39 720.69 435.47 721.57Q433.55 722.44 430.89 722.44H424.94L426.27 721.24L424.94 728ZM434.56 728 430.82 721.4H433.6L437.32 728ZM426.21 721.53 425.33 720.23H430.97Q433.75 720.23 435.3 718.99Q436.85 717.76 436.85 715.36Q436.85 713.73 435.73 712.89Q434.61 712.06 432.51 712.06H427.05L428.37 710.74ZM467.4 728.21Q464.91 728.21 463.25 727.22Q461.6 726.23 460.95 724.42Q460.3 722.62 460.8 720.15L462.85 709.8H465.43L463.37 720.12Q462.8 722.98 463.94 724.44Q465.09 725.89 467.66 725.89Q470.08 725.89 471.56 724.5Q473.04 723.11 473.62 720.1L475.7 709.8H478.22L476.14 720.28Q475.33 724.26 473.15 726.23Q470.96 728.21 467.4 728.21ZM501.67 728 504.85 712.06H498.63L499.07 709.8H514.13L513.66 712.06H507.45L504.25 728ZM531.76 728 535.4 709.8H538L534.36 728Z" fill="#2BD900"/>
+</svg>
+</div>
+  <div><h1>Tabela de Preços</h1><p>União Distribuidora | Takaara</p></div>
+  <span class="papel" id="papel" hidden></span><button class="hb" id="bUsu" hidden>Usuários</button><button class="hb" id="bSair">Sair</button>
+</div></header>
+<main id="app"><div class="card"><div class="vazio">Carregando a tabela…</div></div></main>
+<section id="usu" class="us" style="max-width:1000px;margin:0 auto;padding:0 16px 48px" hidden></section>
+<dialog id="dlg"><h3 id="dT"></h3><p id="dP" style="margin:0;color:var(--mut)"></p><div class="acts" id="dA"></div></dialog>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>n==null?'':Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const toNum=s=>{s=String(s).trim().replace(/[R$\s]/g,'');if(!s)return null;s=s.includes(',')?s.replace(/\./g,'').replace(',','.'):s;const n=Number(s);return isFinite(n)&&n>=0?Math.round(n*100)/100:NaN};
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fromIso=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=fromIso(s);d.setDate(d.getDate()+n);return iso(d)};
+const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],DC=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const dm=s=>{const d=fromIso(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1)};
+const VALE={1:'Segunda e terça',3:'Quarta e quinta',5:'Sexta e sábado'};
+/* regra de validade: tabela de segunda vale seg e ter; quarta vale qua e qui; sexta vale sex e sáb; domingo mostra a de segunda */
+function validaHoje(hoje){const w=fromIso(hoje).getDay();return addD(hoje,{0:1,1:0,2:-1,3:0,4:-1,5:0,6:-1}[w])}
+function proximaDe(t){const w=fromIso(t).getDay();return addD(t,w===1?2:w===3?2:3)}
+function anteriorDe(t){const w=fromIso(t).getDay();return addD(t,w===1?-3:-2)}
+function datasEdicao(hoje){const v=validaHoje(hoje),out=[];for(let i=-9;i<=16;i++){const s=addD(hoje,i),w=fromIso(s).getDay();if(w===1||w===3||w===5)out.push(s)}return out}
+let ME={edit:false,id:null,nome:'',admin:false};
+let PRODS=[],LIB={},RAS={},NOMES={};
+let tipo='custo',sel=null,vis='v',soAlt=false,painelProd=false,msg={t:'',k:''};
+const hoje=()=>iso(new Date());
+const get=(src,d,t,c)=>{const o=src[d];return o&&o[t]&&o[t][c]!=null?o[t][c]:null};
+const base=d=>RAS[d]||LIB[d]||{custo:{},ceasa:{}};
+const qtd=(o)=>o?Object.keys(o.custo||{}).length+Object.keys(o.ceasa||{}).length:0;
+
+/* ---------- gravação (Supabase) ---------- */
+const sb=supabase.createClient('https://ejczzkbpbwiujccksjmw.supabase.co','sb_publishable_Ab8PMUR_wJCBJGVbh7gf9A_iG7D04LB');
+async function pagina(q){let out=[],i=0;for(;;){const {data,error}=await q().range(i,i+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break;i+=1000}return out}
+async function carrega(){
+  const pr=await pagina(()=>sb.from('tp_produtos').select('cod,nome,un,ordem').order('ordem').order('cod'));
+  const li=await pagina(()=>sb.from('tp_liberadas').select('data,liberada_em,liberada_por,liberada_nome').order('data'));
+  const corte=addD(hoje(),-60);
+  const pc=await pagina(()=>sb.from('tp_precos').select('data,tipo,cod,preco').gte('data',corte).order('data').order('tipo').order('cod'));
+  PRODS=pr.map(x=>({c:x.cod,n:x.nome,u:x.un||''}));
+  const PR={};pc.forEach(x=>{const o=PR[x.data]||(PR[x.data]={custo:{},ceasa:{}});o[x.tipo][x.cod]=Number(x.preco)});
+  RAS={};if(ME.edit)Object.keys(PR).forEach(d=>RAS[d]={custo:PR[d].custo,ceasa:PR[d].ceasa,upd:0});
+  LIB={};li.forEach(x=>{const p=PR[x.data]||{custo:{},ceasa:{}};LIB[x.data]={custo:p.custo,ceasa:p.ceasa,por:x.liberada_por||'',em:new Date(x.liberada_em).getTime()};if(x.liberada_por&&x.liberada_nome)NOMES[x.liberada_por]=x.liberada_nome});
+}
+const falha=(e,t)=>{setMsg(t+(e&&e.message?' ('+e.message+')':''),'er')};
+async function gravaPreco(d,t,c,v){
+  const cur=JSON.parse(JSON.stringify(RAS[d]||LIB[d]||{custo:{},ceasa:{}}));cur.custo=cur.custo||{};cur.ceasa=cur.ceasa||{};
+  const antes=cur[t][c];
+  if(v==null)delete cur[t][c];else cur[t][c]=v;
+  const reg={custo:cur.custo,ceasa:cur.ceasa,upd:Date.now()};
+  RAS[d]=reg;if(LIB[d])LIB[d]={...LIB[d],custo:cur.custo,ceasa:cur.ceasa};
+  const r=v==null?await sb.from('tp_precos').delete().eq('data',d).eq('tipo',t).eq('cod',+c)
+    :await sb.from('tp_precos').upsert({data:d,tipo:t,cod:+c,preco:v,atualizado_em:new Date().toISOString()},{onConflict:'data,tipo,cod'});
+  if(r.error){if(antes==null)delete reg[t][c];else reg[t][c]=antes;if(LIB[d])LIB[d]={...LIB[d],custo:reg.custo,ceasa:reg.ceasa};falha(r.error,'Não consegui salvar.');render(true);return}
+  setMsg('Salvo.','ok')
+}
+async function liberar(d){
+  const r=RAS[d]||LIB[d];if(!r||!qtd(r)){setMsg('Digite ao menos um preço antes de liberar.','er');render(true);return}
+  const q=await sb.from('tp_liberadas').upsert({data:d,liberada_em:new Date().toISOString(),liberada_por:ME.id,liberada_nome:ME.nome},{onConflict:'data'});
+  if(q.error)falha(q.error,'Não consegui liberar.');else{LIB[d]={custo:r.custo||{},ceasa:r.ceasa||{},por:ME.id,em:Date.now()};NOMES[ME.id]=ME.nome;setMsg('Tabela liberada para os vendedores.','ok')}
+  render(true)
+}
+async function recolher(d){
+  const q=await sb.from('tp_liberadas').delete().eq('data',d);
+  if(q.error)falha(q.error,'Não consegui recolher.');else{delete LIB[d];setMsg('Liberação recolhida. Os vendedores deixaram de ver esta tabela.','ok')}
+  render(true)
+}
+async function copiaAnterior(d){
+  const p=base(anteriorDe(d)),cur=JSON.parse(JSON.stringify(RAS[d]||LIB[d]||{custo:{},ceasa:{}}));cur.custo=cur.custo||{};cur.ceasa=cur.ceasa||{};
+  const rows=[];['custo','ceasa'].forEach(t=>Object.keys(p[t]||{}).forEach(c=>{if(cur[t][c]==null){cur[t][c]=p[t][c];rows.push({data:d,tipo:t,cod:+c,preco:p[t][c]})}}));
+  if(!rows.length){setMsg('Não há preços para copiar: a tabela anterior está vazia ou esta já tem todos.','er');render(true);return}
+  const q=await sb.from('tp_precos').upsert(rows,{onConflict:'data,tipo,cod'});
+  if(q.error){falha(q.error,'Não consegui copiar.');render(true);return}
+  RAS[d]={custo:cur.custo,ceasa:cur.ceasa,upd:Date.now()};if(LIB[d])LIB[d]={...LIB[d],custo:cur.custo,ceasa:cur.ceasa};
+  setMsg(rows.length+' preços copiados da tabela anterior. Ajuste só o que mudou.','ok');render(true)
+}
+async function salvaProds(arr){
+  const ant=PRODS;PRODS=arr;
+  const rows=arr.map((p,i)=>({cod:+p.c,nome:p.n,un:p.u||'',ordem:i+1}));
+  let e=null;
+  if(rows.length){const q=await sb.from('tp_produtos').upsert(rows,{onConflict:'cod'});e=q.error}
+  if(!e){const fora=ant.map(p=>+p.c).filter(c=>!rows.some(r=>r.cod===c));if(fora.length){const q=await sb.from('tp_produtos').delete().in('cod',fora);e=q.error}}
+  if(e){PRODS=ant;falha(e,'Não consegui salvar a lista de produtos.')}else setMsg('Lista de produtos salva.','ok');
+  render(true)
+}
+
+/* ---------- Excel ---------- */
+async function baixaExcel(datas,comVar){
+  if(!window.XLSX){setMsg('A biblioteca de Excel não carregou. Atualize a página.','er');render(true);return}
+  const wb=XLSX.utils.book_new();
+  datas.forEach(d=>['custo','ceasa'].forEach(t=>{
+    const rows=[[comVar?['Código','Produto','Un.','Preço','Anterior','Variação']:['Código','Produto','Un.','Preço']][0]];
+    PRODS.forEach(p=>{const v=get(ME.edit?{[d]:base(d)}:LIB,d,t,p.c);if(v==null)return;
+      if(comVar){const a=get({x:base(anteriorDe(d))},'x',t,p.c);rows.push([p.c,p.n,p.u||'',v,a,a==null?null:Math.round((v-a)*100)/100])}else rows.push([p.c,p.n,p.u||'',v])});
+    const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:8},{wch:30},{wch:6},{wch:11},{wch:11},{wch:11}];
+    XLSX.utils.book_append_sheet(wb,ws,(datas.length>1?DC[fromIso(d).getDay()]+' '+pad(fromIso(d).getDate())+'-'+pad(fromIso(d).getMonth()+1)+' ':'')+(t==='custo'?'Custo':'Ceasa'))}));
+  const d0=datas[0],nome='Tabela de Precos '+DC[fromIso(d0).getDay()]+' '+pad(fromIso(d0).getDate())+'-'+pad(fromIso(d0).getMonth()+1)+'-'+fromIso(d0).getFullYear()+'.xlsx';
+  const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);setMsg('Excel baixado: '+nome,'ok')}catch(e){setMsg('O download foi recusado.','er')}
+  render(true)
+}
+
+/* ---------- tela ---------- */
+function setMsg(t,k){msg={t,k}}
+function dlg(titulo,texto,botoes){return new Promise(res=>{$('#dT').textContent=titulo;$('#dP').textContent=texto;const a=$('#dA');a.innerHTML='';
+  botoes.forEach(b=>{const e=document.createElement('button');e.className='btn '+(b.c||'');e.textContent=b.t;e.onclick=()=>{$('#dlg').close();res(b.v)};a.appendChild(e)});
+  $('#dlg').onclose=()=>res(false);$('#dlg').showModal()})}
+let adiado=false;
+function render(force){
+  const ae=document.activeElement;
+  if(!force&&ae&&ae.classList&&(ae.classList.contains('pr')||ae.classList.contains('mini'))){adiado=true;return}
+  adiado=false;
+  const app=$('#app');
+    if(ME.edit){$('#papel').hidden=false;$('#papel').textContent='Edição';app.innerHTML=telaEditor()}
+  else{$('#papel').hidden=false;$('#papel').textContent='Consulta';app.innerHTML=telaVendedor()}
+  amarra()
+}
+const tipoBtn=()=>`<div class="seg" role="tablist" aria-label="Tabela"><button role="tab" data-tipo="custo" class="${tipo==='custo'?'on':''}">Custo</button><button role="tab" data-tipo="ceasa" class="${tipo==='ceasa'?'on':''}">Ceasa</button></div>`;
+const msgHtml=()=>`<div class="msg ${msg.k}" role="status">${esc(msg.t)}</div>`;
+function quem(l){if(!l||!l.por)return '';const n=NOMES[l.por];const h=new Date(l.em);return ' por '+(n||'um responsável')+', '+pad(h.getDate())+'/'+pad(h.getMonth()+1)+' às '+pad(h.getHours())+':'+pad(h.getMinutes())}
+
+const temUn=()=>PRODS.some(p=>p.u);
+const thead=(ed)=>`<tr><th>COD.</th><th>PRODUTO</th>${temUn()?'<th>UN.</th>':''}<th>PREÇO</th>${ed?'<th>ANTERIOR</th><th>VARIAÇÃO</th>':''}</tr>`;
+const pillsHtml=()=>`<button class="pl ${tipo==='custo'?'on':''}" data-tipo="custo">Custo</button><button class="pl ${tipo==='ceasa'?'on':''}" data-tipo="ceasa">Ceasa</button>`;
+function telaVendedor(){
+  const h=hoje(),V=validaHoje(h),N=proximaDe(V);
+  const opts=[];if(LIB[V])opts.push(['v',V,'Válida hoje']);if(LIB[N])opts.push(['p',N,'Próxima']);
+  if(!opts.length)return `<div class="scr"><div class="ban am">A tabela de hoje ainda não foi liberada. Assim que for liberada, ela aparece aqui.</div></div>`;
+  if(!opts.find(o=>o[0]===vis))vis=opts[0][0];
+  const [,D]=opts.find(o=>o[0]===vis);
+  const linhas=PRODS.filter(p=>get(LIB,D,tipo,p.c)!=null);
+  const ban=opts.map(o=>{const d=o[1],w=fromIso(d).getDay(),dt=new Date(LIB[d].em||0),hh=pad(dt.getHours())+':'+pad(dt.getMinutes());
+    const txt=o[0]==='v'?`Válida hoje: tabela de ${DIAS[w]} ${dm(d)} (vale ${VALE[w].toLowerCase().replace(' e ',' e ')})`:`Próxima: tabela de ${DIAS[w]} ${dm(d)}, liberada ${iso(dt)===h?'hoje':'em '+dm(iso(dt))} às ${hh}`;
+    return `<button class="ban ${o[0]==='v'?'ok':'pr'} ${o[0]===vis&&opts.length>1?'sel':''}" data-vis="${o[0]}">${esc(txt)}</button>`}).join('');
+  return `<div class="scr"><div class="sb">${pillsHtml()}<span class="sp"></span><button class="btn sec s" id="xlsD">Baixar Excel</button>${opts.length>1?'<button class="btn sec s" id="xlsA">Baixar as duas</button>':''}</div>
+   ${ban}${msg.t?`<div class="msg ${msg.k}" role="status">${esc(msg.t)}</div>`:''}
+   <div class="tw"><table class="g"><thead>${thead(false)}</thead><tbody>
+   ${linhas.map((p,i)=>`<tr class="${i%2?'z':''}"><td class="cod">${esc(p.c)}</td><td class="pn">${esc(p.n)}</td>${temUn()?`<td class="un">${esc(p.u||'')}</td>`:''}<td class="pv">${brl(get(LIB,D,tipo,p.c))}</td></tr>`).join('')||`<tr><td colspan="4" class="vazio">Sem preços nesta aba.</td></tr>`}
+   </tbody></table></div></div>`
+}
+function telaEditor(){
+  const h=hoje(),V=validaHoje(h),N=proximaDe(V),ds=datasEdicao(h);
+  if(!sel||!ds.includes(sel))sel=ds.includes(N)?N:V;
+  if(!PRODS.length)return `<div class="scr"><div class="ban am">A lista de produtos ainda está vazia.</div><div class="sb"><button class="btn" id="seed">Carregar a lista inicial (${SEED.length} produtos)</button></div>${msg.t?`<div class="msg ${msg.k}">${esc(msg.t)}</div>`:''}</div>`;
+  const r=RAS[sel]||LIB[sel],l=LIB[sel],pa=anteriorDe(sel),w=fromIso(sel).getDay();
+  const linhas=PRODS.filter(p=>{if(!soAlt)return true;const v=get({x:base(sel)},'x',tipo,p.c),a=get({x:base(pa)},'x',tipo,p.c);return v!=null&&v!==a});
+  const estado=l?`Liberada${esc(quem(l))}`:qtd(r)?'Não liberada (rascunho)':'Não liberada';
+  return `<div class="scr"><div class="sb">${pillsHtml()}<span class="sp"></span><label class="dsel">Tabela de <select id="selD" aria-label="Data da tabela">${ds.map(d=>{const s=LIB[d]?' · liberada':qtd(RAS[d])?' · rascunho':'';return `<option value="${d}" ${d===sel?'selected':''}>${DIAS[fromIso(d).getDay()]} ${dm(d)}${s}</option>`}).join('')}</select></label></div>
+   <div class="ban ${l?'ok':'ed'}"><span>Tabela de ${DIAS[w]} ${dm(sel)} (vale ${VALE[w].toLowerCase()}) &nbsp;·&nbsp; ${estado}</span><span class="sp"></span>${l?'<button class="btn warn big" id="recolher">Recolher liberação</button>':'<button class="btn big" id="liberar">Liberar para os vendedores</button>'}</div>
+   <div class="ban tl"><button class="btn sec s" id="copia">Copiar da anterior (${DC[fromIso(pa).getDay()]} ${dm(pa)})</button><button class="btn s" id="xls">Baixar Excel</button><button class="btn sec s" id="prodBtn">Produtos</button><span class="sp"></span><label class="sw"><input type="checkbox" id="soAlt" ${soAlt?'checked':''}> Só alterados</label></div>
+   ${msg.t?`<div class="msg ${msg.k}" role="status">${esc(msg.t)}</div>`:''}
+   <div class="tw"><table class="g"><thead>${thead(true)}</thead><tbody>
+   ${linhas.map((p,i)=>{const v=get({x:base(sel)},'x',tipo,p.c),a=get({x:base(pa)},'x',tipo,p.c),df=v!=null&&a!=null?Math.round((v-a)*100)/100:null;
+     return `<tr class="${i%2?'z':''}"><td class="cod">${esc(p.c)}</td><td class="pn">${esc(p.n)}</td>${temUn()?`<td class="un">${esc(p.u||'')}</td>`:''}<td><input class="pr" inputmode="decimal" data-c="${esc(p.c)}" value="${v==null?'':brl(v)}" placeholder="0,00" aria-label="Preço de ${esc(p.n)}"></td><td class="ant">${a==null?'':brl(a)}</td><td class="${df==null?'':df>0?'up':df<0?'dn':'eq'}">${df==null?'':df===0?'igual':(df>0?'+':'')+brl(df)}</td></tr>`}).join('')||'<tr><td colspan="6" class="vazio">Nenhum produto alterado nesta tabela.</td></tr>'}
+   </tbody></table></div></div>
+  ${painelProd?painelProdutos():''}`
+}
+function painelProdutos(){
+  return `<div class="card" id="pp"><h2>Produtos da tabela</h2><p class="sub">Vale para as duas tabelas. Remover um produto tira ele da tela, mas os preços já digitados ficam guardados.</p>
+  <div class="scroll"><table><thead><tr><th style="width:90px">Cód.</th><th>Produto</th><th style="width:90px">Un.</th><th></th></tr></thead><tbody>
+  ${PRODS.map((p,i)=>`<tr><td><input class="mini" data-pi="${i}" data-f="c" value="${esc(p.c)}" aria-label="Código"></td><td><input class="mini" data-pi="${i}" data-f="n" value="${esc(p.n)}" aria-label="Produto"></td><td><input class="mini" data-pi="${i}" data-f="u" value="${esc(p.u||'')}" placeholder="CX" aria-label="Unidade"></td><td><button class="btn warn s" data-rm="${i}">Remover</button></td></tr>`).join('')}
+  <tr><td><input class="mini" id="nc" placeholder="Cód." aria-label="Novo código"></td><td><input class="mini" id="nn" placeholder="Novo produto" aria-label="Novo produto"></td><td><input class="mini" id="nu" placeholder="CX" aria-label="Nova unidade"></td><td><button class="btn s" id="add">Incluir</button></td></tr>
+  </tbody></table></div></div>`
+}
+function amarra(){
+  document.querySelectorAll('[data-tipo]').forEach(b=>b.onclick=()=>{tipo=b.dataset.tipo;render(true)});
+  document.querySelectorAll('[data-vis]').forEach(b=>b.onclick=()=>{vis=b.dataset.vis;render(true)});
+  const sd=$('#selD');if(sd)sd.onchange=()=>{sel=sd.value;setMsg('','');render(true)};
+  const q=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  q('#seed',()=>salvaProds(SEED.map(p=>({...p}))));
+  q('#xlsD',()=>{const h=hoje(),V=validaHoje(h),N=proximaDe(V);baixaExcel([vis==='p'?N:V],false)});
+  q('#xlsA',()=>{const h=hoje(),V=validaHoje(h),N=proximaDe(V);baixaExcel([V,N].filter(d=>LIB[d]),false)});
+  q('#xls',()=>baixaExcel([sel],true));
+  q('#prodBtn',()=>{painelProd=!painelProd;render(true);if(painelProd)setTimeout(()=>{const e=$('#pp');e&&e.scrollIntoView({behavior:'smooth'})},50)});
+  q('#liberar',async()=>{const ok=await dlg('Liberar esta tabela?','Os vendedores passam a ver os preços de '+DC[fromIso(sel).getDay()]+' '+dm(sel)+' (Custo e Ceasa). Você ainda pode corrigir os preços depois.',[{t:'Cancelar',c:'sec',v:false},{t:'Liberar',v:true}]);if(ok)liberar(sel)});
+  q('#recolher',async()=>{const ok=await dlg('Recolher a liberação?','Os vendedores deixam de ver esta tabela até você liberar de novo. Os preços digitados continuam guardados.',[{t:'Cancelar',c:'sec',v:false},{t:'Recolher',c:'warn',v:true}]);if(ok)recolher(sel)});
+  q('#copia',async()=>{const ok=await dlg('Copiar da tabela anterior?','Os preços da tabela anterior entram só nos produtos que ainda estão sem preço aqui. Nada que você digitou é trocado.',[{t:'Cancelar',c:'sec',v:false},{t:'Copiar',v:true}]);if(ok)copiaAnterior(sel)});
+  const sa=$('#soAlt');if(sa)sa.onchange=()=>{soAlt=sa.checked;render(true)};
+  document.querySelectorAll('input.pr').forEach(i=>{
+    const salva=()=>{const c=i.dataset.c,n=toNum(i.value),cur=get({x:base(sel)},'x',tipo,PRODS.find(p=>String(p.c)===c)?.c??c);
+      if(Number.isNaN(n)){i.value=cur==null?'':brl(cur);setMsg('Preço inválido. Use números, como 12,50.','er');return}
+      if(n===cur||(n==null&&cur==null)){i.value=cur==null?'':brl(cur);return}
+      i.value=n==null?'':brl(n);setMsg('','');gravaPreco(sel,tipo,String(c),n)};
+    i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();salva();const all=[...document.querySelectorAll('input.pr')],k=all.indexOf(i);if(all[k+1])all[k+1].focus()}};
+    i.onblur=()=>{salva();setTimeout(()=>{if(adiado)render()},0)};
+    i.onfocus=()=>i.select()});
+  document.querySelectorAll('input[data-pi]').forEach(i=>i.onchange=()=>{const a=PRODS.map(p=>({...p})),k=+i.dataset.pi;let v=i.value.trim();if(i.dataset.f==='c'){const n=Number(v);if(!v||!isFinite(n)||a.some((p,j)=>j!==k&&String(p.c)===String(n))){setMsg('Código inválido ou repetido.','er');render(true);return}v=n}a[k][i.dataset.f]=v;salvaProds(a)});
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const k=+b.dataset.rm,ok=await dlg('Remover produto?',PRODS[k].n+' sai da tabela. Os preços já digitados ficam guardados.',[{t:'Cancelar',c:'sec',v:false},{t:'Remover',c:'warn',v:true}]);if(ok)salvaProds(PRODS.filter((_,j)=>j!==k))});
+  q('#add',()=>{const c=Number($('#nc').value),n=$('#nn').value.trim(),u=$('#nu').value.trim();if(!isFinite(c)||!$('#nc').value.trim()||!n||PRODS.some(p=>String(p.c)===String(c))){setMsg('Informe um código novo e o nome do produto.','er');render(true);return}salvaProds([...PRODS,{c,n,u}])})
+}
+
+/* ---------- acesso ---------- */
+let timer=null;
+async function entra(user){
+  const {data,error}=await sb.rpc('tp_eu');
+  const eu=Array.isArray(data)?data[0]:data;
+  if(error||!eu||!eu.papel){await sb.auth.signOut();$('#erro').textContent='Usuário sem permissão para a tabela. Peça ao administrador.';return false}
+  ME={edit:eu.papel==='editor',id:user.id,nome:eu.nome||user.email,admin:!!eu.admin};
+  try{await carrega()}catch(e){await sb.auth.signOut();$('#erro').textContent='Não consegui carregar a tabela: '+(e.message||e);return false}
+  $('#erro').textContent='';$('#login').style.display='none';$('#appw').style.display='block';
+  $('#bUsu').hidden=!ME.admin;
+  render(true);
+  clearInterval(timer);timer=setInterval(atualiza,60000);
+  return true
+}
+async function atualiza(){if(document.hidden||!ME.id)return;try{await carrega();render()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)atualiza()});
+async function entrar(email,senha){
+  if(!email||!senha){$('#erro').textContent='Informe e-mail e senha.';return}
+  $('#erro').textContent='Entrando…';
+  const {data,error}=await sb.auth.signInWithPassword({email,password:senha});
+  if(error||!data.user){$('#erro').textContent='E-mail ou senha inválidos.';return}
+  await entra(data.user)
+}
+$('#flogin').onsubmit=e=>{e.preventDefault();entrar($('#usr').value.trim(),$('#pwd').value)};
+$('#olho').onclick=e=>{const i=$('#pwd'),v=i.type==='password';i.type=v?'text':'password';e.currentTarget.querySelector('.risco').style.display=v?'block':'none'};
+$('#bSair').onclick=async()=>{clearInterval(timer);try{await sb.auth.signOut()}catch(e){}ME={edit:false,id:null,nome:'',admin:false};PRODS=[];LIB={};RAS={};$('#appw').style.display='none';$('#usu').hidden=true;$('#login').style.display='flex';$('#pwd').value=''};
+
+/* ---------- usuários (só Administrador/Suporte) ---------- */
+const ESC=esc;
+async function usuarios(){
+  const box=$('#usu');box.hidden=false;
+  const {data,error}=await sb.rpc('tp_listar_usuarios');
+  const bt='class="btn sec s"';
+  box.innerHTML=`<div class="card"><h2>Usuários da tabela</h2><p class="sub">Editor digita e libera os preços. Vendedor só vê o que foi liberado. Quem já usa a calculadora entra com o mesmo e-mail e senha: informe só o e-mail (a senha é ignorada).</p>
+  <div class="msg" id="uMsg"></div>
+  <div class="scroll"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th></th></tr></thead><tbody>
+  ${(data||[]).map(u=>`<tr><td>${ESC(u.nome)}</td><td>${ESC(u.email)}</td><td>${u.papel==='editor'?'Editor':'Vendedor'}</td><td>${u.ativo?'Ativo':'<b style="color:#c4211c">Desativado</b>'}</td>
+  <td style="white-space:nowrap"><button ${bt} data-a="ativo" data-id="${u.id}" data-nome="${ESC(u.nome)}" data-papel="${u.papel}" data-ativo="${u.ativo}">${u.ativo?'Desativar':'Ativar'}</button>
+  <button ${bt} data-a="papel" data-id="${u.id}" data-nome="${ESC(u.nome)}" data-papel="${u.papel}" data-ativo="${u.ativo}">${u.papel==='editor'?'Virar vendedor':'Virar editor'}</button>
+  <button ${bt} data-a="senha" data-id="${u.id}">Trocar senha</button>
+  <button class="btn warn s" data-a="rm" data-id="${u.id}">Remover</button></td></tr>`).join('')||'<tr><td colspan="5" class="vazio">Nenhum usuário ainda.</td></tr>'}
+  </tbody></table></div>
+  <div class="f"><input class="inp" id="uNome" placeholder="Nome"><input class="inp" id="uEmail" type="email" placeholder="E-mail"><input class="inp" id="uSenha" type="text" placeholder="Senha (mín. 8)"><select class="inp" id="uPapel"><option value="vendedor">Vendedor</option><option value="editor">Editor</option></select><button class="btn s" id="uAdd">Criar usuário</button><button class="btn sec s" id="uFecha">Fechar</button></div></div>`;
+  if(error)um(error.message,true);
+  $('#uFecha').onclick=()=>{box.hidden=true};
+  $('#uAdd').onclick=async()=>{if(await rpcMsg('tp_criar_usuario',{p_email:$('#uEmail').value,p_senha:$('#uSenha').value,p_nome:$('#uNome').value,p_papel:$('#uPapel').value},'Usuário criado. Passe a senha a ele pessoalmente.'))usuarios()};
+  box.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
+    const a=b.dataset.a,id=b.dataset.id;let ok=false;
+    if(a==='ativo'){const at=b.dataset.ativo==='true';ok=await rpcMsg('tp_alterar_usuario',{p_id:id,p_nome:b.dataset.nome,p_papel:b.dataset.papel,p_ativo:!at},at?'Usuário desativado.':'Usuário ativado.')}
+    else if(a==='papel'){ok=await rpcMsg('tp_alterar_usuario',{p_id:id,p_nome:b.dataset.nome,p_papel:b.dataset.papel==='editor'?'vendedor':'editor',p_ativo:b.dataset.ativo==='true'},'Perfil alterado.')}
+    else if(a==='senha'){const s=prompt('Nova senha (mínimo 8 caracteres):');if(s)ok=await rpcMsg('tp_trocar_senha',{p_id:id,p_senha:s},'Senha trocada.')}
+    else if(a==='rm'){if(await dlg('Remover usuário?','Ele perde o acesso à tabela de preços.',[{t:'Cancelar',c:'sec',v:false},{t:'Remover',c:'warn',v:true}]))ok=await rpcMsg('tp_remover_usuario',{p_id:id},'Usuário removido.')}
+    if(ok)usuarios()});
+}
+const um=(t,erro)=>{const e=$('#uMsg');if(!e)return;e.textContent=t||'';e.className='msg '+(erro?'er':'ok')};
+const rpcMsg=async(nome,args,ok)=>{const {error}=await sb.rpc(nome,args);if(error){um(error.message,true);return false}um(ok);return true};
+$('#bUsu').onclick=()=>{const b=$('#usu');if(!b.hidden){b.hidden=true;return}usuarios()};
+
+(async()=>{
+  const {data}=await sb.auth.getSession();
+  if(data&&data.session&&data.session.user){if(!await entra(data.session.user))$('#login').style.display='flex'}
+})();
+</script>
+</body>
+</html>
