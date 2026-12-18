@@ -131,6 +131,18 @@ table.g td.ant{color:var(--mut)}
 .us .f{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.us .f .inp{height:40px;width:auto;flex:1 1 150px}
 .us select.inp{flex:0 1 150px}
 .busca{border:1px solid var(--bd,#d6e0ea);border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;min-width:190px;margin-right:10px}table.g td.up{color:#b3261e}table.g td.dn{color:#0e8f45}table.g td.eq,table.g td.ant{color:var(--mut)}
+
+.gr{display:flex;gap:8px;padding:12px 12px 4px;flex-wrap:wrap;background:var(--card)}
+.gp{border:1px solid var(--bd);border-radius:99px;padding:8px 18px;font-weight:600;font-size:14px;background:#fff;color:var(--mut)}
+.gp.on{background:#191919;border-color:#191919;color:#fff}
+table.g tr.gh th{height:30px;font-size:13px;letter-spacing:0;text-transform:none}
+table.g tr.gh th.nb{background:transparent;border:0}
+table.g tr.gh th.b-custo{background:#e3edf9;color:#1d4f91;border-color:#c7d8ee}
+table.g tr.gh th.b-ceasa{background:#dff3e6;color:#0a7238;border-color:#bfe3cb}
+table.g tr.gl th{background:#fff;color:var(--mut);font-size:11px;height:30px;border-color:var(--bd)}
+table.g input.pr{width:96px;height:30px;border:1px solid #c9d3df;background:#fff;font-weight:600}
+table.g input.pr.vz{border-style:dashed;background:#fafbfc}
+table.g td{height:36px}
 @media print{@page{size:A4;margin:12mm}body{background:#fff!important}header.top,.sb,.ban,.msg,#usu,#pp,.tl,dialog,.busca,.sw{display:none!important}.scr{border:0!important;box-shadow:none!important;border-radius:0!important}.ptit{display:block!important;font-size:14px;font-weight:700;margin:0 0 8px;color:#000}.tw{overflow:visible!important}table.g{font-size:11px!important}table.g td,table.g th{height:auto!important;padding:2px 4px!important}input.pr{border:0!important;background:none!important;box-shadow:none!important;width:auto!important;text-align:right;font-size:11px!important;padding:0!important}tr{break-inside:avoid}thead{display:table-header-group}}
 .ptit{display:none}
 </style>
@@ -200,8 +212,10 @@ function proximaDe(t){const w=fromIso(t).getDay();return addD(t,w===1?2:w===3?2:
 function anteriorDe(t){const w=fromIso(t).getDay();return addD(t,w===1?-3:-2)}
 function datasEdicao(hoje){const v=validaHoje(hoje),out=[];for(let i=-9;i<=16;i++){const s=addD(hoje,i),w=fromIso(s).getDay();if(w===1||w===3||w===5)out.push(s)}return out}
 let ME={edit:false,id:null,nome:'',admin:false};
+const GRUPOS=[['principais','Principais'],['novos','Produtos Novos'],['bandejas','Bandejas']];
+const PG=()=>PRODS.filter(p=>(p.g||'principais')===grupo);
 let PRODS=[],LIB={},RAS={},NOMES={};
-let tipo='custo',sel=null,vis='v',soAlt=false,busca='',painelProd=false,msg={t:'',k:''};
+let tipo='custo',grupo='principais',sel=null,vis='v',soAlt=false,busca='',painelProd=false,msg={t:'',k:''};
 const hoje=()=>iso(new Date());
 const get=(src,d,t,c)=>{const o=src[d];return o&&o[t]&&o[t][c]!=null?o[t][c]:null};
 const base=d=>RAS[d]||LIB[d]||{custo:{},ceasa:{}};
@@ -211,11 +225,11 @@ const qtd=(o)=>o?Object.keys(o.custo||{}).length+Object.keys(o.ceasa||{}).length
 const sb=supabase.createClient('https://ejczzkbpbwiujccksjmw.supabase.co','sb_publishable_Ab8PMUR_wJCBJGVbh7gf9A_iG7D04LB');
 async function pagina(q){let out=[],i=0;for(;;){const {data,error}=await q().range(i,i+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break;i+=1000}return out}
 async function carrega(){
-  const pr=await pagina(()=>sb.from('tp_produtos').select('cod,nome,un,ordem').order('ordem').order('cod'));
+  let pr;try{pr=await pagina(()=>sb.from('tp_produtos').select('cod,nome,un,ordem,grupo').order('ordem').order('cod'))}catch(e){pr=await pagina(()=>sb.from('tp_produtos').select('cod,nome,un,ordem').order('ordem').order('cod'))}
   const li=await pagina(()=>sb.from('tp_liberadas').select('data,liberada_em,liberada_por,liberada_nome').order('data'));
   const corte=addD(hoje(),-60);
   const pc=await pagina(()=>sb.from('tp_precos').select('data,tipo,cod,preco').gte('data',corte).order('data').order('tipo').order('cod'));
-  PRODS=pr.map(x=>({c:x.cod,n:x.nome,u:x.un||''}));
+  PRODS=pr.map(x=>({c:x.cod,n:x.nome,u:x.un||'',g:x.grupo||'principais'}));
   const PR={};pc.forEach(x=>{const o=PR[x.data]||(PR[x.data]={custo:{},ceasa:{}});o[x.tipo][x.cod]=Number(x.preco)});
   RAS={};if(ME.edit)Object.keys(PR).forEach(d=>RAS[d]={custo:PR[d].custo,ceasa:PR[d].ceasa,upd:0});
   LIB={};li.forEach(x=>{const p=PR[x.data]||{custo:{},ceasa:{}};LIB[x.data]={custo:p.custo,ceasa:p.ceasa,por:x.liberada_por||'',em:new Date(x.liberada_em).getTime()};if(x.liberada_por&&x.liberada_nome)NOMES[x.liberada_por]=x.liberada_nome});
@@ -254,7 +268,7 @@ async function copiaAnterior(d){
 }
 async function salvaProds(arr){
   const ant=PRODS;PRODS=arr;
-  const rows=arr.map((p,i)=>({cod:+p.c,nome:p.n,un:p.u||'',ordem:i+1}));
+  const rows=arr.map((p,i)=>({cod:+p.c,nome:p.n,un:p.u||'',ordem:i+1,grupo:p.g||'principais'}));
   let e=null;
   if(rows.length){const q=await sb.from('tp_produtos').upsert(rows,{onConflict:'cod'});e=q.error}
   if(!e){const fora=ant.map(p=>+p.c).filter(c=>!rows.some(r=>r.cod===c));if(fora.length){const q=await sb.from('tp_produtos').delete().in('cod',fora);e=q.error}}
@@ -331,55 +345,58 @@ function quem(l){if(!l||!l.por)return '';const n=NOMES[l.por];const h=new Date(l
 
 const temUn=()=>PRODS.some(p=>p.u);
 const thead=(ed)=>`<tr><th>COD.</th><th>PRODUTO</th>${temUn()?'<th>UN.</th>':''}<th>PREÇO</th>${ed?'<th>ANTERIOR</th><th>VARIAÇÃO</th>':''}</tr>`;
-const pillsHtml=()=>`<button class="pl ${tipo==='custo'?'on':''}" data-tipo="custo">Custo</button><button class="pl ${tipo==='ceasa'?'on':''}" data-tipo="ceasa">Ceasa</button>${ME.edit?`<button class="pl ${tipo==='ambos'?'on':''}" data-tipo="ambos">Lado a lado</button>`:''}`;
+const gruposHtml=(cont)=>`<div class="gr">${GRUPOS.map(g=>`<button class="gp ${grupo===g[0]?'on':''}" data-grupo="${g[0]}">${g[1]} · ${cont(g[0])}</button>`).join('')}</div>`;
+const pillsHtml=()=>`${ME.edit?`<button class="pl ${tipo==='ambos'?'on':''}" data-tipo="ambos">Lado a lado</button>`:''}<button class="pl ${tipo==='custo'?'on':''}" data-tipo="custo">Custo</button><button class="pl ${tipo==='ceasa'?'on':''}" data-tipo="ceasa">Ceasa</button>`;
 function telaVendedor(){
   const h=hoje(),V=validaHoje(h),N=proximaDe(V);
   const opts=[];if(LIB[V])opts.push(['v',V,'Válida hoje']);if(LIB[N])opts.push(['p',N,'Próxima']);
   if(!opts.length)return `<div class="scr"><div class="ban am">A tabela de hoje ainda não foi liberada. Assim que for liberada, ela aparece aqui.</div></div>`;
   if(!opts.find(o=>o[0]===vis))vis=opts[0][0];
   const [,D]=opts.find(o=>o[0]===vis);
-  const linhas=PRODS.filter(p=>get(LIB,D,tipo,p.c)!=null);
+  const linhas=PG().filter(p=>get(LIB,D,tipo,p.c)!=null);
+  const cntV=g=>PRODS.filter(p=>(p.g||'principais')===g&&get(LIB,D,tipo,p.c)!=null).length;
   const ban=opts.map(o=>{const d=o[1],w=fromIso(d).getDay(),dt=new Date(LIB[d].em||0),hh=pad(dt.getHours())+':'+pad(dt.getMinutes());
     const txt=o[0]==='v'?`Válida hoje: tabela de ${DIAS[w]} ${dm(d)} (vale ${VALE[w].toLowerCase().replace(' e ',' e ')})`:`Próxima: tabela de ${DIAS[w]} ${dm(d)}, liberada ${iso(dt)===h?'hoje':'em '+dm(iso(dt))} às ${hh}`;
     return `<button class="ban ${o[0]==='v'?'ok':'pr'} ${o[0]===vis&&opts.length>1?'sel':''}" data-vis="${o[0]}">${esc(txt)}</button>`}).join('');
   const wv=fromIso(D).getDay();
-  return `<div class="scr"><div class="ptit">Tabela de Preços · ${({custo:'Custo',ceasa:'Ceasa',ambos:'Custo e Ceasa'}[tipo])} · ${DIAS[wv]} ${dm(D)} (vale ${(VALE[wv]||'').toLowerCase()}) · União Distribuidora | Takaara</div><div class="sb">${pillsHtml()}<span class="sp"></span><button class="btn sec s" id="xlsD">Baixar Excel</button><button class="btn sec s" id="prt">Imprimir</button>${opts.length>1?'<button class="btn sec s" id="xlsA">Baixar as duas</button>':''}</div>
+  return `<div class="scr"><div class="ptit">Tabela de Preços · ${(GRUPOS.find(g=>g[0]===grupo)||[])[1]} · ${({custo:'Custo',ceasa:'Ceasa',ambos:'Custo e Ceasa'}[tipo])} · ${DIAS[wv]} ${dm(D)} (vale ${(VALE[wv]||'').toLowerCase()}) · União Distribuidora | Takaara</div>${gruposHtml(cntV)}<div class="sb">${pillsHtml()}<span class="sp"></span><button class="btn sec s" id="xlsD">Baixar Excel</button><button class="btn sec s" id="prt">Imprimir</button>${opts.length>1?'<button class="btn sec s" id="xlsA">Baixar as duas</button>':''}</div>
    ${ban}${msg.t?`<div class="msg ${msg.k}" role="status">${esc(msg.t)}</div>`:''}
    <div class="tw"><table class="g"><thead>${thead(false)}</thead><tbody>
    ${linhas.map((p,i)=>`<tr class="${i%2?'z':''}"><td class="cod">${esc(p.c)}</td><td class="pn">${esc(p.n)}</td>${temUn()?`<td class="un">${esc(p.u||'')}</td>`:''}<td class="pv">${brl(get(LIB,D,tipo,p.c))}</td></tr>`).join('')||`<tr><td colspan="4" class="vazio">Sem preços nesta aba.</td></tr>`}
    </tbody></table></div></div>`
 }
 const NT={custo:'CUSTO',ceasa:'CEASA'};
-const theadEd=(ts)=>`<tr><th>COD.</th><th>PRODUTO</th>${temUn()?'<th>UN.</th>':''}${ts.map(t=>`<th>${ts.length>1?NT[t]:'PREÇO'}</th><th>${ts.length>1?'VS. ANT.':'ANTERIOR / VARIAÇÃO'}</th>`).join('')}</tr>`;
+const theadEd=(ts)=>`<tr class="gh"><th colspan="${temUn()?3:2}" class="nb"></th>${ts.map(t=>`<th colspan="3" class="b-${t}">${NT[t][0]+NT[t].slice(1).toLowerCase()}${ts.length===1?'':''}</th>`).join('')}</tr><tr class="gl"><th>COD.</th><th>PRODUTO</th>${temUn()?'<th>UN.</th>':''}${ts.map(()=>'<th>ANTERIOR</th><th>HOJE</th><th>VAR.</th>').join('')}</tr>`;
 function celEd(p,t,pa){const v=get({x:base(sel)},'x',t,p.c),a=get({x:base(pa)},'x',t,p.c),df=v!=null&&a!=null?Math.round((v-a)*100)/100:null;
-  const cls=df==null?'':df>0?'up':df<0?'dn':'eq',txt=df==null?(a==null?'':'ant. '+brl(a)):df===0?'igual':(df>0?'+':'')+brl(df);
-  return `<td><input class="pr" inputmode="decimal" data-c="${esc(p.c)}" data-t="${t}" value="${v==null?'':brl(v)}" placeholder="0,00" aria-label="${NT[t]} de ${esc(p.n)}"></td><td class="${cls}">${txt}</td>`}
+  const cls=df==null?'':df>0?'up':df<0?'dn':'eq',txt=df==null?'':df===0?'igual':(df>0?'+':'')+brl(df);
+  return `<td class="ant">${a==null?'':brl(a)}</td><td><input class="pr ${v==null?'vz':''}" inputmode="decimal" data-c="${esc(p.c)}" data-t="${t}" value="${v==null?'':brl(v)}" aria-label="${NT[t]} de ${esc(p.n)}"></td><td class="${cls}">${txt}</td>`}
 function telaEditor(){
   const h=hoje(),V=validaHoje(h),N=proximaDe(V),ds=datasEdicao(h);
   if(!sel||!ds.includes(sel))sel=ds.includes(N)?N:V;
   if(!PRODS.length)return `<div class="scr"><div class="ban am">A lista de produtos ainda está vazia.</div><div class="sb"><button class="btn" id="seed">Carregar a lista inicial (${SEED.length} produtos)</button></div>${msg.t?`<div class="msg ${msg.k}">${esc(msg.t)}</div>`:''}</div>`;
   const r=RAS[sel]||LIB[sel],l=LIB[sel],pa=anteriorDe(sel),w=fromIso(sel).getDay();
   const tsel=tipo==='ambos'?['custo','ceasa']:[tipo],bq=busca.trim().toLowerCase();
-  const linhas=PRODS.filter(p=>{if(bq&&!(String(p.n).toLowerCase().includes(bq)||String(p.c)===bq))return false;if(!soAlt)return true;return tsel.some(t=>{const v=get({x:base(sel)},'x',t,p.c),a=get({x:base(pa)},'x',t,p.c);return v!=null&&v!==a})});
+  const linhas=PG().filter(p=>{if(bq&&!(String(p.n).toLowerCase().includes(bq)||String(p.c)===bq))return false;if(!soAlt)return true;return tsel.some(t=>{const v=get({x:base(sel)},'x',t,p.c),a=get({x:base(pa)},'x',t,p.c);return v!=null&&v!==a})});
   const estado=l?`Liberada${esc(quem(l))}`:qtd(r)?'Não liberada (rascunho)':'Não liberada';
-  return `<div class="scr"><div class="ptit">Tabela de Preços · ${({custo:'Custo',ceasa:'Ceasa',ambos:'Custo e Ceasa'}[tipo])} · ${DIAS[w]} ${dm(sel)} (vale ${VALE[w].toLowerCase()}) · União Distribuidora | Takaara</div><div class="sb">${pillsHtml()}<span class="sp"></span><label class="dsel">Tabela de <select id="selD" aria-label="Data da tabela">${ds.map(d=>{const s=LIB[d]?' · liberada':qtd(RAS[d])?' · rascunho':'';return `<option value="${d}" ${d===sel?'selected':''}>${DIAS[fromIso(d).getDay()]} ${dm(d)}${s}</option>`}).join('')}</select></label></div>
+  return `<div class="scr"><div class="ptit">Tabela de Preços · ${(GRUPOS.find(g=>g[0]===grupo)||[])[1]} · ${({custo:'Custo',ceasa:'Ceasa',ambos:'Custo e Ceasa'}[tipo])} · ${DIAS[w]} ${dm(sel)} (vale ${VALE[w].toLowerCase()}) · União Distribuidora | Takaara</div>${gruposHtml(g=>PRODS.filter(p=>(p.g||'principais')===g).length)}<div class="sb">${pillsHtml()}<span class="sp"></span><label class="dsel">Tabela de <select id="selD" aria-label="Data da tabela">${ds.map(d=>{const s=LIB[d]?' · liberada':qtd(RAS[d])?' · rascunho':'';return `<option value="${d}" ${d===sel?'selected':''}>${DIAS[fromIso(d).getDay()]} ${dm(d)}${s}</option>`}).join('')}</select></label></div>
    <div class="ban ${l?'ok':'ed'}"><span>Tabela de ${DIAS[w]} ${dm(sel)} (vale ${VALE[w].toLowerCase()}) &nbsp;·&nbsp; ${estado}</span><span class="sp"></span>${l?'<button class="btn warn big" id="recolher">Recolher liberação</button>':'<button class="btn big" id="liberar">Liberar para os vendedores</button>'}</div>
    <div class="ban tl"><button class="btn sec s" id="copia">Copiar da anterior (${DC[fromIso(pa).getDay()]} ${dm(pa)})</button><button class="btn s" id="xls">Baixar Excel</button><button class="btn sec s" id="prt">Imprimir</button>${ME.admin?'<button class="btn sec s" id="imp">Importar Excel</button><input type="file" id="impf" accept=".xlsx,.xls" multiple hidden>':''}<button class="btn sec s" id="prodBtn">Produtos</button><span class="sp"></span><input class="busca" id="busca" type="search" placeholder="Buscar produto ou código" value="${esc(busca)}" aria-label="Buscar produto"><label class="sw"><input type="checkbox" id="soAlt" ${soAlt?'checked':''}> Só alterados</label></div>
    ${msg.t?`<div class="msg ${msg.k}" role="status">${esc(msg.t)}</div>`:''}
    <div class="tw"><table class="g"><thead>${theadEd(tsel)}</thead><tbody>
-   ${linhas.map((p,i)=>`<tr class="${i%2?'z':''}"><td class="cod">${esc(p.c)}</td><td class="pn">${esc(p.n)}</td>${temUn()?`<td class="un">${esc(p.u||'')}</td>`:''}${tsel.map(t=>celEd(p,t,pa)).join('')}</tr>`).join('')||`<tr><td colspan="${3+tsel.length*2}" class="vazio">Nenhum produto encontrado.</td></tr>`}
+   ${linhas.map((p,i)=>`<tr class="${i%2?'z':''}"><td class="cod">${esc(p.c)}</td><td class="pn">${esc(p.n)}</td>${temUn()?`<td class="un">${esc(p.u||'')}</td>`:''}${tsel.map(t=>celEd(p,t,pa)).join('')}</tr>`).join('')||`<tr><td colspan="${(temUn()?3:2)+tsel.length*3}" class="vazio">Nenhum produto encontrado.</td></tr>`}
    </tbody></table></div></div>
   ${painelProd?painelProdutos():''}`
 }
 function painelProdutos(){
-  return `<div class="card" id="pp"><h2>Produtos da tabela</h2><p class="sub">Vale para as duas tabelas. Remover um produto tira ele da tela, mas os preços já digitados ficam guardados.</p>
+  return `<div class="card" id="pp"><h2>Produtos · ${(GRUPOS.find(g=>g[0]===grupo)||[])[1]}</h2><p class="sub">Vale para Custo e Ceasa. Mostra só o grupo aberto. Remover um produto tira ele da tela, mas os preços já digitados ficam guardados.</p>
   <div class="scroll"><table><thead><tr><th style="width:90px">Cód.</th><th>Produto</th><th style="width:90px">Un.</th><th></th></tr></thead><tbody>
-  ${PRODS.map((p,i)=>`<tr><td><input class="mini" data-pi="${i}" data-f="c" value="${esc(p.c)}" aria-label="Código"></td><td><input class="mini" data-pi="${i}" data-f="n" value="${esc(p.n)}" aria-label="Produto"></td><td><input class="mini" data-pi="${i}" data-f="u" value="${esc(p.u||'')}" placeholder="CX" aria-label="Unidade"></td><td><button class="btn warn s" data-rm="${i}">Remover</button></td></tr>`).join('')}
+  ${PRODS.map((p,i)=>(p.g||'principais')!==grupo?'':`<tr><td><input class="mini" data-pi="${i}" data-f="c" value="${esc(p.c)}" aria-label="Código"></td><td><input class="mini" data-pi="${i}" data-f="n" value="${esc(p.n)}" aria-label="Produto"></td><td><input class="mini" data-pi="${i}" data-f="u" value="${esc(p.u||'')}" placeholder="CX" aria-label="Unidade"></td><td><button class="btn warn s" data-rm="${i}">Remover</button></td></tr>`).join('')}
   <tr><td><input class="mini" id="nc" placeholder="Cód." aria-label="Novo código"></td><td><input class="mini" id="nn" placeholder="Novo produto" aria-label="Novo produto"></td><td><input class="mini" id="nu" placeholder="CX" aria-label="Nova unidade"></td><td><button class="btn s" id="add">Incluir</button></td></tr>
   </tbody></table></div></div>`
 }
 function amarra(){
   document.querySelectorAll('[data-tipo]').forEach(b=>b.onclick=()=>{tipo=b.dataset.tipo;render(true)});
+  document.querySelectorAll('[data-grupo]').forEach(b=>b.onclick=()=>{grupo=b.dataset.grupo;busca='';render(true)});
   document.querySelectorAll('[data-vis]').forEach(b=>b.onclick=()=>{vis=b.dataset.vis;render(true)});
   const sd=$('#selD');if(sd)sd.onchange=()=>{sel=sd.value;setMsg('','');render(true)};
   const q=(id,f)=>{const e=$(id);if(e)e.onclick=f};
@@ -406,7 +423,7 @@ function amarra(){
     i.onfocus=()=>i.select()});
   document.querySelectorAll('input[data-pi]').forEach(i=>i.onchange=()=>{const a=PRODS.map(p=>({...p})),k=+i.dataset.pi;let v=i.value.trim();if(i.dataset.f==='c'){const n=Number(v);if(!v||!isFinite(n)||a.some((p,j)=>j!==k&&String(p.c)===String(n))){setMsg('Código inválido ou repetido.','er');render(true);return}v=n}a[k][i.dataset.f]=v;salvaProds(a)});
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const k=+b.dataset.rm,ok=await dlg('Remover produto?',PRODS[k].n+' sai da tabela. Os preços já digitados ficam guardados.',[{t:'Cancelar',c:'sec',v:false},{t:'Remover',c:'warn',v:true}]);if(ok)salvaProds(PRODS.filter((_,j)=>j!==k))});
-  q('#add',()=>{const c=Number($('#nc').value),n=$('#nn').value.trim(),u=$('#nu').value.trim();if(!isFinite(c)||!$('#nc').value.trim()||!n||PRODS.some(p=>String(p.c)===String(c))){setMsg('Informe um código novo e o nome do produto.','er');render(true);return}salvaProds([...PRODS,{c,n,u}])})
+  q('#add',()=>{const c=Number($('#nc').value),n=$('#nn').value.trim(),u=$('#nu').value.trim();if(!isFinite(c)||!$('#nc').value.trim()||!n||PRODS.some(p=>String(p.c)===String(c))){setMsg('Informe um código novo e o nome do produto.','er');render(true);return}salvaProds([...PRODS,{c,n,u,g:grupo}])})
 }
 
 /* ---------- acesso ---------- */
@@ -418,7 +435,7 @@ async function entra(user){
   ME={edit:eu.papel==='editor',id:user.id,nome:eu.nome||user.email,admin:!!eu.admin};
   try{await carrega()}catch(e){await sb.auth.signOut();$('#erro').textContent='Não consegui carregar a tabela: '+(e.message||e);return false}
   $('#erro').textContent='';$('#login').style.display='none';$('#appw').style.display='block';
-  $('#bUsu').hidden=!ME.admin;
+  $('#bUsu').hidden=!ME.admin;if(ME.edit&&tipo==='custo')tipo='ambos';
   render(true);
   clearInterval(timer);timer=setInterval(atualiza,60000);
   return true
