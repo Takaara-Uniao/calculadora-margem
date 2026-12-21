@@ -754,6 +754,11 @@ function avaliar(cod,preco,uni,desc){
 }
 const LBL={ok:'ACIMA DA META',fora:'ABAIXO DA META',conf:'INFORMAR KG/CX',sem:'FORA DA TABELA'};
 const lbl=r=>r.st==='sem'&&r.mot==='zero'?'NA TABELA, SEM CUSTO':LBL[r.st];
+/* comissão por faixa de margem (faixas vêm do banco, só Administrador) */
+const admCom=()=>typeof DB!=='undefined'&&DB.pode&&DB.pode()&&window.COMIS&&Object.keys(window.COMIS).length>0;
+function comissao(linha,mg,base){const fx=(window.COMIS||{})[linha];if(!fx||!fx.length||mg==null)return null;
+  const f=fx.find(x=>mg>=x[0]-1e-9),asc=[...fx].sort((a,b)=>a[0]-b[0]),prox=asc.find(x=>x[0]>mg+1e-9)||null;
+  return{faixa:f?f[1]:null,pct:f?f[2]:0,val:f?base*f[2]/100:0,prox}}
 function totais(rs){const v=rs.filter(r=>!r.ex&&r.cu!=null);const bruto=v.reduce((a,r)=>a+r.tq*r.pr,0),venda=v.reduce((a,r)=>a+r.tq*r.pr*(1-(r.dv||0)),0),custo=v.reduce((a,r)=>a+r.tq*r.cu,0);
   const mg=venda>0?(venda-custo)/venda*100:null;const alvo=fator()>0?custo/fator():null;return{venda,bruto,custo,mg,falta:alvo!=null?alvo-venda:null,faltaB:alvo!=null?(alvo-venda)*(venda>0?bruto/venda:1):null,ok:mg!=null&&mg>=soma()-1e-9,n:v.length}}
 
@@ -813,11 +818,12 @@ function drawRes(){
   const vis=filtro==='todos'?rs:filtro==='exc'?rs.filter(r=>r.ex):at.filter(r=>r.st===filtro||(filtro==='conf'&&r.st==='sem'));
   const lj=lojas.map(l=>esc(l.nome)+(l.cod?' ('+esc(l.cod)+')':'')).join(', ');
   const semCu=c('conf')+c('sem');
+  const CM=(admCom()&&T.mg!=null)?comissao(DB.tabela(),T.mg,T.bruto):null;
   const ped=T.mg==null?`<div class="ped"><div class="pst">Sem itens com custo para calcular</div></div>`:`
   <div class="ped ${T.ok?'ok':'fora'}">
     <div class="pst">${T.ok?'PEDIDO DENTRO DA META':'PEDIDO ABAIXO DA META'}</div>
-    <div class="pnum"><div><small>Margem do pedido</small><b>${n2(T.mg)}%</b></div><div><small>Meta da diretoria</small><b>${n2(soma())}%</b></div>${ORDK>1.0001?`<div><small>Valor bruto</small><b>${brl(T.bruto*ORDK)}</b></div><div><small>Desconto do pedido</small><b>${brl(T.bruto*(ORDK-1))} · ${n2((1-1/ORDK)*100)}%</b></div>`:''}<div><small>Valor do pedido</small><b>${brl(T.bruto)}</b></div>${DESCP>0?`<div><small>Desconto padrão</small><b>${n2(DESCP*100)}%</b></div>`:''}${DEVP>0?`<div><small>Devolução esperada</small><b>${n2(DEVP*100)}%</b></div>`:''}${FRETP>0?`<div><small>Frete esperado</small><b>${n2(FRETP*100)}%</b></div>`:''}${dir?`<div><small>Custo (tabela)</small><b>${brl(T.custo)}</b></div>`:''}</div>
-    <div class="pdica">${T.ok?(c('fora')===1?'O item abaixo da meta está sendo compensado pelos itens acima.':c('fora')?'Os '+c('fora')+' itens abaixo da meta estão sendo compensados pelos itens acima.':'Todos os itens estão acima da meta.')+(T.faltaB<0?' Sobra de '+brl(-T.faltaB)+' no valor acima da meta.':''):'Para atingir a meta, o pedido precisa de mais '+brl(T.faltaB)+' no valor (aumentando preço, já contando frete e devolução) ou excluir itens com margem baixa.'}${semCu?' '+semCu+' item(ns) sem custo não entram na conta.':''}${dicaCli()}</div>
+    <div class="pnum"><div><small>Margem do pedido</small><b>${n2(T.mg)}%</b></div><div><small>Meta da diretoria</small><b>${n2(soma())}%</b></div>${ORDK>1.0001?`<div><small>Valor bruto</small><b>${brl(T.bruto*ORDK)}</b></div><div><small>Desconto do pedido</small><b>${brl(T.bruto*(ORDK-1))} · ${n2((1-1/ORDK)*100)}%</b></div>`:''}<div><small>Valor do pedido</small><b>${brl(T.bruto)}</b></div>${DESCP>0?`<div><small>Desconto padrão</small><b>${n2(DESCP*100)}%</b></div>`:''}${DEVP>0?`<div><small>Devolução esperada</small><b>${n2(DEVP*100)}%</b></div>`:''}${FRETP>0?`<div><small>Frete esperado</small><b>${n2(FRETP*100)}%</b></div>`:''}${dir?`<div><small>Custo (tabela)</small><b>${brl(T.custo)}</b></div>`:''}${CM?`<div><small>Comissão esperada</small><b>${brl(CM.val)}${CM.faixa?' · '+CM.faixa+' '+n2(CM.pct)+'%':' · sem faixa'}</b></div>`:''}</div>
+    <div class="pdica">${T.ok?(c('fora')===1?'O item abaixo da meta está sendo compensado pelos itens acima.':c('fora')?'Os '+c('fora')+' itens abaixo da meta estão sendo compensados pelos itens acima.':'Todos os itens estão acima da meta.')+(T.faltaB<0?' Sobra de '+brl(-T.faltaB)+' no valor acima da meta.':''):'Para atingir a meta, o pedido precisa de mais '+brl(T.faltaB)+' no valor (aumentando preço, já contando frete e devolução) ou excluir itens com margem baixa.'}${semCu?' '+semCu+' item(ns) sem custo não entram na conta.':''}${CM&&CM.prox?' Comissão: para a faixa '+CM.prox[1]+' falta chegar a '+n2(CM.prox[0])+'% de margem.':''}${dicaCli()}</div>
   </div>`;
   $('#resumo').innerHTML=ped+`
   <div class="kpis">
@@ -1159,12 +1165,12 @@ function drawRel(){
   if(rTipo==='com'){
     /* comissão por faixa de margem do pedido (só Administrador) */
     const FX=window.COMIS||{};
-    cab=['Vendedor','Loja / cliente','Pedido','Tabela','Valor','Margem','Faixa','% comissão','Comissão (R$)'];
-    O.forEach(o=>{const rs=o.its.map(i=>({...i,ex:false})),T=totais(rs),val=o.its.reduce((a,r)=>a+r.tq*r.pr,0),fx=FX[o.linha];
-      let faixa='Sem tabela',pc=0;
-      if(fx&&T.mg!=null){const f=fx.find(x=>T.mg>=x[0]-1e-9);if(f){faixa=f[1];pc=f[2]}else faixa='Abaixo da meta'}
-      else if(!fx)faixa='Sem setor';
-      lin.push([o.vend||'—',o.nome,o.ped||'',LINHA_NOME[o.linha]||'—',r2(val),T.mg==null?null:r2(T.mg),faixa,pc,r2(val*pc/100)])});
+    cab=['Vendedor','Loja / cliente','Pedido','Tabela','Valor do pedido','Margem','Faixa','% comissão','Comissão (R$)'];
+    O.forEach(o=>{const rs=o.its.map(i=>({...i,ex:false})),T=totais(rs),fx=FX[o.linha];
+      let faixa='Sem tabela',pc=0,cv=0;
+      if(!fx)faixa='Sem setor';
+      else if(T.mg!=null){const c=comissao(o.linha,T.mg,T.bruto);faixa=c.faixa||'Abaixo da meta';pc=c.pct;cv=c.val}
+      lin.push([o.vend||'—',o.nome,o.ped||'',LINHA_NOME[o.linha]||'—',r2(T.bruto),T.mg==null?null:r2(T.mg),faixa,pc,r2(cv)])});
     lin.sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'pt-BR')||b[8]-a[8]);
     const tv=lin.reduce((a,l)=>a+l[4],0),tc=lin.reduce((a,l)=>a+l[8],0),sc=lin.filter(l=>!(l[8]>0)).length;
     kp=[['Pedidos',lin.length],['Valor total',brl(tv)],['Comissão total',brl(tc),'g'],['Pedidos sem comissão',sc,sc?'r':'g']];
