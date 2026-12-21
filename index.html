@@ -559,6 +559,8 @@ const DB=(()=>{
   async function carregarAmbas(d){
     const out={};
     for(const lin of ['MERCADOS','CEASA_PEDRA']){
+      try{const r=await sb.rpc('tp_para_calculadora',{p_tipo:lin==='CEASA_PEDRA'?'ceasa':'custo',p_dia:d});
+        if(!r.error&&r.data&&r.data.length){const M=new Map();r.data.forEach(x=>M.set(x.cod,+x.preco));out[lin]=M;continue}}catch(e){}
       const te=await sb.from('tabelas_erp').select('cod_erp').eq('linha',lin).lte('valido_ini',d).gte('valido_fim',d).order('cod_erp',{ascending:false}).limit(30);
       if(te.error||!te.data||!te.data[0]){out[lin]=null;continue}
       const M=new Map();
