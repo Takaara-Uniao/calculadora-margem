@@ -443,7 +443,7 @@ const DB=(()=>{
       aviso='Não há tabela de preço (Custo/Ceasa) para '+fmtD(dia||hoje)+'. Importe a planilha desse dia em Tabela de preços.';
     }else if(fonte==='erp'&&erp){
       ok=dia===hoje;
-      txt=(erp.origem==='planilha'?'Tabela (planilha) · ':'Tabela do ERP · ')+fmtD(erp.valido_ini)+' a '+fmtD(erp.valido_fim)+(ok?'':' · vendo '+fmtD(dia));
+      txt=(erp.origem==='tp'?'Tabela de Preços · ':erp.origem==='planilha'?'Tabela (planilha) · ':'Tabela do ERP · ')+fmtD(erp.valido_ini)+' a '+fmtD(erp.valido_fim)+(ok?'':' · vendo '+fmtD(dia));
       if(!ok)aviso='Você está vendo a tabela de '+fmtD(dia)+', não a de hoje ('+fmtD(hoje)+').';
     }else{
       const ini=datas[tabela],fim=fins[tabela]||ini,d=dia||hoje;
@@ -604,7 +604,13 @@ const DB=(()=>{
       if(kq.error)throw kq.error;
       TAB.length=0;dbCods=new Set();Object.keys(kgcx).forEach(k=>delete kgcx[k]);
       (kq.data||[]).forEach(r=>{if(+r.kg_cx>0)kgcx[r.cod]=+r.kg_cx});
-      if(te.data&&te.data[0]){
+      let tpR=null;
+      try{const r=await sb.rpc('tp_para_calculadora',{p_tipo:tabela==='CEASA_PEDRA'?'ceasa':'custo',p_dia:dia});if(!r.error&&r.data&&r.data.length)tpR=r.data}catch(e){}
+      if(tpR){
+        fonte='erp';const d0=tpR[0].data,d1=new Date(d0+'T12:00:00');d1.setDate(d1.getDate()+1);
+        erp={origem:'tp',valido_ini:d0,valido_fim:d1.toLocaleDateString('en-CA')};
+        tpR.forEach(r=>{TAB.push({c:r.cod,n:r.nome,p:+r.preco});dbCods.add(r.cod)});
+      }else if(te.data&&te.data[0]){
         fonte='erp';erp=te.data[0];
         /* junta todas as tabelas que valem no dia (a mais nova vence; custo vazio não apaga custo existente) */
         const M=new Map();
