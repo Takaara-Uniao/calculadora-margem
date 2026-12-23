@@ -1210,10 +1210,10 @@ function drawRel(){
     const P=new Map();O.forEach(o=>o.its.forEach(i=>{if(/frete/i.test(i.desc)||(i.st!=='sem'&&i.st!=='conf'))return;
       const tb=o.linha?LINHA_NOME[o.linha]+(o.semSetor?' (cliente sem setor)':''):'—',mot=i.st==='conf'?'INFORMAR KG/CX':i.mot==='zero'?'NA TABELA, SEM CUSTO':'NÃO ESTÁ NA TABELA',k=i.cod+'|'+i.uni+'|'+tb+'|'+mot,
       p=P.get(k)||{cod:i.cod,desc:i.desc,uni:i.uni,tb,mot,L:new Set(),q:0,v:0};if(i.st==='sem'){const lk=o.linha||'MERCADOS';if(!rTabIt.some(x=>x.cod===i.cod&&x.lk===lk))rTabIt.push({cod:i.cod,desc:i.desc,lk})}p.L.add(o.ped||o.nome);p.q+=i.tq;p.v+=i.tq*i.pr;P.set(k,p)}));
-    [...P.values()].sort((a,b)=>b.v-a.v).forEach(p=>lin.push([p.cod,p.desc,p.uni,p.tb,p.mot,p.L.size,r2(p.q),r2(p.v),r2(p.v/p.q)]));
+    [...P.values()].sort((a,b)=>String(a.desc).localeCompare(String(b.desc),'pt-BR')||String(a.uni).localeCompare(String(b.uni))||String(a.tb).localeCompare(String(b.tb))).forEach(p=>lin.push([p.cod,p.desc,p.uni,p.tb,p.mot,p.L.size,r2(p.q),r2(p.v),r2(p.v/p.q)]));
     const tv=lin.reduce((a,l)=>a+l[7],0),tt=O.reduce((a,o)=>a+o.its.filter(i=>!/frete/i.test(i.desc)).reduce((b,i)=>b+i.tq*i.pr,0),0);
     kp=[['Produtos com problema',lin.length,lin.length?'r':'g'],['Valor vendido sem custo',brl(tv),tv?'r':'g'],['% do valor (sem frete)',tt?n2(tv/tt*100)+'%':'—'],['Pedidos analisados',O.length]];
-    info='Cada pedido é avaliado na tabela do setor do cliente (MERCADO = Custo; CEASA e PEDRA = Ceasa e Pedra). Frete não entra. NÃO ESTÁ NA TABELA = o código não existe na tabela do dia; NA TABELA, SEM CUSTO = existe com custo vazio ou 0; INFORMAR KG/CX = falta o kg por caixa. Ordenado pelo valor vendido.';
+    info='Cada pedido é avaliado na tabela do setor do cliente (MERCADO = Custo; CEASA e PEDRA = Ceasa e Pedra). Frete não entra. NÃO ESTÁ NA TABELA = o código não existe na tabela do dia; NA TABELA, SEM CUSTO = existe com custo vazio ou 0; INFORMAR KG/CX = falta o kg por caixa. Em ordem alfabética pelo produto.';
   }else{
     cab=['Loja / cliente','Pedido','Cód.','Produto','Unid.','Quantidade','Preço vendido','Preço de referência','Margem item','Diferença até a referência (R$)'];
     O.forEach(o=>o.its.forEach(i=>{if(i.st!=='fora')return;lin.push([o.nome,o.ped||'',i.cod,i.desc,i.uni,r2(i.tq),i.pr,i.ref,r2(i.mg),r2((i.ref-i.pr)*i.tq)])}));
