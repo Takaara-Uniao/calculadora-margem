@@ -586,6 +586,7 @@ const DB=(()=>{
         const f=(+c.tot_pedido>0&&S>0)?+c.tot_pedido/S:1; /* desconto do pedido distribuído nos itens: a soma dos itens fecha com o Total Pedido do ERP */
         return{nome:c.cliente||('Cliente '+c.cod_cliente),vend:c.vendedor||'',setor:c.cod_setor,dev:DEVOK?devCli(c.cod_cliente).f:null,frete:FRETOK?freteCli(c.cod_cliente).f:0,fretePerc:FRETOK?freteCli(c.cod_cliente).perc:null,freteSem:FRETOK?freteCli(c.cod_cliente).sem:false,devPerc:DEVOK?devCli(c.cod_cliente).perc:null,devSem:DEVOK?devCli(c.cod_cliente).sem:false,linha:(c.cod_setor===14||c.cod_setor===15)?'CEASA_PEDRA':'MERCADOS',semSetor:![13,14,15].includes(c.cod_setor),ped:String(c.cod),k:(()=>{const V=L.filter(x=>!/frete/i.test(x.produto||'')&&(+x.quantidade||0)>0),b0=V.reduce((a,x)=>a+(+x.quantidade||0)*(+x.valor_unit||0),0),n0=V.reduce((a,x)=>a+(+x.quantidade||0)*(+x.valor_unit||0)*(1-(+x.perc_desc_item||0)/100)*f,0);return n0>0&&b0>n0*1.0001?b0/n0:1})(),emissao:c.emissao,entrega:c.entrega,
           its:L.map((x,k)=>({cod:+x.cod_produto,desc:x.produto||'',uni:String(x.unidade||'CX').trim().toUpperCase(),pr:(+x.valor_unit||0)*(1-(+x.perc_desc_item||0)/100)*f,tq:+x.quantidade||0})).filter(x=>x.tq>0&&!/frete/i.test(x.desc))}});
+      if(perfil&&perfil.vendedor){const nv=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim(),me=nv(perfil.nome);PALL=PALL.filter(o=>me&&nv(o.vend)===me)}
       try{await carregarAmbas(d)}catch(e){console.error(e);window.TABS2=null}
       const vs=[...new Set(PALL.map(o=>o.vend))].sort((a,b)=>a.localeCompare(b,'pt-BR')),sel=$('#pVend'),atual=sel.value;
       sel.innerHTML='<option value="">Todos os vendedores ('+PALL.length+')</option>'+vs.map(v=>`<option value="${esc(v)}">${esc(v||'(sem vendedor)')} (${PALL.filter(o=>o.vend===v).length})</option>`).join('');
@@ -678,8 +679,8 @@ const DB=(()=>{
     usuario=pode?'suporte':perfil.vendedor?'vendedor':'diretoria';
     $('#erro').textContent='';$('#nome').textContent='Olá, '+(p.nome||user.email);
     $('#login').style.display='none';$('#app').style.display='block';
-    $('#tabDir').hidden=false;{const l=$('#lblImp');if(l)l.hidden=!pode;const m=$('#lblSubst');if(m){m.hidden=!pode;m.style.display=pode?'inline-flex':'none'}}$('#tabSup').hidden=!pode;$('#tabUsu').hidden=!pode;
-    refresh();pctUI();abrir(pode?'sup':'dir');msg('');
+    $('#tabDir').hidden=!!perfil.vendedor;{const l=$('#lblImp');if(l)l.hidden=!pode;const m=$('#lblSubst');if(m){m.hidden=!pode;m.style.display=pode?'inline-flex':'none'}}$('#tabSup').hidden=!pode;$('#tabUsu').hidden=!pode;
+    refresh();pctUI();abrir(pode?'sup':perfil.vendedor?'pedido':'dir');msg('');
     return true;
   }
   async function entrar(email,senha){
@@ -722,7 +723,7 @@ const DB=(()=>{
 })();
 
 /* abas */
-let usuario='',atual=null;const ehDir=()=>/^(diretoria|suporte)$/i.test(usuario);const SESS=[];
+let usuario='',atual=null;const ehDir=()=>/^(diretoria|suporte)$/i.test(usuario);const ehVend=()=>usuario==='vendedor';const SESS=[];
 function abrir(v){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));if(v==='tabela')drawTab();if(v==='dir'){if(typeof DB!=='undefined'&&DB.pedidosAtualizar)DB.pedidosAtualizar().then(()=>drawDir(1));}if(v==='dir')drawDir();if(v==='rel'){drawRel();if(typeof DB!=='undefined'&&DB.pedidosAtualizar)DB.pedidosAtualizar().then(drawRel)}if(v==='sup')drawSup();if(v==='usu')DB.usuarios()}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)abrir(b.dataset.v)};
 
@@ -1139,7 +1140,7 @@ function drawTab(){const q=$('#busca').value.trim().toLowerCase(),dir=ehDir();
   $('#tabInfo').textContent=dir?(DB.erp()?'O preço vem da planilha importada (ou do ERP) e não se edita aqui: para corrigir, importe a planilha de novo. Só o kg por caixa é editável. O preço':'Edite o preço da tabela direto na célula. O preço')+' de referência atinge a meta de '+n2(soma())+'%. O vendedor vê só a referência.':'Preço de referência: o item sozinho atinge a meta. A meta vale para o pedido inteiro. Informe o kg por caixa para pedidos em kg.';
   $('#thead').innerHTML='<tr><th>Cód.</th><th>Produto</th>'+(dir?'<th class="num">Tabela/cx</th>':'')+'<th class="num">Referência/cx</th><th class="num">Kg/cx</th><th class="num">Referência/kg</th>'+(dir?'<th></th>':'')+'</tr>';
   $('#tbody').innerHTML=TAB.filter(t=>!q||String(t.c).includes(q)||t.n.toLowerCase().includes(q)).map(t=>{const k=kgcx[t.c],rc=refCx(t);
-  return `<tr><td>${t.c}</td><td>${esc(t.n)}</td>${dir?`<td class="num"><input class="mini" data-tp="${t.c}" ${DB.erp()?'readonly title="Preço vem do ERP"':''} inputmode="decimal" value="${t.p!=null?String(t.p).replace('.',','):''}" placeholder="—" aria-label="Preço da tabela por caixa"></td>`:''}<td class="num">${brl(rc)}</td><td class="num">${t.p!=null?`<input class="mini" data-tkg="${t.c}" inputmode="decimal" value="${k?String(k).replace('.',','):''}" placeholder="—" aria-label="Kg por caixa">`:''}</td><td class="num">${k&&rc!=null?brl(r2(t.p/k/fator())):'—'}</td>${dir?`<td><button class="btn sec" data-tdel="${t.c}" type="button" title="Remover produto">✕</button></td>`:''}</tr>`}).join('')}
+  return `<tr><td>${t.c}</td><td>${esc(t.n)}</td>${dir?`<td class="num"><input class="mini" data-tp="${t.c}" ${DB.erp()?'readonly title="Preço vem do ERP"':''} inputmode="decimal" value="${t.p!=null?String(t.p).replace('.',','):''}" placeholder="—" aria-label="Preço da tabela por caixa"></td>`:''}<td class="num">${brl(rc)}</td><td class="num">${ehVend()?(k?n2(k):'—'):(t.p!=null?`<input class="mini" data-tkg="${t.c}" inputmode="decimal" value="${k?String(k).replace('.',','):''}" placeholder="—" aria-label="Kg por caixa">`:'')}</td><td class="num">${k&&rc!=null?brl(r2(t.p/k/fator())):'—'}</td>${dir?`<td><button class="btn sec" data-tdel="${t.c}" type="button" title="Remover produto">✕</button></td>`:''}</tr>`}).join('')}
 $('#busca').oninput=drawTab;
 const tmsg=(m,c)=>{const e=$('#tabMsg');e.textContent=m;e.style.color=c==='err'?'#C4211C':'#0A7238'};
 $('#tbody').addEventListener('change',e=>{
@@ -1187,7 +1188,7 @@ function ordensRel(){
   return SESS.filter(a=>a.full&&a.full.length).map(a=>({nome:a.cli||'Pedido',ped:'',its:a.full}))}
 let rDados={cab:[],lin:[],nome:'relatorio'};
 function drawRel(){
-  const admC=admCom();$('#rComBt').hidden=!admC;if(rTipo==='com'&&!admC){rTipo='ped';document.querySelectorAll('#rTipo button').forEach(x=>x.classList.toggle('on',x.dataset.r==='ped'))}
+  const vd=ehVend();document.querySelector('#rTipo [data-r="fora"]').hidden=vd;if(vd&&rTipo==='fora'){rTipo='ped';document.querySelectorAll('#rTipo button').forEach(x=>x.classList.toggle('on',x.dataset.r==='ped'))}const admC=admCom();$('#rComBt').hidden=!admC;if(rTipo==='com'&&!admC){rTipo='ped';document.querySelectorAll('#rTipo button').forEach(x=>x.classList.toggle('on',x.dataset.r==='ped'))}
   const dir=ehDir(),O=ordensRel(),M=soma();let cab=[],lin=[],kp=[],info='';
   const vaz=O.length?'Nada a mostrar neste relatório para os pedidos carregados.':$('#rSrc').value==='erp'?'Nenhum pedido do ERP encontrado para o dia escolhido no topo. Mude o dia ou veja em Conferir pedido, Pedidos do ERP.':'Nenhum pedido conferido nesta sessão. Importe ou lance um pedido em Conferir pedido.';
   if(rTipo==='com'){
