@@ -289,7 +289,23 @@ tr.fora td{background:#fff6e5}
 .f{margin-bottom:12px}
 .big{font-size:24px;font-weight:600;height:58px}
 .out{border-radius:20px;color:#fff;padding:26px 22px;text-align:center;background:#7b8594;display:flex;flex-direction:column;justify-content:center;min-height:300px}
-.out.ok{background:var(--g6)}.out.fora,.out.baixo{background:#c27a00}
+.out.ok{background:var(--g6)}.out.fora{background:#c27a00}
+.out{position:relative;overflow:hidden}
+.out>*{position:relative;z-index:1}
+.out canvas.cf{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.out.baixo{background:linear-gradient(135deg,#a51616,#e53935);animation:tremer .5s ease 1}
+.out.t-b{background:linear-gradient(135deg,#9a5a24,#d79656)}
+.out.t-p{background:linear-gradient(135deg,#6d7b8d,#bccadb);color:#142029}
+.out.t-o{background:linear-gradient(120deg,#a87400,#ffd54a 35%,#fff0a6 50%,#ffd54a 65%,#b98200);background-size:220% 100%;animation:brilho 3.2s linear infinite;color:#3a2800}
+.out .medal{font-size:58px;line-height:1;animation:pula 1.4s ease-in-out infinite;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.out .parab{font-size:clamp(26px,3.4vw,36px);font-weight:800;letter-spacing:.04em;margin-top:4px;animation:pulsa 1.1s ease-in-out infinite}
+.out .tag{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.28);font-weight:700;font-size:13px;letter-spacing:.08em}
+.out.t-p .m,.out.t-o .m{background:rgba(255,255,255,.4)}
+@keyframes pula{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes brilho{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes tremer{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.out,.out .medal,.out .parab{animation:none!important}}
 .out .t{font-size:clamp(24px,3vw,32px);font-weight:700;letter-spacing:.02em}
 .out .m{margin:18px auto 0;background:rgba(255,255,255,.18);border-radius:14px;padding:12px 18px}
 .out .m small{display:block;font-size:14px}
@@ -1122,11 +1138,33 @@ const syncKg=()=>{const k=kgcx[+cp.value];$('#ckg').value=k?String(k).replace('.
 cp.onchange=()=>{syncKg();calc()};
 $('#ckg').oninput=()=>{const v=num($('#ckg').value);if(v>0){kgcx[+cp.value]=v;saveKg()}calc()};
 $('#cpreco').oninput=calc;
+let _rkUlt=-2,_cfRaf=0,_cvA=null;
+function confeteFx(o,rk,cls){if(rk<1&&_cvA){cancelAnimationFrame(_cfRaf);_cvA.remove();_cvA=null}if(_cvA&&!_cvA.isConnected)o.appendChild(_cvA);const subiu=rk>_rkUlt;_rkUlt=rk;
+  if(!subiu||rk<1||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const ouro=cls==='t-o',cv=document.createElement('canvas');cv.className='cf';o.appendChild(cv);_cvA=cv;
+  const W=cv.width=o.clientWidth,H=cv.height=o.clientHeight,ctx=cv.getContext('2d');
+  const cores=ouro?['#ff3d71','#ffd54a','#2bd900','#3d8bff','#ff8a00','#b04dff','#ffffff']:['#ffffff','#9fb3c8','#3d8bff','#ff3d71'];
+  const N=ouro?170:60,P=[];for(let i=0;i<N;i++)P.push({x:Math.random()*W,y:-20-Math.random()*H*0.8,vx:(Math.random()-.5)*3,vy:2+Math.random()*3.5,w:6+Math.random()*7,h:4+Math.random()*6,r:Math.random()*6.28,vr:(Math.random()-.5)*.35,c:cores[i%cores.length],e:Math.random()<.2});
+  const t0=performance.now(),dur=ouro?4200:2200;cancelAnimationFrame(_cfRaf);
+  const quad=t=>{ctx.clearRect(0,0,W,H);let vivo=0;P.forEach(q=>{q.x+=q.vx+Math.sin((t+q.y)/300)*.8;q.y+=q.vy;q.r+=q.vr;if(q.y<H+20)vivo++;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.r);ctx.fillStyle=q.c;if(q.e){ctx.beginPath();ctx.arc(0,0,q.w/2,0,6.28);ctx.fill()}else ctx.fillRect(-q.w/2,-q.h/2,q.w,q.h);ctx.restore()});
+    if(t-t0<dur&&vivo)_cfRaf=requestAnimationFrame(()=>quad(performance.now()));else{cv.remove();if(_cvA===cv)_cvA=null}};
+  quad(t0)}
 function calc(){const o=$('#cout'),pr=num($('#cpreco').value),cod=+cp.value;
-  if(pr==null){o.className='out';o.innerHTML='<div class="t">Digite o preço</div><div class="d">Escolha o produto e digite o preço negociado.</div>';return}
+  if(pr==null){_rkUlt=-2;o.className='out';o.innerHTML='<div class="t">Digite o preço</div><div class="d">Escolha o produto e digite o preço negociado.</div>';return}
   const a=avaliar(cod,pr,cu,'');
   if(a.st==='conf'){o.className='out';o.innerHTML='<div class="t">Informe o kg por caixa</div><div class="d">Para vender em kg, preciso saber quantos kg tem a caixa.</div>';return}
   const un=cu==='KG'?'por kg':'por caixa';
+  const fx=faixasAtuais();
+  if(fx.length&&a.mg!=null){const rk=a.st==='ok'?fx.reduce((r,f,i)=>a.mg>=f[0]-1e-9?i:r,-1):-1;
+    const nome=rk>=0?String(fx[rk][1]):'',nl=nome.toLowerCase();
+    const cls=rk<0?'baixo':/ouro/.test(nl)?'t-o':/prata/.test(nl)?'t-p':/bronze/.test(nl)?'t-b':['t-b','t-p','t-o'][Math.min(rk,2)];
+    const med=cls==='t-o'?'🥇':cls==='t-p'?'🥈':'🥉';
+    const nx=fx[rk+1],kd=1-(a.dv||0),pn=nx&&a.cu!=null?brl(r2(a.cu/((1-nx[0]/100)*kd))):null;
+    o.className='out '+cls;
+    o.innerHTML=rk<0
+      ?`<div class="medal" style="animation:none">⚠️</div><div class="t">ABAIXO DA META</div><div class="m"><small>Margem deste item · meta ${n2(soma())}%</small><b>${n2(a.mg)}%</b></div><div class="d">Preço de referência ${un}: <b>${brl(a.ref)}</b>.<br>Este item precisa ser compensado por outros acima da meta.</div>`
+      :`<div class="medal">${med}</div>${cls==='t-o'?'<div class="parab">PARABÉNS! 🎉</div>':''}<div class="t">${esc(nome.toUpperCase())}</div><div class="m"><small>Margem deste item · meta ${n2(soma())}%</small><b>${n2(a.mg)}%</b></div><div class="d">${nx?`Para chegar em <b>${esc(String(nx[1]))}</b>, venda a partir de <b>${pn||''}</b> ${un}.`:'Você está na faixa máxima. Excelente venda!'}<br><span class="tag">A meta vale para o pedido inteiro</span></div>`;
+    confeteFx(o,rk,cls);return}
   o.className='out '+(a.st==='ok'?'ok':'baixo');
   o.innerHTML=`<div class="t">${a.st==='ok'?'ACIMA DA META':'ABAIXO DA META'}</div><div class="m"><small>Margem deste item · meta ${n2(soma())}%</small><b>${n2(a.mg)}%</b></div><div class="d">Preço de referência ${un}: <b>${brl(a.ref)}</b>.<br>A meta vale para o pedido inteiro: ${a.st==='ok'?'este item ajuda a compensar itens com margem menor.':'este item precisa ser compensado por outros acima da meta.'}</div>`}
 
