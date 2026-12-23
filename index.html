@@ -1162,11 +1162,11 @@ function calc(){const o=$('#cout'),pr=num($('#cpreco').value),cod=+cp.value;
     const nx=fx[rk+1],kd=1-(a.dv||0),pn=nx&&a.cu!=null?brl(r2(a.cu/((1-nx[0]/100)*kd))):null;
     o.className='out '+cls;
     o.innerHTML=rk<0
-      ?`<div class="medal" style="animation:none">⚠️</div><div class="t">ABAIXO DA META</div><div class="m"><small>Margem deste item · meta ${n2(soma())}%</small><b>${n2(a.mg)}%</b></div><div class="d">Preço de referência ${un}: <b>${brl(a.ref)}</b>.<br>Este item precisa ser compensado por outros acima da meta.</div>`
-      :`<div class="medal">${med}</div>${cls==='t-o'?'<div class="parab">PARABÉNS! 🎉</div>':''}<div class="t">${esc(nome.toUpperCase())}</div><div class="m"><small>Margem deste item · meta ${n2(soma())}%</small><b>${n2(a.mg)}%</b></div><div class="d">${nx?`Para chegar em <b>${esc(String(nx[1]))}</b>, venda a partir de <b>${pn||''}</b> ${un}.`:'Você está na faixa máxima. Excelente venda!'}<br><span class="tag">A meta vale para o pedido inteiro</span></div>`;
+      ?`<div class="medal" style="animation:none">⚠️</div><div class="t">ABAIXO DA META</div><div class="m"><small>Margem deste item · meta ${n2(soma())}%</small><b>${n2(a.mg)}%</b></div><div class="d">Preço de referência ${un}: <b>${brl(a.ref)}</b>.</div>`
+      :`<div class="medal">${med}</div>${cls==='t-o'?'<div class="parab">PARABÉNS! 🎉</div>':''}<div class="t">${esc(nome.toUpperCase())}</div><div class="m"><small>Margem deste item · meta ${n2(soma())}%</small><b>${n2(a.mg)}%</b></div><div class="d">${nx?`Para chegar em <b>${esc(String(nx[1]))}</b>, venda a partir de <b>${pn||''}</b> ${un}.`:'Você está na faixa máxima. Excelente venda!'}</div>`;
     confeteFx(o,rk,cls);return}
   o.className='out '+(a.st==='ok'?'ok':'baixo');
-  o.innerHTML=`<div class="t">${a.st==='ok'?'ACIMA DA META':'ABAIXO DA META'}</div><div class="m"><small>Margem deste item · meta ${n2(soma())}%</small><b>${n2(a.mg)}%</b></div><div class="d">Preço de referência ${un}: <b>${brl(a.ref)}</b>.<br>A meta vale para o pedido inteiro: ${a.st==='ok'?'este item ajuda a compensar itens com margem menor.':'este item precisa ser compensado por outros acima da meta.'}</div>`}
+  o.innerHTML=`<div class="t">${a.st==='ok'?'ACIMA DA META':'ABAIXO DA META'}</div><div class="m"><small>Margem deste item · meta ${n2(soma())}%</small><b>${n2(a.mg)}%</b></div><div class="d">Preço de referência ${un}: <b>${brl(a.ref)}</b>.</div>`}
 
 /* tabela */
 function refresh(){byCod.clear();TAB.forEach(t=>byCod.set(t.c,t));
