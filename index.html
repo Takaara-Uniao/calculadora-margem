@@ -586,7 +586,7 @@ const DB=(()=>{
         const f=(+c.tot_pedido>0&&S>0)?+c.tot_pedido/S:1; /* desconto do pedido distribuído nos itens: a soma dos itens fecha com o Total Pedido do ERP */
         return{nome:c.cliente||('Cliente '+c.cod_cliente),vend:c.vendedor||'',setor:c.cod_setor,dev:DEVOK?devCli(c.cod_cliente).f:null,frete:FRETOK?freteCli(c.cod_cliente).f:0,fretePerc:FRETOK?freteCli(c.cod_cliente).perc:null,freteSem:FRETOK?freteCli(c.cod_cliente).sem:false,devPerc:DEVOK?devCli(c.cod_cliente).perc:null,devSem:DEVOK?devCli(c.cod_cliente).sem:false,linha:(c.cod_setor===14||c.cod_setor===15)?'CEASA_PEDRA':'MERCADOS',semSetor:![13,14,15].includes(c.cod_setor),ped:String(c.cod),k:(()=>{const V=L.filter(x=>!/frete/i.test(x.produto||'')&&(+x.quantidade||0)>0),b0=V.reduce((a,x)=>a+(+x.quantidade||0)*(+x.valor_unit||0),0),n0=V.reduce((a,x)=>a+(+x.quantidade||0)*(+x.valor_unit||0)*(1-(+x.perc_desc_item||0)/100)*f,0);return n0>0&&b0>n0*1.0001?b0/n0:1})(),emissao:c.emissao,entrega:c.entrega,
           its:L.map((x,k)=>({cod:+x.cod_produto,desc:x.produto||'',uni:String(x.unidade||'CX').trim().toUpperCase(),pr:(+x.valor_unit||0)*(1-(+x.perc_desc_item||0)/100)*f,tq:+x.quantidade||0})).filter(x=>x.tq>0&&!/frete/i.test(x.desc))}});
-      if(perfil&&perfil.vendedor){const nv=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim(),me=nv(perfil.nome);PALL=PALL.filter(o=>me&&nv(o.vend)===me)}
+      if(perfil&&perfil.vendedor){const nv=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim(),me=((perfil.vendedor_erp||[]).length?perfil.vendedor_erp:[perfil.nome]).map(nv).filter(Boolean);PALL=PALL.filter(o=>me.includes(nv(o.vend)))}
       try{await carregarAmbas(d)}catch(e){console.error(e);window.TABS2=null}
       const vs=[...new Set(PALL.map(o=>o.vend))].sort((a,b)=>a.localeCompare(b,'pt-BR')),sel=$('#pVend'),atual=sel.value;
       sel.innerHTML='<option value="">Todos os vendedores ('+PALL.length+')</option>'+vs.map(v=>`<option value="${esc(v)}">${esc(v||'(sem vendedor)')} (${PALL.filter(o=>o.vend===v).length})</option>`).join('');
@@ -672,7 +672,7 @@ const DB=(()=>{
     msg(error?'Não salvou a meta: '+error.message:'Meta salva às '+hora(),!!error);
   }
   async function iniciar(user){
-    const {data:p,error}=await sb.from('perfis').select('nome,papel,ativo,vendedor').eq('id',user.id).maybeSingle();
+    const {data:p,error}=await sb.from('perfis').select('nome,papel,ativo,vendedor,vendedor_erp').eq('id',user.id).maybeSingle();
     if(error||!p||p.ativo===false){await sb.auth.signOut();$('#erro').textContent='Usuário sem permissão. Peça ao administrador.';return false}
     perfil=p;pode=p.papel==='admin';
     await carregarRegras();await carregarDev();await carregarPrecos();
@@ -698,7 +698,7 @@ const DB=(()=>{
     const {data,error}=await sb.rpc('admin_listar_usuarios');
     if(error){um(error.message,true);return}
     const bt='class="btn sec" style="height:34px;padding:0 10px"';
-    $('#uBody').innerHTML=(data||[]).map(u=>`<tr><td>${escU(u.nome)}</td><td>${escU(u.email)}</td><td>${u.papel==='admin'?'Administrador/Suporte':u.vendedor?'Vendedor':'Diretoria'}</td><td>${u.ativo?'Ativo':'<b style="color:#c4211c">Desativado</b>'}</td><td>${u.ultimo_acesso?new Date(u.ultimo_acesso).toLocaleString('pt-BR'):'—'}</td><td style="white-space:nowrap">${u.papel==="admin"?"":`<button ${bt} data-uacao="vend" data-id="${u.id}" data-vend="${u.vendedor?1:0}">${u.vendedor?"Passar a Diretoria":"Marcar Vendedor"}</button> `}<button ${bt} data-uacao="senha" data-id="${u.id}">Trocar senha</button> <button ${bt} data-uacao="ativo" data-id="${u.id}" data-nome="${escU(u.nome)}" data-papel="${u.papel}" data-ativo="${u.ativo}">${u.ativo?'Desativar':'Ativar'}</button> <button class="btn sec" style="height:34px;padding:0 10px;color:#c4211c" data-uacao="del" data-id="${u.id}" data-nome="${escU(u.nome)}">Excluir</button></td></tr>`).join('')||'<tr><td colspan="6">Nenhum usuário.</td></tr>';
+    $('#uBody').innerHTML=(data||[]).map(u=>`<tr><td>${escU(u.nome)}</td><td>${escU(u.email)}</td><td>${u.papel==='admin'?'Administrador/Suporte':u.vendedor?'Vendedor'+((u.vendedor_erp||[]).length?'<br><small>ERP: '+escU((u.vendedor_erp||[]).join(', '))+'</small>':'<br><small style="color:#c4211c">ERP: usa o próprio nome</small>'):'Diretoria'}</td><td>${u.ativo?'Ativo':'<b style="color:#c4211c">Desativado</b>'}</td><td>${u.ultimo_acesso?new Date(u.ultimo_acesso).toLocaleString('pt-BR'):'—'}</td><td style="white-space:nowrap">${u.papel==="admin"?"":`<button ${bt} data-uacao="vend" data-id="${u.id}" data-vend="${u.vendedor?1:0}">${u.vendedor?"Passar a Diretoria":"Marcar Vendedor"}</button> `}${u.vendedor?`<button ${bt} data-uacao="erp" data-id="${u.id}" data-erp="${escU((u.vendedor_erp||[]).join(', '))}">Nomes no ERP</button> `:''}<button ${bt} data-uacao="senha" data-id="${u.id}">Trocar senha</button> <button ${bt} data-uacao="ativo" data-id="${u.id}" data-nome="${escU(u.nome)}" data-papel="${u.papel}" data-ativo="${u.ativo}">${u.ativo?'Desativar':'Ativar'}</button> <button class="btn sec" style="height:34px;padding:0 10px;color:#c4211c" data-uacao="del" data-id="${u.id}" data-nome="${escU(u.nome)}">Excluir</button></td></tr>`).join('')||'<tr><td colspan="6">Nenhum usuário.</td></tr>';
   }
   $('#uOlho').onclick=e=>{const i=$('#uSenha'),v=i.type==='password';i.type=v?'text':'password';e.currentTarget.querySelector('.risco').style.display=v?'block':'none'};
   $('#uCriar').onclick=async()=>{
@@ -709,6 +709,7 @@ const DB=(()=>{
   $('#uBody').onclick=async e=>{
     const b=e.target.closest('[data-uacao]');if(!b)return;const id=b.dataset.id,a=b.dataset.uacao;
     if(a==='senha'){const n=prompt('Nova senha (mínimo 8 caracteres):');if(!n)return;await rpcMsg('admin_trocar_senha',{p_id:id,p_senha:n},'Senha trocada.')}
+    else if(a==='erp'){const n=prompt('Nomes deste vendedor no ERP, separados por vírgula (exatamente como aparecem no ERP):',b.dataset.erp||'');if(n===null)return;if(await rpcMsg('admin_definir_nomes_erp',{p_id:id,p_nomes:n.split(',')},'Nomes no ERP salvos.'))usuarios()}
     else if(a==='vend'){if(await rpcMsg('admin_definir_vendedor',{p_id:id,p_vend:b.dataset.vend!=='1'},b.dataset.vend==='1'?'Agora é Diretoria.':'Agora é Vendedor.'))usuarios()}
     else if(a==='ativo'){const at=b.dataset.ativo==='true';if(await rpcMsg('admin_alterar_usuario',{p_id:id,p_nome:b.dataset.nome,p_papel:b.dataset.papel,p_ativo:!at},at?'Usuário desativado.':'Usuário ativado.'))usuarios()}
     else if(a==='del'){if(!confirm('Excluir o usuário '+b.dataset.nome+'? Não pode ser desfeito.'))return;if(await rpcMsg('admin_excluir_usuario',{p_id:id},'Usuário excluído.'))usuarios()}
