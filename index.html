@@ -680,7 +680,7 @@ const DB=(()=>{
     $('#erro').textContent='';$('#nome').textContent='Olá, '+(p.nome||user.email);
     $('#login').style.display='none';$('#app').style.display='block';
     $('#tabDir').hidden=!!perfil.vendedor;{const l=$('#lblImp');if(l)l.hidden=!pode;const m=$('#lblSubst');if(m){m.hidden=!pode;m.style.display=pode?'inline-flex':'none'}}$('#tabSup').hidden=!pode;$('#tabUsu').hidden=!pode;
-    refresh();pctUI();abrir(pode?'sup':perfil.vendedor?'pedido':'dir');{const bm=document.querySelector('#modo [data-m="rel"]');if(bm&&!bm.classList.contains('on'))bm.click()}/* Conferir pedido já abre em Pedidos do ERP */msg('');
+    refresh();pctUI();abrir(pode?'sup':perfil.vendedor?'pedido':'dir');{const bm=document.querySelector('#modo [data-m="erp"]');if(bm&&!bm.classList.contains('on'))bm.click()}/* Conferir pedido já abre em Pedidos do ERP */msg('');
     return true;
   }
   async function entrar(email,senha){
