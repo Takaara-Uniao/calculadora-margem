@@ -368,7 +368,7 @@ tr.fora td{background:#fff6e5}
       <label><span>Nome</span><input class="inp" id="uNome" placeholder="Nome do usuário" autocomplete="off"></label>
       <label><span>E-mail</span><input class="inp" id="uEmail" type="email" placeholder="email@empresa.com" autocomplete="off"></label>
       <label><span>Senha</span><span style="display:block;position:relative"><input class="inp" id="uSenha" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password" style="padding-right:46px"><button type="button" id="uOlho" aria-label="Mostrar senha" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;padding:4px;line-height:0"><svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line class="risco" x1="3" y1="3" x2="21" y2="21" style="display:none"/></svg></button></span></label>
-      <label><span>Perfil</span><select class="inp" id="uPapel"><option value="diretoria">Diretoria</option><option value="admin">Administrador/Suporte</option></select></label>
+      <label><span>Perfil</span><select class="inp" id="uPapel"><option value="diretoria">Diretoria</option><option value="vendedor">Vendedor</option><option value="admin">Administrador/Suporte</option></select></label>
       <button class="btn" id="uCriar" type="button">Criar usuário</button>
     </div>
     <div id="uMsg" role="status" style="margin-top:8px;font-size:14px"></div>
@@ -703,7 +703,7 @@ const DB=(()=>{
   $('#uCriar').onclick=async()=>{
     const nome=$('#uNome').value.trim(),email=$('#uEmail').value.trim(),senha=$('#uSenha').value;
     if(!nome||!email||!senha){um('Preencha nome, e-mail e senha.',true);return}
-    if(await rpcMsg('admin_criar_usuario',{p_email:email,p_senha:senha,p_nome:nome,p_papel:$('#uPapel').value},'Usuário criado: '+email+'. Passe a senha a ele pessoalmente.')){$('#uNome').value=$('#uEmail').value=$('#uSenha').value='';usuarios()}
+    const pp0=$('#uPapel').value;if(await rpcMsg(pp0==='vendedor'?'admin_criar_vendedor':'admin_criar_usuario',pp0==='vendedor'?{p_email:email,p_senha:senha,p_nome:nome}:{p_email:email,p_senha:senha,p_nome:nome,p_papel:pp0},'Usuário criado: '+email+'. Passe a senha a ele pessoalmente.')){$('#uNome').value=$('#uEmail').value=$('#uSenha').value='';usuarios()}
   };
   $('#uBody').onclick=async e=>{
     const b=e.target.closest('[data-uacao]');if(!b)return;const id=b.dataset.id,a=b.dataset.uacao;
@@ -718,7 +718,7 @@ const DB=(()=>{
   $('#selDia').onchange=async e=>{dia=e.target.value||hojeSP();clearTimeout(tmr);await carregarPrecos();refresh();if(pedidosJa)await pedidosBuscar()};
   $('#selTab').onchange=async()=>{tabela=$('#selTab').value;clearTimeout(tmr);await carregarPrecos();refresh()};
   sb.auth.getSession().then(({data})=>{if(data&&data.session&&data.session.user)iniciar(data.session.user)});
-  return{todosPedidos:()=>PALL,pedidosAtualizar:async()=>{if(!pedidosJa||Date.now()-ULTP>120000)await pedidosBuscar()},usarTabela,pedidosBuscar,importarVarias,erp:()=>fonte==='erp',salvarData,salvarFim,depoisImportar,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
+  return{recarregarFaixas:async()=>{await carregarRegras()},todosPedidos:()=>PALL,pedidosAtualizar:async()=>{if(!pedidosJa||Date.now()-ULTP>120000)await pedidosBuscar()},usarTabela,pedidosBuscar,importarVarias,erp:()=>fonte==='erp',salvarData,salvarFim,depoisImportar,mostraData,entrar,sair,usuarios,salvarPct,carregarPrecos,pode:()=>pode,tabela:()=>tabela,sb};
 })();
 
 /* abas */
@@ -1063,10 +1063,21 @@ const DEMO=(()=>{let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
 let dPer=7;
 $('#dPer').onclick=e=>{const b=e.target.closest('button');if(!b)return;dPer=+b.dataset.d;document.querySelectorAll('#dPer button').forEach(x=>x.classList.toggle('on',x===b));drawDir()};
 const fmtP=v=>n2(v)+'%';
+async function salvarFaixas(){const m=$('#fxMsg'),L=Object.keys(window.FAIXAS||{});const err=t=>{m.textContent=t;m.className='pmsg err'};
+  const dados={};
+  for(const l of L){dados[l]=[];for(let k=0;k<FAIXAS[l].length;k++){const g=t=>pp((document.querySelector(`.fxi[data-l="${l}"][data-k="${k}"][data-t="${t}"]`)||{}).value);const mi=g('m'),pc=g('c');
+    if(mi==null||pc==null||mi<=0||mi>=100||pc<0||pc>20){return err('Confira os valores: margem entre 0 e 100 e comissão entre 0 e 20.')}
+    if(k&&mi>=dados[l][k-1].minimo){return err('Em '+(LINHA_NOME[l]||l)+' cada faixa de baixo precisa ter margem menor que a de cima.')}
+    dados[l].push({minimo:mi,faixa:FAIXAS[l][k][1],pct:pc})}}
+  m.textContent='Salvando...';m.className='pmsg';
+  for(const l of L){const {error}=await DB.sb.rpc('admin_salvar_faixas',{p_linha:l,p_dados:dados[l]});if(error){return err(error.message)}}
+  await DB.recarregarFaixas();metaFaixasUI();if(itens.length)drawRes();calc();m.textContent='Faixas salvas. Já valem para os novos cálculos.';m.className='pmsg ok'}
 function metaFaixasUI(){const fx=window.FAIXAS||{};if(!Object.keys(fx).length)return false;
   let box=$('#tierBox');if(!box){box=document.createElement('div');box.id='tierBox';box.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:6px';document.querySelector('.card.meta .mg').after(box)}
   const mostraP=!!(window.COMIS&&Object.keys(window.COMIS).length);
-  box.innerHTML=Object.keys(fx).map(l=>`<div><b>${esc(LINHA_NOME[l]||l)}</b><table style="width:100%;margin-top:6px"><tr><th style="text-align:left">Faixa</th><th style="text-align:right">Margem mínima</th>${mostraP?'<th style="text-align:right">Comissão</th>':''}</tr>${fx[l].map(f=>{const c=mostraP&&(window.COMIS[l]||[]).find(x=>x[0]===f[0]);return`<tr><td>${esc(f[1])}</td><td style="text-align:right">${n2(f[0])}%</td>${mostraP?`<td style="text-align:right">${c?n2(c[2])+'%':'—'}</td>`:''}</tr>`}).join('')}</table></div>`).join('');
+  const ed=!!(DB.pode&&DB.pode()&&mostraP);
+  box.innerHTML=Object.keys(fx).map(l=>`<div><b>${esc(LINHA_NOME[l]||l)}</b><table style="width:100%;margin-top:6px"><tr><th style="text-align:left">Faixa</th><th style="text-align:right">Margem mínima</th>${mostraP?'<th style="text-align:right">Comissão</th>':''}</tr>${fx[l].map((f,k)=>{const c=mostraP&&(window.COMIS[l]||[]).find(x=>x[0]===f[0]);const ip=(t,v)=>`<input class="inp fxi" data-l="${l}" data-k="${k}" data-t="${t}" value="${n2(v)}" inputmode="decimal" style="width:84px;height:34px;text-align:right;padding:0 8px"> %`;return`<tr><td>${esc(f[1])}</td><td style="text-align:right">${ed?ip('m',f[0]):n2(f[0])+'%'}</td>${mostraP?`<td style="text-align:right">${c?(ed?ip('c',c[2]):n2(c[2])+'%'):'—'}</td>`:''}</tr>`}).join('')}</table></div>`).join('')+(ed?'<div style="grid-column:1/-1"><button class="btn" id="fxSalvar" style="height:38px;padding:0 16px">Salvar faixas</button> <span id="fxMsg" class="pmsg"></span></div>':'');
+  if(ed)$('#fxSalvar').onclick=salvarFaixas;
   document.querySelector('.card.meta .mg').style.display='none';$('#pForm').textContent='A meta do pedido é a menor faixa. Cada faixa acima tem o seu preço de referência por item.';document.querySelector('.card.meta .mh h4').textContent='Meta por faixa de margem';document.querySelector('.card.meta .mh p').textContent='O pedido inteiro precisa chegar pelo menos à menor faixa. Um item pode ficar abaixo se outro compensar.';return true}
 function pctUI(){if(metaFaixasUI())return;$('#pMargem').value=fmtP(PCT.margem);$('#pFixa').value=fmtP(PCT.fixa);$('#pVar').value=fmtP(PCT.variavel);prevP()}
 const pp=s=>{const x=parseFloat(String(s).replace(/[%\s]/g,'').replace(',','.'));return isNaN(x)?null:x};
