@@ -150,6 +150,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-
 th{background:var(--g6);color:#fff;font-weight:600;text-align:left;padding:9px 10px;white-space:nowrap}
 td{padding:8px 10px;border-bottom:1px solid var(--line)}
 tr.fora td{background:var(--rl)}
+.rfx{color:#5b6675;font-size:11px;white-space:nowrap}
 .pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
 .p-ok{background:var(--g6)}.p-fora{background:var(--r)}.p-conf{background:var(--y)}.p-sem{background:#7b8594}
 .mini{width:70px;height:34px;border:1px solid var(--in);border-radius:8px;padding:0 6px;text-align:right}
@@ -641,7 +642,8 @@ const DB=(()=>{
     (c.data||[]).forEach(x=>{if(x.chave==='percentuais'&&x.valor)PCT={margem:+x.valor.margem||0,fixa:+x.valor.fixa||0,variavel:+x.valor.variavel||0};if(x.chave==='devolucao'&&x.valor)DEVCFG={perda:+x.valor.perda>=0?+x.valor.perda:100,min:0};if(x.chave==='frete'&&x.valor)FRETCFG={perda:+x.valor.perda>=0?+x.valor.perda:100,min:0};if(x.chave==='taxa_bandeja')TAXA_BD=+x.valor||0});
     Object.keys(VINC).forEach(k=>delete VINC[k]);
     (v.data||[]).forEach(x=>{const o={p:x.cod_base};if(+x.kg>0)o.kg=+x.kg;if(+x.fator!==1)o.f=+x.fator;VINC[x.cod]=o});
-    window.COMIS={};if(pode){try{const q=await sb.from('comissao_faixas').select('linha,minimo,faixa,pct').order('minimo',{ascending:false});(q.data||[]).forEach(x=>(COMIS[x.linha]=COMIS[x.linha]||[]).push([+x.minimo,x.faixa,+x.pct]))}catch(e){}}
+    window.FAIXAS={};try{const fq=await sb.rpc('faixas_meta');(fq.data||[]).forEach(x=>(FAIXAS[x.linha]=FAIXAS[x.linha]||[]).push([+x.minimo,x.faixa]))}catch(e){}
+    window.COMIS={};if(pode||(perfil&&!perfil.vendedor)){try{const q=await sb.from('comissao_faixas').select('linha,minimo,faixa,pct').order('minimo',{ascending:false});(q.data||[]).forEach(x=>(COMIS[x.linha]=COMIS[x.linha]||[]).push([+x.minimo,x.faixa,+x.pct]))}catch(e){}}
     Object.keys(BAND).forEach(k=>delete BAND[k]);
     (b.data||[]).forEach(x=>{BAND[x.cod]={g:x.gramas,kg:+x.kg_cx,p:x.cod_base}});
     const sel=$('#selTab');sel.innerHTML=(t.data||[]).map(x=>`<option value="${x.codigo}">${esc(x.nome)}</option>`).join('');
@@ -669,11 +671,11 @@ const DB=(()=>{
     msg(error?'Não salvou a meta: '+error.message:'Meta salva às '+hora(),!!error);
   }
   async function iniciar(user){
-    const {data:p,error}=await sb.from('perfis').select('nome,papel,ativo').eq('id',user.id).maybeSingle();
+    const {data:p,error}=await sb.from('perfis').select('nome,papel,ativo,vendedor').eq('id',user.id).maybeSingle();
     if(error||!p||p.ativo===false){await sb.auth.signOut();$('#erro').textContent='Usuário sem permissão. Peça ao administrador.';return false}
     perfil=p;pode=p.papel==='admin';
     await carregarRegras();await carregarDev();await carregarPrecos();
-    usuario=pode?'suporte':'diretoria';
+    usuario=pode?'suporte':perfil.vendedor?'vendedor':'diretoria';
     $('#erro').textContent='';$('#nome').textContent='Olá, '+(p.nome||user.email);
     $('#login').style.display='none';$('#app').style.display='block';
     $('#tabDir').hidden=false;{const l=$('#lblImp');if(l)l.hidden=!pode;const m=$('#lblSubst');if(m){m.hidden=!pode;m.style.display=pode?'inline-flex':'none'}}$('#tabSup').hidden=!pode;$('#tabUsu').hidden=!pode;
@@ -695,7 +697,7 @@ const DB=(()=>{
     const {data,error}=await sb.rpc('admin_listar_usuarios');
     if(error){um(error.message,true);return}
     const bt='class="btn sec" style="height:34px;padding:0 10px"';
-    $('#uBody').innerHTML=(data||[]).map(u=>`<tr><td>${escU(u.nome)}</td><td>${escU(u.email)}</td><td>${u.papel==='admin'?'Administrador/Suporte':'Diretoria'}</td><td>${u.ativo?'Ativo':'<b style="color:#c4211c">Desativado</b>'}</td><td>${u.ultimo_acesso?new Date(u.ultimo_acesso).toLocaleString('pt-BR'):'—'}</td><td style="white-space:nowrap"><button ${bt} data-uacao="senha" data-id="${u.id}">Trocar senha</button> <button ${bt} data-uacao="ativo" data-id="${u.id}" data-nome="${escU(u.nome)}" data-papel="${u.papel}" data-ativo="${u.ativo}">${u.ativo?'Desativar':'Ativar'}</button> <button class="btn sec" style="height:34px;padding:0 10px;color:#c4211c" data-uacao="del" data-id="${u.id}" data-nome="${escU(u.nome)}">Excluir</button></td></tr>`).join('')||'<tr><td colspan="6">Nenhum usuário.</td></tr>';
+    $('#uBody').innerHTML=(data||[]).map(u=>`<tr><td>${escU(u.nome)}</td><td>${escU(u.email)}</td><td>${u.papel==='admin'?'Administrador/Suporte':u.vendedor?'Vendedor':'Diretoria'}</td><td>${u.ativo?'Ativo':'<b style="color:#c4211c">Desativado</b>'}</td><td>${u.ultimo_acesso?new Date(u.ultimo_acesso).toLocaleString('pt-BR'):'—'}</td><td style="white-space:nowrap">${u.papel==="admin"?"":`<button ${bt} data-uacao="vend" data-id="${u.id}" data-vend="${u.vendedor?1:0}">${u.vendedor?"Passar a Diretoria":"Marcar Vendedor"}</button> `}<button ${bt} data-uacao="senha" data-id="${u.id}">Trocar senha</button> <button ${bt} data-uacao="ativo" data-id="${u.id}" data-nome="${escU(u.nome)}" data-papel="${u.papel}" data-ativo="${u.ativo}">${u.ativo?'Desativar':'Ativar'}</button> <button class="btn sec" style="height:34px;padding:0 10px;color:#c4211c" data-uacao="del" data-id="${u.id}" data-nome="${escU(u.nome)}">Excluir</button></td></tr>`).join('')||'<tr><td colspan="6">Nenhum usuário.</td></tr>';
   }
   $('#uOlho').onclick=e=>{const i=$('#uSenha'),v=i.type==='password';i.type=v?'text':'password';e.currentTarget.querySelector('.risco').style.display=v?'block':'none'};
   $('#uCriar').onclick=async()=>{
@@ -706,6 +708,7 @@ const DB=(()=>{
   $('#uBody').onclick=async e=>{
     const b=e.target.closest('[data-uacao]');if(!b)return;const id=b.dataset.id,a=b.dataset.uacao;
     if(a==='senha'){const n=prompt('Nova senha (mínimo 8 caracteres):');if(!n)return;await rpcMsg('admin_trocar_senha',{p_id:id,p_senha:n},'Senha trocada.')}
+    else if(a==='vend'){if(await rpcMsg('admin_definir_vendedor',{p_id:id,p_vend:b.dataset.vend!=='1'},b.dataset.vend==='1'?'Agora é Diretoria.':'Agora é Vendedor.'))usuarios()}
     else if(a==='ativo'){const at=b.dataset.ativo==='true';if(await rpcMsg('admin_alterar_usuario',{p_id:id,p_nome:b.dataset.nome,p_papel:b.dataset.papel,p_ativo:!at},at?'Usuário desativado.':'Usuário ativado.'))usuarios()}
     else if(a==='del'){if(!confirm('Excluir o usuário '+b.dataset.nome+'? Não pode ser desfeito.'))return;if(await rpcMsg('admin_excluir_usuario',{p_id:id},'Usuário excluído.'))usuarios()}
   };
@@ -725,7 +728,10 @@ $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)abrir(b.dataset.v
 
 /* regra: a meta é da margem do PEDIDO inteiro */
 let PCT={margem:10,fixa:8,variavel:5};
-const soma=()=>PCT.margem+PCT.fixa+PCT.variavel;
+const LINCTX={v:null};
+const metaFaixa=()=>{const l=LINCTX.v||(typeof DB!=='undefined'&&DB.tabela?DB.tabela():null),f=(window.FAIXAS||{})[l];return f&&f.length?Math.min(...f.map(x=>x[0])):null};
+const soma=()=>{const m=metaFaixa();return m!=null?m:PCT.margem+PCT.fixa+PCT.variavel};
+const faixasAtuais=()=>{const l=LINCTX.v||(typeof DB!=='undefined'&&DB.tabela?DB.tabela():null);return((window.FAIXAS||{})[l]||[]).slice().sort((a,b)=>a[0]-b[0])};
 const fator=()=>1-soma()/100;
 const refCx=t=>t&&t.p!=null&&fator()>0?r2(t.p/fator()):null;
 /* bandejas (planilha bandeja_preco_1.xlsx): custo da bandeja = custo da caixa digitado ÷ (kg da caixa ÷ kg da bandeja) + taxa fixa */
@@ -755,10 +761,15 @@ function avaliar(cod,preco,uni,desc){
 const LBL={ok:'ACIMA DA META',fora:'ABAIXO DA META',conf:'INFORMAR KG/CX',sem:'FORA DA TABELA'};
 const lbl=r=>r.st==='sem'&&r.mot==='zero'?'NA TABELA, SEM CUSTO':LBL[r.st];
 /* comissão por faixa de margem (faixas vêm do banco, só Administrador) */
-const admCom=()=>typeof DB!=='undefined'&&DB.pode&&DB.pode()&&window.COMIS&&Object.keys(window.COMIS).length>0;
+const admCom=()=>ehDir()&&window.COMIS&&Object.keys(window.COMIS).length>0;
 function comissao(linha,mg,base){const fx=(window.COMIS||{})[linha];if(!fx||!fx.length||mg==null)return null;
   const f=fx.find(x=>mg>=x[0]-1e-9),asc=[...fx].sort((a,b)=>a[0]-b[0]),prox=asc.find(x=>x[0]>mg+1e-9)||null;
   return{faixa:f?f[1]:null,pct:f?f[2]:0,val:f?base*f[2]/100:0,prox}}
+const refFaixas=r=>{if(r.cu==null||r.ex)return'';const fx=faixasAtuais().slice(1);if(!fx.length)return'';const k=1-(r.dv||0);
+  return fx.map(f=>`<br><small class="rfx">${esc(f[1])} ${brl(r2(r.cu/((1-f[0]/100)*k)))}</small>`).join('')};
+function faixaDica(T){const fx=faixasAtuais();if(!fx.length||T.mg==null)return'';let at=null;fx.forEach(f=>{if(T.mg>=f[0]-1e-9)at=f});
+  const nx=fx.filter(f=>f[0]>T.mg+1e-9).map(f=>{const alvo=T.custo/(1-f[0]/100),fl=(alvo-T.venda)*(T.venda>0?T.bruto/T.venda:1);return f[1]+' faltam '+brl(fl)});
+  return ' Faixa atual: '+(at?at[1]:'abaixo do mínimo')+'.'+(nx.length?' Para '+nx.join(' · ')+' no valor do pedido.':'')}
 function totais(rs){const v=rs.filter(r=>!r.ex&&r.cu!=null);const bruto=v.reduce((a,r)=>a+r.tq*r.pr,0),venda=v.reduce((a,r)=>a+r.tq*r.pr*(1-(r.dv||0)),0),custo=v.reduce((a,r)=>a+r.tq*r.cu,0);
   const mg=venda>0?(venda-custo)/venda*100:null;const alvo=fator()>0?custo/fator():null;return{venda,bruto,custo,mg,falta:alvo!=null?alvo-venda:null,faltaB:alvo!=null?(alvo-venda)*(venda>0?bruto/venda:1):null,ok:mg!=null&&mg>=soma()-1e-9,n:v.length}}
 
@@ -805,7 +816,7 @@ function rowHtml(r){const man=orig&&orig.manual;
     <td><button class="acao des" data-esal="${r.id}">Salvar</button> <button class="acao" data-ecan="1">Cancelar</button></td></tr>`}
   return `<tr class="${r.ex?'exc':r.st==='fora'?'fora':''}"><td>${r.cod}</td><td>${esc(r.desc)}</td><td>${esc(r.uni)}</td><td class="num">${n2(r.tq).replace(',00','')}</td><td class="num">${brl(r.pr)}</td><td class="num">${brl(r.tq*r.pr)}</td>
   <td class="num">${r.mg==null?'—':n2(r.mg)+'%'}</td>
-  <td class="num">${r.st==='conf'&&!r.ex?`<input class="mini" data-kg="${r.cod}" inputmode="decimal" placeholder="kg/cx" aria-label="Kg por caixa">`:brl(r.ref)}</td>
+  <td class="num">${r.st==='conf'&&!r.ex?`<input class="mini" data-kg="${r.cod}" inputmode="decimal" placeholder="kg/cx" aria-label="Kg por caixa">`:brl(r.ref)+refFaixas(r)}</td>
   <td><span class="pill p-${r.ex?'exc':r.st}">${r.ex?'EXCLUÍDO':lbl(r)}</span></td>
   <td>${r.ex?`<button class="acao des" data-des="${r.id}">Desfazer</button>`:(man?`<button class="acao des" data-edit="${r.id}">Editar</button> `:'')+`<button class="acao" data-exc="${r.id}">Excluir</button>`}</td></tr>`}
 function drawRes(){
@@ -819,11 +830,12 @@ function drawRes(){
   const lj=lojas.map(l=>esc(l.nome)+(l.cod?' ('+esc(l.cod)+')':'')).join(', ');
   const semCu=c('conf')+c('sem');
   const CM=(admCom()&&T.mg!=null)?comissao(DB.tabela(),T.mg,T.bruto):null;
+  const faixaAt=(()=>{const fx=faixasAtuais();let a=null;fx.forEach(f=>{if(T.mg!=null&&T.mg>=f[0]-1e-9)a=f});return a})();
   const ped=T.mg==null?`<div class="ped"><div class="pst">Sem itens com custo para calcular</div></div>`:`
   <div class="ped ${T.ok?'ok':'fora'}">
     <div class="pst">${T.ok?'PEDIDO DENTRO DA META':'PEDIDO ABAIXO DA META'}</div>
-    <div class="pnum"><div><small>Margem do pedido</small><b>${n2(T.mg)}%</b></div><div><small>Meta da diretoria</small><b>${n2(soma())}%</b></div>${ORDK>1.0001?`<div><small>Valor bruto</small><b>${brl(T.bruto*ORDK)}</b></div><div><small>Desconto do pedido</small><b>${brl(T.bruto*(ORDK-1))} · ${n2((1-1/ORDK)*100)}%</b></div>`:''}<div><small>Valor do pedido</small><b>${brl(T.bruto)}</b></div>${DESCP>0?`<div><small>Desconto padrão</small><b>${n2(DESCP*100)}%</b></div>`:''}${DEVP>0?`<div><small>Devolução esperada</small><b>${n2(DEVP*100)}%</b></div>`:''}${FRETP>0?`<div><small>Frete esperado</small><b>${n2(FRETP*100)}%</b></div>`:''}${dir?`<div><small>Custo (tabela)</small><b>${brl(T.custo)}</b></div>`:''}${CM?`<div><small>Comissão esperada</small><b>${brl(CM.val)}${CM.faixa?' · '+CM.faixa+' '+n2(CM.pct)+'%':' · sem faixa'}</b></div>`:''}</div>
-    <div class="pdica">${T.ok?(c('fora')===1?'O item abaixo da meta está sendo compensado pelos itens acima.':c('fora')?'Os '+c('fora')+' itens abaixo da meta estão sendo compensados pelos itens acima.':'Todos os itens estão acima da meta.')+(T.faltaB<0?' Sobra de '+brl(-T.faltaB)+' no valor acima da meta.':''):'Para atingir a meta, o pedido precisa de mais '+brl(T.faltaB)+' no valor (aumentando preço, já contando frete e devolução) ou excluir itens com margem baixa.'}${semCu?' '+semCu+' item(ns) sem custo não entram na conta.':''}${CM&&CM.prox?' Comissão: para a faixa '+CM.prox[1]+' falta chegar a '+n2(CM.prox[0])+'% de margem.':''}${dicaCli()}</div>
+    <div class="pnum"><div><small>Margem do pedido</small><b>${n2(T.mg)}%</b></div><div><small>Meta (faixa mínima)</small><b>${n2(soma())}%</b></div>${ORDK>1.0001?`<div><small>Valor bruto</small><b>${brl(T.bruto*ORDK)}</b></div><div><small>Desconto do pedido</small><b>${brl(T.bruto*(ORDK-1))} · ${n2((1-1/ORDK)*100)}%</b></div>`:''}<div><small>Valor do pedido</small><b>${brl(T.bruto)}</b></div>${DESCP>0?`<div><small>Desconto padrão</small><b>${n2(DESCP*100)}%</b></div>`:''}${DEVP>0?`<div><small>Devolução esperada</small><b>${n2(DEVP*100)}%</b></div>`:''}${FRETP>0?`<div><small>Frete esperado</small><b>${n2(FRETP*100)}%</b></div>`:''}${dir?`<div><small>Custo (tabela)</small><b>${brl(T.custo)}</b></div>`:''}${CM?`<div><small>Comissão esperada</small><b>${brl(CM.val)}${CM.faixa?' · '+CM.faixa+' '+n2(CM.pct)+'%':' · sem faixa'}</b></div>`:''}</div>
+    <div class="pdica">${T.ok?(c('fora')===1?'O item abaixo da meta está sendo compensado pelos itens acima.':c('fora')?'Os '+c('fora')+' itens abaixo da meta estão sendo compensados pelos itens acima.':'Todos os itens estão acima da meta.')+(T.faltaB<0?' Sobra de '+brl(-T.faltaB)+' no valor acima da meta.':''):'Para atingir a meta, o pedido precisa de mais '+brl(T.faltaB)+' no valor (aumentando preço, já contando frete e devolução) ou excluir itens com margem baixa.'}${semCu?' '+semCu+' item(ns) sem custo não entram na conta.':''}${faixaDica(T)}${dicaCli()}</div>
   </div>`;
   $('#resumo').innerHTML=ped+`
   <div class="kpis">
@@ -1051,7 +1063,12 @@ const DEMO=(()=>{let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
 let dPer=7;
 $('#dPer').onclick=e=>{const b=e.target.closest('button');if(!b)return;dPer=+b.dataset.d;document.querySelectorAll('#dPer button').forEach(x=>x.classList.toggle('on',x===b));drawDir()};
 const fmtP=v=>n2(v)+'%';
-function pctUI(){$('#pMargem').value=fmtP(PCT.margem);$('#pFixa').value=fmtP(PCT.fixa);$('#pVar').value=fmtP(PCT.variavel);prevP()}
+function metaFaixasUI(){const fx=window.FAIXAS||{};if(!Object.keys(fx).length)return false;
+  let box=$('#tierBox');if(!box){box=document.createElement('div');box.id='tierBox';box.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:6px';document.querySelector('.card.meta .mg').after(box)}
+  const mostraP=!!(window.COMIS&&Object.keys(window.COMIS).length);
+  box.innerHTML=Object.keys(fx).map(l=>`<div><b>${esc(LINHA_NOME[l]||l)}</b><table style="width:100%;margin-top:6px"><tr><th style="text-align:left">Faixa</th><th style="text-align:right">Margem mínima</th>${mostraP?'<th style="text-align:right">Comissão</th>':''}</tr>${fx[l].map(f=>{const c=mostraP&&(window.COMIS[l]||[]).find(x=>x[0]===f[0]);return`<tr><td>${esc(f[1])}</td><td style="text-align:right">${n2(f[0])}%</td>${mostraP?`<td style="text-align:right">${c?n2(c[2])+'%':'—'}</td>`:''}</tr>`}).join('')}</table></div>`).join('');
+  document.querySelector('.card.meta .mg').style.display='none';$('#pForm').textContent='A meta do pedido é a menor faixa. Cada faixa acima tem o seu preço de referência por item.';document.querySelector('.card.meta .mh h4').textContent='Meta por faixa de margem';document.querySelector('.card.meta .mh p').textContent='O pedido inteiro precisa chegar pelo menos à menor faixa. Um item pode ficar abaixo se outro compensar.';return true}
+function pctUI(){if(metaFaixasUI())return;$('#pMargem').value=fmtP(PCT.margem);$('#pFixa').value=fmtP(PCT.fixa);$('#pVar').value=fmtP(PCT.variavel);prevP()}
 const pp=s=>{const x=parseFloat(String(s).replace(/[%\s]/g,'').replace(',','.'));return isNaN(x)?null:x};
 function lerP(){return{margem:pp($('#pMargem').value),fixa:pp($('#pFixa').value),variavel:pp($('#pVar').value)}}
 function prevP(){const v=lerP(),s=(v.margem||0)+(v.fixa||0)+(v.variavel||0);$('#pSoma').textContent=n2(s)+'%';
@@ -1153,13 +1170,13 @@ $('#tabFile').onchange=async e=>{if(typeof DB!=='undefined'&&DB.importarVarias){
 let rTipo='ped';
 const LINHA_NOME={MERCADOS:'Custo (Mercados)',CEASA_PEDRA:'Ceasa e Pedra'};
 const tabLinha=l=>{const T2=window.TABS2;if(!l||!T2||!(l in T2))return null;const m=T2[l];return m?new Map([...m].map(([c,p])=>[c,{p}])):new Map()};
-const evIts=(its,o)=>{const x=o&&o.linha?tabLinha(o.linha):null;TBLX=x;DEVX=o&&o.dev!=null?1-(1-o.dev)*(1-finOf(o.nome))*(1-(o.frete||0)):null;try{return its.map(it=>({...it,...avaliar(it.cod,it.pr,it.uni,it.desc)}))}finally{TBLX=null;DEVX=null}};
+const evIts=(its,o)=>{const x=o&&o.linha?tabLinha(o.linha):null;TBLX=x;LINCTX.v=o&&o.linha?o.linha:null;DEVX=o&&o.dev!=null?1-(1-o.dev)*(1-finOf(o.nome))*(1-(o.frete||0)):null;try{return its.map(it=>({...it,...avaliar(it.cod,it.pr,it.uni,it.desc)}))}finally{TBLX=null;DEVX=null;LINCTX.v=null}};
 function ordensRel(){
   if($('#rSrc').value==='erp')return((typeof DB!=='undefined'&&DB.todosPedidos&&DB.todosPedidos().length)?DB.todosPedidos():RELS).map(o=>({vend:o.vend,nome:o.nome,ped:o.ped,linha:o.linha,semSetor:o.semSetor,its:evIts(o.its,o)}));
   return SESS.filter(a=>a.full&&a.full.length).map(a=>({nome:a.cli||'Pedido',ped:'',its:a.full}))}
 let rDados={cab:[],lin:[],nome:'relatorio'};
 function drawRel(){
-  const admC=(typeof DB!=='undefined'&&DB.pode&&DB.pode());$('#rComBt').hidden=!admC;if(rTipo==='com'&&!admC){rTipo='ped';document.querySelectorAll('#rTipo button').forEach(x=>x.classList.toggle('on',x.dataset.r==='ped'))}
+  const admC=admCom();$('#rComBt').hidden=!admC;if(rTipo==='com'&&!admC){rTipo='ped';document.querySelectorAll('#rTipo button').forEach(x=>x.classList.toggle('on',x.dataset.r==='ped'))}
   const dir=ehDir(),O=ordensRel(),M=soma();let cab=[],lin=[],kp=[],info='';
   const vaz=O.length?'Nada a mostrar neste relatório para os pedidos carregados.':$('#rSrc').value==='erp'?'Nenhum pedido do ERP encontrado para o dia escolhido no topo. Mude o dia ou veja em Conferir pedido, Pedidos do ERP.':'Nenhum pedido conferido nesta sessão. Importe ou lance um pedido em Conferir pedido.';
   if(rTipo==='com'){
