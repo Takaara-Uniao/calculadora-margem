@@ -1386,8 +1386,6 @@ function verificar(){const L=[],add=(st,t,d,f)=>L.push({st,t,d,f:f||''});
     const sem=rs.filter(r=>r.st==='sem'),conf=rs.filter(r=>r.st==='conf');
     add(sem.length?'aten':'ok','Pedido em tela: itens fora da tabela',sem.length?sem.map(r=>r.cod+' '+r.desc).join(', '):'Todos os itens do pedido estão na tabela.',sem.length?'Cadastrar o produto na tabela de preços ou conferir o código.':'');
     add(conf.length?'aten':'ok','Pedido em tela: itens em KG sem kg/cx',conf.length?conf.map(r=>r.cod+' '+r.desc).join(', '):'Nenhum.',conf.length?'Informar o kg por caixa (campo na linha do item).':'');
-    if(orig.manual){const f=[];if(!$('#mCnpj').value.replace(/\D/g,''))f.push('CNPJ');if(!$('#mLoja').value.trim())f.push('código da loja');if(!$('#mNome').value.trim())f.push('nome da loja');
-      add(f.length?'aten':'ok','Pedido em tela: cabeçalho da planilha',f.length?'Faltam: '+f.join(', ')+'.':'CNPJ, código e nome da loja preenchidos.',f.length?'Sem isso o ERP não liga o pedido ao cliente na importação.':'')}
   }else add('pend','Pedido em tela','Nenhum pedido aberto para verificar.','Importe ou lance um pedido e clique em Atualizar.');
   /* relatório do ERP */
   if(RELS.length){const fora=new Map(),vl=new Map();RELS.forEach(o=>evIts(o.its,o).forEach(i=>{if(i.st==='sem'||i.st==='conf'){fora.set(i.cod,i.desc);vl.set(i.cod,(vl.get(i.cod)||0)+i.tq*i.pr)}}));
@@ -1402,12 +1400,7 @@ const PEND=[
  ['pend','Vínculos de produtos usados no cálculo','Repolho Verde Kilo (138) usa o preço do Repolho Verde Caixa (39), caixa de 20 kg; Repolho Roxo Kilo (122) usa o Roxo Caixa (40), caixa de 14 kg; Pimenta Vermelha (142) usa a Pimenta Ardida (30); Tomate 18kg (13) usa o 46; Tomate Longa Vida 18kg (48) usa o 42. Kg por caixa pré-preenchido: 39 = 20, 40 = 14, 46 = 20. Vieram da conversa do Foco de Venda.','Confirmar. Tomate Italiano 18kg (13) usa 90% do preço do 46 (caixa de 18 kg; 330 vira 297) e Tomate Longa Vida 18kg (48) usa 90% do 42 (caixa de 18 kg).'],
  ['pend','Código D1 da planilha do ERP','Não sabemos o que significa o "98" do modelo Carrefour. Hoje o campo é opcional e vai vazio.','Testar a importação no ERP sem D1; se recusar, descobrir o significado com quem criou a planilha.'],
  ['pend','O ERP aceita o .xlsx exportado?','O download só gera .xlsx (o .xlsm do modelo perde as macros) e o pedido lançado à mão sai sem a formatação original.','Importar uma planilha exportada no ERP e avisar o resultado.'],
- ['pend','Preços do ERP (SQL Server)','A tabela de preços e o custo (última compra + média ponderada do estoque) ainda são de exemplo.','Criar as views da empresa 503 e ligar a calculadora.'],
- ['pend','Desconto, devolução e frete por cliente','Percentuais do mês anterior ainda não entram na conta.','Depende das views; hoje só vale margem + despesa fixa + despesa variável.'],
- ['pend','Login por vendedor e gravação dos pedidos','Qualquer usuário entra e os pedidos ficam só na sessão. A aba Diretoria e os Relatórios usam dados de exemplo/sessão.','Precisa de servidor/banco; sem isso não há histórico.'],
- ['pend','Cadastro de clientes','Lista de 5 clientes de exemplo; CNPJs de exemplo (exceto o do Carrefour).','Trazer clientes, CNPJ e código da loja do ERP.'],
- ['pend','Painel de lucro dos pedidos vendidos (só diretoria)','Ideia já explicada; ainda não construída.','Depende das views de vendas do ERP.'],
- ['pend','Tabela de Preços online (Marcos Kioto)','Página separada; vendedores precisam de conta Claude e o compartilhamento é feito pelo dono.','Definir quem libera as tabelas e se os vendedores terão acesso.']];
+ ['pend','Painel de lucro dos pedidos vendidos (só diretoria)','Ideia já explicada; ainda não construída.','Depende das views de vendas do ERP.']];
 function drawSup(){SUP=verificar();const n=s=>SUP.filter(x=>x.st===s).length;
   $('#supKpi').innerHTML=`<div><small>Precisa de atenção</small><b class="${n('aten')?'r':'g'}">${n('aten')}</b></div><div><small>Pendências</small><b>${n('pend')}</b></div><div><small>Verificações OK</small><b class="g">${n('ok')}</b></div><div><small>Pendências do projeto</small><b>${PEND.length}</b></div>`;
   const lab={aten:'ATENÇÃO',pend:'PENDENTE',ok:'OK'},it=x=>`<div class="si"><span class="pill p-${x[0]==='ok'?'okk':x[0]}">${lab[x[0]]}</span><div><b>${esc(x[1])}</b><p>${esc(x[2])}</p>${x[3]?`<p class="do">→ ${esc(x[3])}</p>`:''}</div></div>`;
