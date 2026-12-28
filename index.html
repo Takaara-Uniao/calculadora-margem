@@ -332,9 +332,9 @@ tr.fora td{background:#fff6e5}
 .out .parab.fita span{color:#fff;text-shadow:0 3px 0 #7a4a00,0 0 12px rgba(255,255,255,.5)}
 .out .parab.fita.verm{background:linear-gradient(180deg,#ff8a7a,#e0372a 55%,#9a170e);border-color:#4d0a05;box-shadow:0 6px 0 #4d0a05,0 12px 20px rgba(0,0,0,.35);max-width:94%}
 .out .parab.fita.verm span{display:block;line-height:1.15;font-size:clamp(16px,2vw,24px);text-shadow:0 3px 0 #5b0d07,0 0 12px rgba(255,255,255,.35)}
-.ped.fora{position:relative;padding-right:min(34%,230px)}
+.ped.fora,.ped.ok{position:relative;padding-right:min(34%,230px)}
 .ped .pbravo{position:absolute;right:16px;bottom:0;height:clamp(120px,86%,190px);width:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
-@media(max-width:640px){.ped.fora{padding-right:22px}.ped .pbravo{display:none}}
+@media(max-width:640px){.ped.fora,.ped.ok{padding-right:22px}.ped .pbravo{display:none}}
 .out .srouro{display:block;margin-left:auto;margin-right:auto;height:clamp(160px,30vh,240px);width:auto;max-width:60%;object-fit:contain;margin-bottom:-4px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
 .out .srouro.pop{transform-origin:50% 100%;animation:opula .85s cubic-bezier(.2,1.5,.4,1) both}
 @media(prefers-reduced-motion:reduce){.out .srouro.pop{animation:none!important}}
@@ -906,7 +906,7 @@ function drawRes(){
   const faixaAt=(()=>{const fx=faixasAtuais();let a=null;fx.forEach(f=>{if(T.mg!=null&&T.mg>=f[0]-1e-9)a=f});return a})();
   const ped=T.mg==null?`<div class="ped"><div class="pst">Sem itens com custo para calcular</div></div>`:`
   <div class="ped ${T.ok?'ok':'fora'}">
-    <div class="pst">${T.ok?'PEDIDO DENTRO DA META':'ATENÇÃO! ABAIXO DA META'}</div>${T.ok?'':`<img class="pbravo" src="senhor-bravo.webp" alt="" onerror="this.style.display='none'">`}
+    <div class="pst">${T.ok?'PEDIDO DENTRO DA META':'ATENÇÃO! ABAIXO DA META'}</div><img class="pbravo" src="${T.ok?'senhor-ouro.webp':'senhor-bravo.webp'}" alt="" onerror="this.style.display='none'">
     <div class="pnum"><div><small>Margem do pedido</small><b>${n2(T.mg)}%</b></div><div><small>Meta (faixa mínima)</small><b>${n2(soma())}%</b></div>${ORDK>1.0001?`<div><small>Valor bruto</small><b>${brl(T.bruto*ORDK)}</b></div><div><small>Desconto do pedido</small><b>${brl(T.bruto*(ORDK-1))} · ${n2((1-1/ORDK)*100)}%</b></div>`:''}<div><small>Valor do pedido</small><b>${brl(T.bruto)}</b></div><div><small>Desconto concedido</small><b>${n2(DESCGER*100)}%</b></div>${dir?`<div><small>Custo (tabela)</small><b>${brl(T.custo)}</b></div>`:''}${CM?`<div><small>Comissão esperada</small><b>${brl(CM.val)}${CM.faixa?' · '+CM.faixa+' '+n2(CM.pct)+'%':' · sem faixa'}</b></div>`:''}</div>
     <div class="pdica">${T.ok?(c('fora')===1?'O item abaixo da meta está sendo compensado pelos itens acima.':c('fora')?'Os '+c('fora')+' itens abaixo da meta estão sendo compensados pelos itens acima.':'Todos os itens estão acima da meta.')+(T.faltaB<0?' Sobra de '+brl(-T.faltaB)+' no valor acima da meta.':''):'Para atingir a meta, o pedido precisa de mais '+brl(T.faltaB)+' no valor (aumentando o preço, já contando o desconto) ou excluir itens com margem baixa.'}${semCu?' '+semCu+' item(ns) sem custo não entram na conta.':''}${faixaDica(T)}${dicaCli()}</div>
   </div>`;
