@@ -275,7 +275,7 @@ tr.fora td{background:#fff6e5}
       <div class="msg" id="msg" role="status"></div>
     </div>
   </div>
-  <div class="card" id="cliBar" style="padding:12px 16px;margin-top:12px" hidden><label style="display:block"><span style="font-size:13px;font-weight:500">Cliente do pedido (desconto padrão e devolução esperada)</span><input class="inp" id="cliSel" list="mCliL" placeholder="Código ou nome do cliente" autocomplete="off" style="margin-top:6px"></label><div id="cliInfo" style="font-size:12.5px;color:var(--mut);margin-top:6px"></div></div>
+  <div class="card" id="cliBar" style="padding:12px 16px;margin-top:12px" hidden><label style="display:block"><span style="font-size:13px;font-weight:500">Cliente do pedido (desconto padrão)</span><input class="inp" id="cliSel" list="mCliL" placeholder="Código ou nome do cliente" autocomplete="off" style="margin-top:6px"></label><div id="cliInfo" style="font-size:12.5px;color:var(--mut);margin-top:6px"></div></div>
   <div id="relLista" hidden></div>
   <div id="resumo"></div>
 </section>
@@ -907,8 +907,8 @@ function drawRes(){
   const ped=T.mg==null?`<div class="ped"><div class="pst">Sem itens com custo para calcular</div></div>`:`
   <div class="ped ${T.ok?'ok':'fora'}">
     <div class="pst">${T.ok?'PEDIDO DENTRO DA META':'ATENÇÃO! ABAIXO DA META'}</div>${T.ok?'':`<img class="pbravo" src="senhor-bravo.webp" alt="" onerror="this.style.display='none'">`}
-    <div class="pnum"><div><small>Margem do pedido</small><b>${n2(T.mg)}%</b></div><div><small>Meta (faixa mínima)</small><b>${n2(soma())}%</b></div>${ORDK>1.0001?`<div><small>Valor bruto</small><b>${brl(T.bruto*ORDK)}</b></div><div><small>Desconto do pedido</small><b>${brl(T.bruto*(ORDK-1))} · ${n2((1-1/ORDK)*100)}%</b></div>`:''}<div><small>Valor do pedido</small><b>${brl(T.bruto)}</b></div>${DESCP>0?`<div><small>Desconto padrão</small><b>${n2(DESCP*100)}%</b></div>`:''}${DEVP>0?`<div><small>Devolução esperada</small><b>${n2(DEVP*100)}%</b></div>`:''}${FRETP>0?`<div><small>Frete esperado</small><b>${n2(FRETP*100)}%</b></div>`:''}${dir?`<div><small>Custo (tabela)</small><b>${brl(T.custo)}</b></div>`:''}${CM?`<div><small>Comissão esperada</small><b>${brl(CM.val)}${CM.faixa?' · '+CM.faixa+' '+n2(CM.pct)+'%':' · sem faixa'}</b></div>`:''}</div>
-    <div class="pdica">${T.ok?(c('fora')===1?'O item abaixo da meta está sendo compensado pelos itens acima.':c('fora')?'Os '+c('fora')+' itens abaixo da meta estão sendo compensados pelos itens acima.':'Todos os itens estão acima da meta.')+(T.faltaB<0?' Sobra de '+brl(-T.faltaB)+' no valor acima da meta.':''):'Para atingir a meta, o pedido precisa de mais '+brl(T.faltaB)+' no valor (aumentando preço, já contando frete e devolução) ou excluir itens com margem baixa.'}${semCu?' '+semCu+' item(ns) sem custo não entram na conta.':''}${faixaDica(T)}${dicaCli()}</div>
+    <div class="pnum"><div><small>Margem do pedido</small><b>${n2(T.mg)}%</b></div><div><small>Meta (faixa mínima)</small><b>${n2(soma())}%</b></div>${ORDK>1.0001?`<div><small>Valor bruto</small><b>${brl(T.bruto*ORDK)}</b></div><div><small>Desconto do pedido</small><b>${brl(T.bruto*(ORDK-1))} · ${n2((1-1/ORDK)*100)}%</b></div>`:''}<div><small>Valor do pedido</small><b>${brl(T.bruto)}</b></div>${DESCP>0?`<div><small>Desconto concedido</small><b>${n2(DESCP*100)}%</b></div>`:''}${dir?`<div><small>Custo (tabela)</small><b>${brl(T.custo)}</b></div>`:''}${CM?`<div><small>Comissão esperada</small><b>${brl(CM.val)}${CM.faixa?' · '+CM.faixa+' '+n2(CM.pct)+'%':' · sem faixa'}</b></div>`:''}</div>
+    <div class="pdica">${T.ok?(c('fora')===1?'O item abaixo da meta está sendo compensado pelos itens acima.':c('fora')?'Os '+c('fora')+' itens abaixo da meta estão sendo compensados pelos itens acima.':'Todos os itens estão acima da meta.')+(T.faltaB<0?' Sobra de '+brl(-T.faltaB)+' no valor acima da meta.':''):'Para atingir a meta, o pedido precisa de mais '+brl(T.faltaB)+' no valor (aumentando o preço, já contando o desconto) ou excluir itens com margem baixa.'}${semCu?' '+semCu+' item(ns) sem custo não entram na conta.':''}${faixaDica(T)}${dicaCli()}</div>
   </div>`;
   $('#resumo').innerHTML=ped+`
   <div class="kpis">
@@ -978,14 +978,14 @@ function aplicaCli(c){CLISEL=c||null;
   const ff=(typeof freteCli==='function')?freteCli(c.c):{f:0,perc:null,sem:false,media:false};
   DEVP=dd.f;FRETP=ff.f;FRETINFO={perc:ff.perc,media:ff.media};FINP=finOf(c.n);CONCP=(+c.desc||0)/100;DESCP=1-(1-CONCP)*(1-FINP);DEV=1-(1-DEVP)*(1-DESCP)*(1-FRETP);DEVINFO={perc:dd.perc,semHist:dd.sem,media:dd.media}}
 function cliInfoTxt(){const c=CLISEL;
-  if(c)return esc(c.n)+' · desconto padrão '+n2(CONCP*100)+'%'+(FINP>0?' · desconto concedido + financeiro '+n2(FINP*100)+'%':'')+' · devolução esperada '+n2(DEVP*100)+'% · frete esperado '+n2(FRETP*100)+'%'+((DEVINFO&&DEVINFO.media)||(FRETINFO&&FRETINFO.media)?' (média geral onde o cliente não tem histórico)':'');
-  return LOCKCLI&&!ehDir()?'Escolha o cliente para ver a margem.':'Sem cliente escolhido: a margem não considera desconto padrão nem devolução.'}
+  if(c)return esc(c.n)+' · desconto padrão '+n2(CONCP*100)+'%'+(FINP>0?' · desconto concedido + financeiro '+n2(FINP*100)+'%':'');
+  return LOCKCLI&&!ehDir()?'Escolha o cliente para ver a margem.':'Sem cliente escolhido: a margem não considera o desconto padrão.'}
 function mostraCli(){const i=$('#cliInfo');if(i)i.innerHTML=cliInfoTxt()}
 function autoCli(cnpj){const dg=String(cnpj||'').replace(/\D/g,''),m=dg?CLI.filter(c=>String(c.cnpj||'').replace(/\D/g,'')===dg):[];
   if(m.length===1){aplicaCli(m[0]);$('#cliSel').value=m[0].c+' · '+m[0].n}else{aplicaCli(null);$('#cliSel').value=''}mostraCli()}
 function dicaCli(){
-  if(DESCP>0||DEVP>0||FRETP>0)return ' A margem já desconta '+[CONCP>0?'o desconto padrão do cliente ('+n2(CONCP*100)+'%)':'',FINP>0?'o desconto concedido + financeiro ('+n2(FINP*100)+'%)':'',FRETP>0?'o frete esperado ('+n2(FRETP*100)+'% do valor, últimos 120 dias'+(FRETINFO&&FRETINFO.media?', média geral por falta de histórico':'')+')':'',DEVP>0?'a devolução esperada ('+n2(DEVP*100)+'% do valor, últimos 90 dias'+(DEVINFO&&DEVINFO.media?', média geral por falta de histórico':'')+')':''].filter(Boolean).join(' e ')+'.';
-  if(LOCKCLI&&!CLISEL&&!(orig&&orig.erp))return ' Sem cliente escolhido: margem sem desconto padrão nem devolução.';return ''}
+  if(DESCP>0)return ' A margem já desconta '+[CONCP>0?'o desconto padrão do cliente ('+n2(CONCP*100)+'%)':'',FINP>0?'o desconto concedido + financeiro ('+n2(FINP*100)+'%)':''].filter(Boolean).join(' e ')+'.';
+  if(LOCKCLI&&!CLISEL&&!(orig&&orig.erp))return ' Sem cliente escolhido: margem sem desconto padrão.';return ''}
 $('#cliSel').addEventListener('input',()=>{const c=achaCli($('#cliSel').value);if(c){aplicaCli(c)}else if(!$('#cliSel').value.trim()){aplicaCli(null)}else return;mostraCli();if(orig)drawRes()});
 
 function achaCli(s){const v=(s==null?$('#mCli').value:s).trim();if(!v)return null;const m=v.match(/^(\d+)\s*(·|$)/);if(m){const r=CLI.find(c=>c.c===+m[1]);if(r)return r}
