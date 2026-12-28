@@ -907,7 +907,7 @@ function drawRes(){
   const ped=T.mg==null?`<div class="ped"><div class="pst">Sem itens com custo para calcular</div></div>`:`
   <div class="ped ${T.ok?'ok':'fora'}">
     <div class="pst">${T.ok?'PEDIDO DENTRO DA META':'ATENÇÃO! ABAIXO DA META'}</div>${T.ok?'':`<img class="pbravo" src="senhor-bravo.webp" alt="" onerror="this.style.display='none'">`}
-    <div class="pnum"><div><small>Margem do pedido</small><b>${n2(T.mg)}%</b></div><div><small>Meta (faixa mínima)</small><b>${n2(soma())}%</b></div>${ORDK>1.0001?`<div><small>Valor bruto</small><b>${brl(T.bruto*ORDK)}</b></div><div><small>Desconto do pedido</small><b>${brl(T.bruto*(ORDK-1))} · ${n2((1-1/ORDK)*100)}%</b></div>`:''}<div><small>Valor do pedido</small><b>${brl(T.bruto)}</b></div><div><small>Desconto concedido</small><b>${n2(DESCGER*100)}%</b></div>${DESCP>0?`<div><small>Financeiro</small><b>${n2(DESCP*100)}%</b></div>`:''}${dir?`<div><small>Custo (tabela)</small><b>${brl(T.custo)}</b></div>`:''}${CM?`<div><small>Comissão esperada</small><b>${brl(CM.val)}${CM.faixa?' · '+CM.faixa+' '+n2(CM.pct)+'%':' · sem faixa'}</b></div>`:''}</div>
+    <div class="pnum"><div><small>Margem do pedido</small><b>${n2(T.mg)}%</b></div><div><small>Meta (faixa mínima)</small><b>${n2(soma())}%</b></div>${ORDK>1.0001?`<div><small>Valor bruto</small><b>${brl(T.bruto*ORDK)}</b></div><div><small>Desconto do pedido</small><b>${brl(T.bruto*(ORDK-1))} · ${n2((1-1/ORDK)*100)}%</b></div>`:''}<div><small>Valor do pedido</small><b>${brl(T.bruto)}</b></div><div><small>Desconto concedido</small><b>${n2(DESCGER*100)}%</b></div>${dir?`<div><small>Custo (tabela)</small><b>${brl(T.custo)}</b></div>`:''}${CM?`<div><small>Comissão esperada</small><b>${brl(CM.val)}${CM.faixa?' · '+CM.faixa+' '+n2(CM.pct)+'%':' · sem faixa'}</b></div>`:''}</div>
     <div class="pdica">${T.ok?(c('fora')===1?'O item abaixo da meta está sendo compensado pelos itens acima.':c('fora')?'Os '+c('fora')+' itens abaixo da meta estão sendo compensados pelos itens acima.':'Todos os itens estão acima da meta.')+(T.faltaB<0?' Sobra de '+brl(-T.faltaB)+' no valor acima da meta.':''):'Para atingir a meta, o pedido precisa de mais '+brl(T.faltaB)+' no valor (aumentando o preço, já contando o desconto) ou excluir itens com margem baixa.'}${semCu?' '+semCu+' item(ns) sem custo não entram na conta.':''}${faixaDica(T)}${dicaCli()}</div>
   </div>`;
   $('#resumo').innerHTML=ped+`
@@ -978,13 +978,13 @@ function aplicaCli(c){CLISEL=c||null;
   const ff=(typeof freteCli==='function')?freteCli(c.c):{f:0,perc:null,sem:false,media:false};
   DEVP=dd.f;FRETP=ff.f;FRETINFO={perc:ff.perc,media:ff.media};FINP=finOf(c.n);CONCP=(+c.desc||0)/100;DESCP=1-(1-CONCP)*(1-FINP);DEV=1-(1-DEVP)*(1-DESCP)*(1-FRETP);DEVINFO={perc:dd.perc,semHist:dd.sem,media:dd.media}}
 function cliInfoTxt(){const c=CLISEL;
-  if(c)return esc(c.n)+' · desconto padrão '+n2(CONCP*100)+'%'+' · desconto concedido '+n2(DESCGER*100)+'%'+(FINP>0?' · financeiro '+n2(FINP*100)+'%':'');
+  if(c)return esc(c.n)+' · desconto padrão '+n2(CONCP*100)+'%'+' · desconto concedido '+n2(DESCGER*100)+'%';
   return LOCKCLI&&!ehDir()?'Escolha o cliente para ver a margem.':'Sem cliente escolhido: a margem não considera o desconto padrão.'}
 function mostraCli(){const i=$('#cliInfo');if(i)i.innerHTML=cliInfoTxt()}
 function autoCli(cnpj){const dg=String(cnpj||'').replace(/\D/g,''),m=dg?CLI.filter(c=>String(c.cnpj||'').replace(/\D/g,'')===dg):[];
   if(m.length===1){aplicaCli(m[0]);$('#cliSel').value=m[0].c+' · '+m[0].n}else{aplicaCli(null);$('#cliSel').value=''}mostraCli()}
 function dicaCli(){
-  const tx=' A margem já desconta '+[CONCP>0?'o desconto padrão do cliente ('+n2(CONCP*100)+'%)':'','o desconto concedido ('+n2(DESCGER*100)+'%)',FINP>0?'o financeiro ('+n2(FINP*100)+'%)':''].filter(Boolean).join(' e ')+'.';
+  const tx=' A margem já desconta '+[CONCP>0?'o desconto padrão do cliente ('+n2(CONCP*100)+'%)':'','o desconto concedido ('+n2(DESCGER*100)+'%)'].filter(Boolean).join(' e ')+'.';
   if(LOCKCLI&&!CLISEL&&!(orig&&orig.erp))return tx+' Sem cliente escolhido: margem sem desconto padrão.';return tx}
 $('#cliSel').addEventListener('input',()=>{const c=achaCli($('#cliSel').value);if(c){aplicaCli(c)}else if(!$('#cliSel').value.trim()){aplicaCli(null)}else return;mostraCli();if(orig)drawRes()});
 
