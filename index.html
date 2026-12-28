@@ -787,7 +787,7 @@ const refCx=t=>t&&t.p!=null&&fator()>0?r2(t.p/fator()):null;
 /* bandejas (planilha bandeja_preco_1.xlsx): custo da bandeja = custo da caixa digitado ÷ (kg da caixa ÷ kg da bandeja) + taxa fixa */
 const BAND={};
 let TAXA_BD=1;/* taxa fixa por bandeja (R$) */
-let TBLX=null,DEVX=null,DEV=0,DEVINFO=null,DEVP=0,DESCP=0,CONCP=0,FINP=0,ORDK=1,DESCREG=[],FRETP=0,FRETINFO=null,CLISEL=null,LOCKCLI=false;function setLockCli(v){LOCKCLI=!!v}const tget=c=>(TBLX||byCod).get(c);const devAtual=()=>DEVX!=null?DEVX:DEV;
+let TBLX=null,DEVX=null,DEV=0,DEVINFO=null,DEVP=0,DESCP=0,CONCP=0,FINP=0,ORDK=1,DESCREG=[],FRETP=0,FRETINFO=null,CLISEL=null,LOCKCLI=false;function setLockCli(v){LOCKCLI=!!v}const tget=c=>(TBLX||byCod).get(c);const DESCGER=0.015;/* desconto geral, vale para todos os cálculos e não aparece na tela */const devAtual=()=>1-(1-(DEVX!=null?DEVX:DEV))*(1-DESCGER);
 function avaliar(cod,preco,uni,desc){
   const dv=devAtual(),pn=preco*(1-dv),rf=c=>fator()>0?r2(c/(fator()*(1-dv))):null;/* devolução esperada do cliente: parte do preço não se realiza */
   const bd=BAND[cod];
