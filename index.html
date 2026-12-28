@@ -328,7 +328,9 @@ tr.fora td{background:#fff6e5}
 @keyframes ofita{from{transform:rotate(-2deg) scale(0);opacity:0}to{transform:rotate(-2deg) scale(1);opacity:1}}
 @keyframes opisca{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.ouroFx,.ouroFx *{animation:none!important}}
-.out .srouro{height:clamp(160px,30vh,240px);width:auto;max-width:60%;object-fit:contain;margin-bottom:-4px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.out .parab.fita{display:inline-block;margin:-26px auto 6px;padding:6px 30px 8px;background:linear-gradient(180deg,#ffe27a,#f5b800 55%,#c98a00);border:3px solid #7a5200;border-radius:12px;box-shadow:0 6px 0 #7a5200,0 12px 20px rgba(0,0,0,.3);transform:rotate(-2deg);animation:none;position:relative}
+.out .parab.fita span{color:#fff;text-shadow:0 3px 0 #7a4a00,0 0 12px rgba(255,255,255,.5)}
+.out .srouro{display:block;margin-left:auto;margin-right:auto;height:clamp(160px,30vh,240px);width:auto;max-width:60%;object-fit:contain;margin-bottom:-4px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
 .out .srouro.pop{transform-origin:50% 100%;animation:opula .85s cubic-bezier(.2,1.5,.4,1) both}
 @media(prefers-reduced-motion:reduce){.out .srouro.pop{animation:none!important}}
 .out .t{font-size:clamp(24px,3vw,32px);font-weight:700;letter-spacing:.02em}
@@ -1213,7 +1215,7 @@ function calc(){const o=$('#cout'),pr=num($('#cpreco').value),cod=+cp.value;
     o.className='out '+cls;
     o.innerHTML=rk<0
       ?`<div class="medal" style="animation:none">⚠️</div><div class="t">ABAIXO DA META</div><div class="m"><small>Margem deste item · meta ${n2(soma())}%</small><b>${n2(a.mg)}%</b></div><div class="d">Preço de referência ${un}: <b>${brl(a.ref)}</b>.</div>`
-      :`${cls==='t-o'?`<img class="srouro${novo?' pop':''}" src="senhor-ouro.webp" alt="" onerror="this.style.display='none'">`:''}${cls==='t-o'?'':`<div class="medal">${med}</div>`}${cls==='t-o'?'<div class="parab">PARABÉNS! 🎉</div>':''}<div class="t">${esc(nome.toUpperCase())}</div><div class="m"><small>Margem deste item · meta ${n2(soma())}%</small><b>${n2(a.mg)}%</b></div><div class="d">${nx?`Para chegar em <b>${esc(String(nx[1]))}</b>, venda a partir de <b>${pn||''}</b> ${un}.`:'Você está na faixa máxima. Excelente venda!'}</div>`;
+      :`${cls==='t-o'?`<img class="srouro${novo?' pop':''}" src="senhor-ouro.webp" alt="" onerror="this.style.display='none'">`:''}${cls==='t-o'?'':`<div class="medal">${med}</div>`}${cls==='t-o'?'<div class="parab fita"><span>PARABÉNS!</span></div>':''}<div class="t">${esc(nome.toUpperCase())}</div><div class="m"><small>Margem deste item · meta ${n2(soma())}%</small><b>${n2(a.mg)}%</b></div><div class="d">${nx?`Para chegar em <b>${esc(String(nx[1]))}</b>, venda a partir de <b>${pn||''}</b> ${un}.`:'Você está na faixa máxima. Excelente venda!'}</div>`;
     confeteFx(o,rk,cls);return}
   o.className='out '+(a.st==='ok'?'ok':'baixo');
   o.innerHTML=`<div class="t">${a.st==='ok'?'ACIMA DA META':'ABAIXO DA META'}</div><div class="m"><small>Margem deste item · meta ${n2(soma())}%</small><b>${n2(a.mg)}%</b></div><div class="d">Preço de referência ${un}: <b>${brl(a.ref)}</b>.</div>`}
