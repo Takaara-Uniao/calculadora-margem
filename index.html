@@ -414,7 +414,7 @@ tr.fora td{background:#fff6e5}
     <p class="aviso" style="margin:0 0 12px">Só o Administrador/Suporte cria usuários. A senha precisa ter pelo menos 8 caracteres.</p>
     <div class="rbar" style="align-items:flex-end">
       <label><span>Nome</span><input class="inp" id="uNome" placeholder="Nome do usuário" autocomplete="off"></label>
-      <label><span>E-mail</span><input class="inp" id="uEmail" type="email" placeholder="email@empresa.com" autocomplete="off"></label>
+      <label><span>Usuário (nome ou e-mail)</span><input class="inp" id="uEmail" placeholder="ex.: marcos" autocomplete="off"></label>
       <label><span>Senha</span><span style="display:block;position:relative"><input class="inp" id="uSenha" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password" style="padding-right:46px"><button type="button" id="uOlho" aria-label="Mostrar senha" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;padding:4px;line-height:0"><svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/><line class="risco" x1="3" y1="3" x2="21" y2="21" style="display:none"/></svg></button></span></label>
       <label><span>Perfil</span><select class="inp" id="uPapel"><option value="diretoria">Diretoria</option><option value="vendedor">Vendedor</option><option value="admin">Administrador/Suporte</option></select></label>
       <button class="btn" id="uCriar" type="button">Criar usuário</button>
@@ -423,7 +423,7 @@ tr.fora td{background:#fff6e5}
   </div>
   <div class="card res">
     <h3 style="margin:0 0 10px">Usuários</h3>
-    <div style="overflow:auto"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead><tbody id="uBody"></tbody></table></div>
+    <div style="overflow:auto"><table><thead><tr><th>Nome</th><th>Usuário / e-mail</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead><tbody id="uBody"></tbody></table></div>
   </div>
 </section>
 
@@ -731,11 +731,13 @@ const DB=(()=>{
     refresh();pctUI();abrir(pode?'sup':perfil.vendedor?'pedido':'dir');{const bm=document.querySelector('#modo [data-m="erp"]');if(bm&&!bm.classList.contains('on'))bm.click()}/* Conferir pedido já abre em Pedidos do ERP */msg('');
     return true;
   }
+  const emailDe=t=>{t=String(t||'').trim().toLowerCase();if(!t||t.includes('@'))return t;return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'.').replace(/[^a-z0-9._-]/g,'')+'@takaara.app'};/* login só com o nome: vira um e-mail interno */
   async function entrar(email,senha){
-    if(!email||!senha){$('#erro').textContent='Informe e-mail e senha.';return}
+    email=emailDe(email);
+    if(!email||!senha){$('#erro').textContent='Informe usuário e senha.';return}
     $('#erro').textContent='Entrando…';
     const {data,error}=await sb.auth.signInWithPassword({email,password:senha});
-    if(error||!data.user){$('#erro').textContent='E-mail ou senha inválidos.';return}
+    if(error||!data.user){$('#erro').textContent='Usuário ou senha inválidos.';return}
     await iniciar(data.user);
   }
   /* usuários (só administrador) */
@@ -750,9 +752,9 @@ const DB=(()=>{
   }
   $('#uOlho').onclick=e=>{const i=$('#uSenha'),v=i.type==='password';i.type=v?'text':'password';e.currentTarget.querySelector('.risco').style.display=v?'block':'none'};
   $('#uCriar').onclick=async()=>{
-    const nome=$('#uNome').value.trim(),email=$('#uEmail').value.trim(),senha=$('#uSenha').value;
-    if(!nome||!email||!senha){um('Preencha nome, e-mail e senha.',true);return}
-    const pp0=$('#uPapel').value;if(await rpcMsg(pp0==='vendedor'?'admin_criar_vendedor':'admin_criar_usuario',pp0==='vendedor'?{p_email:email,p_senha:senha,p_nome:nome}:{p_email:email,p_senha:senha,p_nome:nome,p_papel:pp0},'Usuário criado: '+email+'. Passe a senha a ele pessoalmente.')){$('#uNome').value=$('#uEmail').value=$('#uSenha').value='';usuarios()}
+    const nome=$('#uNome').value.trim(),email=emailDe($('#uEmail').value),senha=$('#uSenha').value;
+    if(!nome||!email||!senha){um('Preencha nome, usuário e senha.',true);return}
+    const pp0=$('#uPapel').value;if(await rpcMsg(pp0==='vendedor'?'admin_criar_vendedor':'admin_criar_usuario',pp0==='vendedor'?{p_email:email,p_senha:senha,p_nome:nome}:{p_email:email,p_senha:senha,p_nome:nome,p_papel:pp0},'Usuário criado: '+$('#uEmail').value.trim()+'. Passe a senha a ele pessoalmente.')){$('#uNome').value=$('#uEmail').value=$('#uSenha').value='';usuarios()}
   };
   $('#uBody').onclick=async e=>{
     const b=e.target.closest('[data-uacao]');if(!b)return;const id=b.dataset.id,a=b.dataset.uacao;

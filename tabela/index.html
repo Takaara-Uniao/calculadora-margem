@@ -163,7 +163,7 @@ table.g td{height:36px}
     <div class="fin">Tabela de preços</div>
     <h1>Acesso restrito</h1>
     <label class="lbl" for="usr">E-mail</label>
-    <div class="campo"><input class="inp" id="usr" type="email" placeholder="Digite o e-mail" autocomplete="username"></div>
+    <div class="campo"><input class="inp" id="usr" placeholder="Digite o usuário" autocomplete="username"></div>
     <label class="lbl" for="pwd">Senha</label>
     <div class="campo">
       <input class="inp" id="pwd" type="password" placeholder="Digite a senha" autocomplete="current-password">
@@ -442,11 +442,13 @@ async function entra(user){
 }
 async function atualiza(){if(document.hidden||!ME.id)return;try{await carrega();render()}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)atualiza()});
+const emailDe=t=>{t=String(t||'').trim().toLowerCase();if(!t||t.includes('@'))return t;return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'.').replace(/[^a-z0-9._-]/g,'')+'@takaara.app'};/* login só com o nome: vira um e-mail interno */
 async function entrar(email,senha){
-  if(!email||!senha){$('#erro').textContent='Informe e-mail e senha.';return}
+  email=emailDe(email);
+  if(!email||!senha){$('#erro').textContent='Informe usuário e senha.';return}
   $('#erro').textContent='Entrando…';
   const {data,error}=await sb.auth.signInWithPassword({email,password:senha});
-  if(error||!data.user){$('#erro').textContent='E-mail ou senha inválidos.';return}
+  if(error||!data.user){$('#erro').textContent='Usuário ou senha inválidos.';return}
   await entra(data.user)
 }
 $('#flogin').onsubmit=e=>{e.preventDefault();entrar($('#usr').value.trim(),$('#pwd').value)};
@@ -459,20 +461,20 @@ async function usuarios(){
   const box=$('#usu');box.hidden=false;
   const {data,error}=await sb.rpc('tp_listar_usuarios');
   const bt='class="btn sec s"';
-  box.innerHTML=`<div class="card"><h2>Usuários da tabela</h2><p class="sub">Editor digita e libera os preços. Vendedor só vê o que foi liberado. Quem já usa a calculadora entra com o mesmo e-mail e senha: informe só o e-mail (a senha é ignorada).</p>
+  box.innerHTML=`<div class="card"><h2>Usuários da tabela</h2><p class="sub">Editor digita e libera os preços. Vendedor só vê o que foi liberado. Quem já usa a calculadora entra com o mesmo usuário e senha: informe só o usuário ou e-mail (a senha é ignorada).</p>
   <div class="msg" id="uMsg"></div>
-  <div class="scroll"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th></th></tr></thead><tbody>
+  <div class="scroll"><table><thead><tr><th>Nome</th><th>Usuário / e-mail</th><th>Perfil</th><th>Situação</th><th></th></tr></thead><tbody>
   ${(data||[]).map(u=>`<tr><td>${ESC(u.nome)}</td><td>${ESC(u.email)}</td><td>${u.papel==='editor'?'Editor':'Vendedor'}</td><td>${u.ativo?'Ativo':'<b style="color:#c4211c">Desativado</b>'}</td>
   <td style="white-space:nowrap"><button ${bt} data-a="ativo" data-id="${u.id}" data-nome="${ESC(u.nome)}" data-papel="${u.papel}" data-ativo="${u.ativo}">${u.ativo?'Desativar':'Ativar'}</button>
   <button ${bt} data-a="papel" data-id="${u.id}" data-nome="${ESC(u.nome)}" data-papel="${u.papel}" data-ativo="${u.ativo}">${u.papel==='editor'?'Virar vendedor':'Virar editor'}</button>
   <button ${bt} data-a="senha" data-id="${u.id}">Trocar senha</button>
   <button class="btn warn s" data-a="rm" data-id="${u.id}">Remover</button></td></tr>`).join('')||'<tr><td colspan="5" class="vazio">Nenhum usuário ainda.</td></tr>'}
   </tbody></table></div>
-  <div class="f"><input class="inp" id="uNome" placeholder="Nome"><input class="inp" id="uEmail" type="email" placeholder="E-mail"><input class="inp" id="uSenha" type="text" placeholder="Senha (mín. 8)"><select class="inp" id="uPapel"><option value="vendedor">Vendedor</option><option value="editor">Editor</option></select><button class="btn s" id="uAdd">Criar usuário</button><button class="btn sec s" id="uFecha">Fechar</button></div></div>`;
+  <div class="f"><input class="inp" id="uNome" placeholder="Nome"><input class="inp" id="uEmail" placeholder="Usuário (nome ou e-mail)"><input class="inp" id="uSenha" type="text" placeholder="Senha (mín. 8)"><select class="inp" id="uPapel"><option value="vendedor">Vendedor</option><option value="editor">Editor</option></select><button class="btn s" id="uAdd">Criar usuário</button><button class="btn sec s" id="uFecha">Fechar</button></div></div>`;
   if(error)um(error.message,true);
   box.scrollIntoView({behavior:'smooth',block:'start'});
   $('#uFecha').onclick=()=>{box.hidden=true};
-  $('#uAdd').onclick=async()=>{if(await rpcMsg('tp_criar_usuario',{p_email:$('#uEmail').value,p_senha:$('#uSenha').value,p_nome:$('#uNome').value,p_papel:$('#uPapel').value},'Usuário criado. Passe a senha a ele pessoalmente.'))usuarios()};
+  $('#uAdd').onclick=async()=>{if(await rpcMsg('tp_criar_usuario',{p_email:emailDe($('#uEmail').value),p_senha:$('#uSenha').value,p_nome:$('#uNome').value,p_papel:$('#uPapel').value},'Usuário criado. Passe a senha a ele pessoalmente.'))usuarios()};
   box.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
     const a=b.dataset.a,id=b.dataset.id;let ok=false;
     if(a==='ativo'){const at=b.dataset.ativo==='true';ok=await rpcMsg('tp_alterar_usuario',{p_id:id,p_nome:b.dataset.nome,p_papel:b.dataset.papel,p_ativo:!at},at?'Usuário desativado.':'Usuário ativado.')}
