@@ -470,7 +470,7 @@ async function usuarios(){
   <button ${bt} data-a="senha" data-id="${u.id}">Trocar senha</button>
   <button class="btn warn s" data-a="rm" data-id="${u.id}">Remover</button></td></tr>`).join('')||'<tr><td colspan="5" class="vazio">Nenhum usuário ainda.</td></tr>'}
   </tbody></table></div>
-  <div class="f"><input class="inp" id="uNome" placeholder="Nome"><input class="inp" id="uEmail" placeholder="Usuário (nome ou e-mail)"><input class="inp" id="uSenha" type="text" placeholder="Senha (mín. 8)"><select class="inp" id="uPapel"><option value="vendedor">Vendedor</option><option value="editor">Editor</option></select><button class="btn s" id="uAdd">Criar usuário</button><button class="btn sec s" id="uFecha">Fechar</button></div></div>`;
+  <div class="f"><input class="inp" id="uNome" placeholder="Nome"><input class="inp" id="uEmail" placeholder="Usuário"><input class="inp" id="uSenha" type="text" placeholder="Senha (mín. 8)"><select class="inp" id="uPapel"><option value="vendedor">Vendedor</option><option value="editor">Editor</option></select><button class="btn s" id="uAdd">Criar usuário</button><button class="btn sec s" id="uFecha">Fechar</button></div></div>`;
   if(error)um(error.message,true);
   box.scrollIntoView({behavior:'smooth',block:'start'});
   $('#uFecha').onclick=()=>{box.hidden=true};
