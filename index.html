@@ -787,14 +787,14 @@ const refCx=t=>t&&t.p!=null&&fator()>0?r2(t.p/fator()):null;
 /* bandejas (planilha bandeja_preco_1.xlsx): custo da bandeja = custo da caixa digitado ÷ (kg da caixa ÷ kg da bandeja) + taxa fixa */
 const BAND={};
 let TAXA_BD=1;/* taxa fixa por bandeja (R$) */
-let TBLX=null,DEVX=null,DEV=0,DEVINFO=null,DEVP=0,DESCP=0,CONCP=0,FINP=0,ORDK=1,DESCREG=[],FRETP=0,FRETINFO=null,CLISEL=null,LOCKCLI=false;function setLockCli(v){LOCKCLI=!!v}const tget=c=>(TBLX||byCod).get(c);const DESCGER=0.015;/* desconto geral, vale para todos os cálculos e não aparece na tela */const descMostra=()=>1-(1-DESCP)*(1-DESCGER),finMostra=()=>1-(1-FINP)*(1-DESCGER);const devAtual=()=>1-(1-(DEVX!=null?DEVX:DEV))*(1-DESCGER);
+let TBLX=null,DEVX=null,DEV=0,DEVINFO=null,DEVP=0,DESCP=0,CONCP=0,FINP=0,ORDK=1,DESCREG=[],FRETP=0,FRETINFO=null,CLISEL=null,LOCKCLI=false;function setLockCli(v){LOCKCLI=!!v}const tget=c=>(TBLX||byCod).get(c);const DESCGER=0.015;/* desconto geral, vale para todos os cálculos e não aparece na tela */const descMostra=()=>1-(1-DESCP)*(1-DESCGER),finMostra=()=>1-(1-FINP)*(1-DESCGER);const devAtual=()=>DESCGER;/* só o desconto geral entra na margem; devolução, frete, financeiro e desconto padrão ficam fora */let ORDX=null;const ordAtual=()=>ORDX!=null?ORDX:ORDK;/* desconto do pedido entra só no preço de referência */
 function avaliar(cod,preco,uni,desc){
-  const dv=devAtual(),pn=preco*(1-dv),rf=c=>fator()>0?r2(c/(fator()*(1-dv))):null;/* devolução esperada do cliente: parte do preço não se realiza */
+  const dv=devAtual(),pn=preco*(1-dv),rf=c=>fator()>0?r2(c/(fator()*(1-dv))*ordAtual()):null;/* devolução esperada do cliente: parte do preço não se realiza */
   const bd=BAND[cod];
   if(bd&&uni!=='KG'){const tp=tget(bd.p),cx=tp?tp.p:null;if(cx==null)return{st:'sem',mot:tp?'zero':'nao',ref:null,mg:null,cu:null};
     const ui=(typeof unidInfo==='function')?unidInfo(cod):null,gr=(ui&&+ui.peso>0&&+ui.peso<5)?+ui.peso*1000:bd.g,kb=((typeof unidKgErp==='function')?unidKgErp(bd.p):null)||kgcx[bd.p]||bd.kg;/* gramatura e caixa conforme o ERP */
     const cu=cx/(kb/(gr/1000))+TAXA_BD,mg=pn>0?(pn-cu)/pn*100:-100;
-    return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg:null,dv,ref:rf(cu)}}
+    return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg:null,dv,ordk:ordAtual(),ref:rf(cu)}}
   const vn=VINC[cod],t=tget(vn?vn.p:cod);
   if(!t||t.p==null)return{st:'sem',mot:t?'zero':'nao',ref:null,mg:null,cu:null};
   let cu=t.p*((vn&&vn.f)||1),kg=null;const src=vn?vn.p:cod,cvf=(typeof unidConv==='function')?unidConv:()=>null;/* unidades do ERP */
@@ -806,7 +806,7 @@ function avaliar(cod,preco,uni,desc){
       else{kg=(vn&&vn.p!==cod&&vn.kg)||kgcx[cod]||(vn&&kgcx[vn.p])||kgDesc(desc);if(!kg)return{st:'conf',ref:null,mg:null,cu:null};cu=t.p/kg}}}
   else{const m=cvf(src,uni);if(m!=null)cu=cu*m}
   const mg=pn>0?(pn-cu)/pn*100:-100;
-  return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg,dv,ref:rf(cu)};
+  return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg,dv,ordk:ordAtual(),ref:rf(cu)};
 }
 const LBL={ok:'ACIMA DA META',fora:'ABAIXO DA META',conf:'INFORMAR KG/CX',sem:'FORA DA TABELA'};
 const lbl=r=>r.st==='sem'&&r.mot==='zero'?'NA TABELA, SEM CUSTO':LBL[r.st];
@@ -815,7 +815,7 @@ const admCom=()=>ehDir()&&window.COMIS&&Object.keys(window.COMIS).length>0;
 function comissao(linha,mg,base){const fx=(window.COMIS||{})[linha];if(!fx||!fx.length||mg==null)return null;
   const f=fx.find(x=>mg>=x[0]-1e-9),asc=[...fx].sort((a,b)=>a[0]-b[0]),prox=asc.find(x=>x[0]>mg+1e-9)||null;
   return{faixa:f?f[1]:null,pct:f?f[2]:0,val:f?base*f[2]/100:0,prox}}
-const refFaixas=r=>{if(r.cu==null||r.ex)return'';const fx=faixasAtuais().slice(1);if(!fx.length)return'';const k=1-(r.dv||0);
+const refFaixas=r=>{if(r.cu==null||r.ex)return'';const fx=faixasAtuais().slice(1);if(!fx.length)return'';const k=(1-(r.dv||0))/(r.ordk||1);
   return fx.map(f=>`<br><small class="rfx">${esc(f[1])} ${brl(r2(r.cu/((1-f[0]/100)*k)))}</small>`).join('')};
 function faixaDica(T){const fx=faixasAtuais();if(!fx.length||T.mg==null)return'';let at=null;fx.forEach(f=>{if(T.mg>=f[0]-1e-9)at=f});
   const nx=fx.filter(f=>f[0]>T.mg+1e-9).map(f=>{const alvo=T.custo/(1-f[0]/100),fl=(alvo-T.venda)*(T.venda>0?T.bruto/T.venda:1);return f[1]+' faltam '+brl(fl)});
@@ -1278,7 +1278,7 @@ $('#tabFile').onchange=async e=>{if(typeof DB!=='undefined'&&DB.importarVarias){
 let rTipo='ped';
 const LINHA_NOME={MERCADOS:'Custo (Mercados)',CEASA_PEDRA:'Ceasa e Pedra'};
 const tabLinha=l=>{const T2=window.TABS2;if(!l||!T2||!(l in T2))return null;const m=T2[l];return m?new Map([...m].map(([c,p])=>[c,{p}])):new Map()};
-const evIts=(its,o)=>{const x=o&&o.linha?tabLinha(o.linha):null;TBLX=x;LINCTX.v=o&&o.linha?o.linha:null;DEVX=o&&o.dev!=null?1-(1-o.dev)*(1-finOf(o.nome))*(1-(o.frete||0)):null;try{return its.map(it=>({...it,...avaliar(it.cod,it.pr,it.uni,it.desc)}))}finally{TBLX=null;DEVX=null;LINCTX.v=null}};
+const evIts=(its,o)=>{const x=o&&o.linha?tabLinha(o.linha):null;TBLX=x;LINCTX.v=o&&o.linha?o.linha:null;ORDX=o&&o.k>0?o.k:null;try{return its.map(it=>({...it,...avaliar(it.cod,it.pr,it.uni,it.desc)}))}finally{TBLX=null;ORDX=null;LINCTX.v=null}};
 function ordensRel(){
   if($('#rSrc').value==='erp')return((typeof DB!=='undefined'&&DB.todosPedidos&&DB.todosPedidos().length)?DB.todosPedidos():RELS).map(o=>({vend:o.vend,nome:o.nome,ped:o.ped,linha:o.linha,semSetor:o.semSetor,its:evIts(o.its,o)}));
   return SESS.filter(a=>a.full&&a.full.length).map(a=>({nome:a.cli||'Pedido',ped:'',its:a.full}))}
