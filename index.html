@@ -478,6 +478,7 @@ $('#sair').onclick=async()=>{await DB.sair();$('#app').style.display='none';$('#
 /* ===== banco de dados (Supabase) ===== */
 const DB=(()=>{
   const sb=supabase.createClient('https://ejczzkbpbwiujccksjmw.supabase.co','sb_publishable_Ab8PMUR_wJCBJGVbh7gf9A_iG7D04LB');
+  let uidAtual=null;sb.auth.onAuthStateChange((ev,ses)=>{if(uidAtual&&ses&&ses.user&&ses.user.id!==uidAtual)location.reload()});/* outro usuário entrou em outra aba: recarrega */
   let dia='',fonte='manual',erp=null,datas={},perfil=null,tabela='MERCADOS',fins={},dbCods=new Set(),tmr=null,ult='',carregando=false,pode=false;
   const msg=(t,erro)=>{const e=$('#dbmsg');if(!e)return;e.textContent=t||'';e.style.color=erro?'#ffd0cc':''};
   const hora=()=>new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -719,7 +720,7 @@ const DB=(()=>{
     const {error}=await sb.from('config').upsert({chave:'percentuais',valor:PCT,atualizado_em:new Date().toISOString()},{onConflict:'chave'});
     msg(error?'Não salvou a meta: '+error.message:'Meta salva às '+hora(),!!error);
   }
-  async function iniciar(user){
+  async function iniciar(user){uidAtual=user.id;
     const {data:p,error}=await sb.from('perfis').select('nome,papel,ativo,vendedor,vendedor_erp').eq('id',user.id).maybeSingle();
     if(error||!p||p.ativo===false){await sb.auth.signOut();$('#erro').textContent='Usuário sem permissão. Peça ao administrador.';return false}
     perfil=p;pode=p.papel==='admin';
@@ -764,7 +765,7 @@ const DB=(()=>{
     else if(a==='ativo'){const at=b.dataset.ativo==='true';if(await rpcMsg('admin_alterar_usuario',{p_id:id,p_nome:b.dataset.nome,p_papel:b.dataset.papel,p_ativo:!at},at?'Usuário desativado.':'Usuário ativado.'))usuarios()}
     else if(a==='del'){if(!confirm('Excluir o usuário '+b.dataset.nome+'? Não pode ser desfeito.'))return;if(await rpcMsg('admin_excluir_usuario',{p_id:id},'Usuário excluído.'))usuarios()}
   };
-  async function sair(){try{await sb.auth.signOut()}catch(e){}perfil=null;pode=false;msg('')}
+  async function sair(){try{await sb.auth.signOut()}catch(e){}uidAtual=null;perfil=null;pode=false;msg('')}
   $('#tabDataIn').onchange=e=>salvarData(e.target.value);
   $('#tabFimIn').onchange=e=>salvarFim(e.target.value);
   $('#selDia').onchange=async e=>{dia=e.target.value||hojeSP();clearTimeout(tmr);await carregarPrecos();refresh();if(pedidosJa)await pedidosBuscar()};

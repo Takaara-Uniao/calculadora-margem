@@ -223,6 +223,7 @@ const qtd=(o)=>o?Object.keys(o.custo||{}).length+Object.keys(o.ceasa||{}).length
 
 /* ---------- gravação (Supabase) ---------- */
 const sb=supabase.createClient('https://ejczzkbpbwiujccksjmw.supabase.co','sb_publishable_Ab8PMUR_wJCBJGVbh7gf9A_iG7D04LB');
+sb.auth.onAuthStateChange((ev,ses)=>{if(ME.id&&ses&&ses.user&&ses.user.id!==ME.id)location.reload()});/* outro usuário entrou em outra aba: recarrega para não gravar como ele */
 async function pagina(q){let out=[],i=0;for(;;){const {data,error}=await q().range(i,i+999);if(error)throw error;out=out.concat(data||[]);if(!data||data.length<1000)break;i+=1000}return out}
 async function carrega(){
   let pr;try{pr=await pagina(()=>sb.from('tp_produtos').select('cod,nome,un,ordem,grupo').order('ordem').order('cod'))}catch(e){pr=await pagina(()=>sb.from('tp_produtos').select('cod,nome,un,ordem').order('ordem').order('cod'))}
