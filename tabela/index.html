@@ -231,11 +231,25 @@ async function carrega(){
   const corte=addD(hoje(),-60);
   const pc=await pagina(()=>sb.from('tp_precos').select('data,tipo,cod,preco').gte('data',corte).order('data').order('tipo').order('cod'));
   PRODS=pr.map(x=>({c:x.cod,n:x.nome,u:x.un||'',g:x.grupo||'principais'}));
+  BANDS=[];TAXA_BD=1;if(ME.edit){try{let b=await sb.rpc('tp_bandejas');if(b.error){b=await sb.from('bandejas').select('cod,gramas,kg_cx,cod_base');const cf=await sb.from('config').select('valor').eq('chave','taxa_bandeja').maybeSingle();if(cf.data&&cf.data.valor!=null&&isFinite(+cf.data.valor))TAXA_BD=+cf.data.valor}else if(b.data&&b.data[0]&&b.data[0].taxa!=null)TAXA_BD=+b.data[0].taxa;BANDS=(b.data||[]).map(x=>({cod:+x.cod,g:+x.gramas,kg:+x.kg_cx,base:+x.cod_base}))}catch(e){BANDS=[]}}
   const PR={};pc.forEach(x=>{const o=PR[x.data]||(PR[x.data]={custo:{},ceasa:{}});o[x.tipo][x.cod]=Number(x.preco)});
   RAS={};if(ME.edit)Object.keys(PR).forEach(d=>RAS[d]={custo:PR[d].custo,ceasa:PR[d].ceasa,upd:0});
   LIB={};li.forEach(x=>{const p=PR[x.data]||{custo:{},ceasa:{}};LIB[x.data]={custo:p.custo,ceasa:p.ceasa,por:x.liberada_por||'',em:new Date(x.liberada_em).getTime()};if(x.liberada_por&&x.liberada_nome)NOMES[x.liberada_por]=x.liberada_nome});
 }
 const falha=(e,t)=>{setMsg(t+(e&&e.message?' ('+e.message+')':''),'er')};
+let BANDS=[],TAXA_BD=1;
+const r2b=x=>Math.round(x*100)/100,bdVal=(b,cx)=>b.kg>0&&b.g>0?r2b(cx/(b.kg/(b.g/1000))+TAXA_BD):null;/* preço da bandeja = caixa ÷ (kg da caixa ÷ kg da bandeja) + taxa fixa */
+async function gravaComBandeja(d,t,c,v){
+  const antes=get({x:base(d)},'x',t,c);
+  await gravaPreco(d,t,c,v);
+  if(t!=='custo'||!BANDS.length)return;
+  for(const b of BANDS.filter(x=>x.base===+c&&PRODS.some(p=>+p.c===x.cod))){
+    const cur=get({x:base(d)},'x','custo',b.cod),velho=antes==null?null:bdVal(b,antes),novo=v==null?null:bdVal(b,v);
+    /* só preenche se a bandeja está vazia ou ainda com o valor automático anterior; se foi alterada na mão, não mexe */
+    if(cur==null||(velho!=null&&Math.abs(cur-velho)<0.005)){if(novo!==cur)await gravaPreco(d,'custo',String(b.cod),novo)}
+  }
+  render(true)
+}
 async function gravaPreco(d,t,c,v){
   const cur=JSON.parse(JSON.stringify(RAS[d]||LIB[d]||{custo:{},ceasa:{}}));cur.custo=cur.custo||{};cur.ceasa=cur.ceasa||{};
   const antes=cur[t][c];
@@ -418,7 +432,7 @@ function amarra(){
     const tt=i.dataset.t||tipo,salva=()=>{const c=i.dataset.c,n=toNum(i.value),cur=get({x:base(sel)},'x',tt,PRODS.find(p=>String(p.c)===c)?.c??c);
       if(Number.isNaN(n)){i.value=cur==null?'':brl(cur);setMsg('Preço inválido. Use números, como 12,50.','er');return}
       if(n===cur||(n==null&&cur==null)){i.value=cur==null?'':brl(cur);return}
-      i.value=n==null?'':brl(n);setMsg('','');gravaPreco(sel,tt,String(c),n)};
+      i.value=n==null?'':brl(n);setMsg('','');gravaComBandeja(sel,tt,String(c),n)};
     i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();salva();const all=[...document.querySelectorAll('input.pr')],k=all.indexOf(i);if(all[k+1])all[k+1].focus()}};
     i.onblur=()=>{salva();setTimeout(()=>{if(adiado)render()},0)};
     i.onfocus=()=>i.select()});
