@@ -794,7 +794,8 @@ let TBLX=null,DEVX=null,DEV=0,DEVINFO=null,DEVP=0,DESCP=0,CONCP=0,FINP=0,ORDK=1,
 function avaliar(cod,preco,uni,desc){
   const dv=devAtual(),pn=preco*(1-dv),rf=c=>fator()>0?r2(c/(fator()*(1-dv))*ordAtual()):null;/* devolução esperada do cliente: parte do preço não se realiza */
   const bd=BAND[cod];
-  if(bd&&uni!=='KG'){const tp=tget(bd.p),cx=tp?tp.p:null;if(cx==null)return{st:'sem',mot:tp?'zero':'nao',ref:null,mg:null,cu:null};
+  if(bd&&uni!=='KG'){const tb=tget(cod);if(tb&&tb.p>0){/* preço da bandeja já está na Tabela de Preços: usa direto */const cu=tb.p,mg=pn>0?(pn-cu)/pn*100:-100;return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg:null,dv,ordk:ordAtual(),ref:rf(cu)}}
+    const tp=tget(bd.p),cx=tp?tp.p:null;if(cx==null)return{st:'sem',mot:tp?'zero':'nao',ref:null,mg:null,cu:null};
     const ui=(typeof unidInfo==='function')?unidInfo(cod):null,gr=(ui&&+ui.peso>0&&+ui.peso<5)?+ui.peso*1000:bd.g,kb=((typeof unidKgErp==='function')?unidKgErp(bd.p):null)||kgcx[bd.p]||bd.kg;/* gramatura e caixa conforme o ERP */
     const cu=cx/(kb/(gr/1000))+TAXA_BD,mg=pn>0?(pn-cu)/pn*100:-100;
     return{st:mg>=soma()-1e-9?'ok':'fora',mg,cu,kg:null,dv,ordk:ordAtual(),ref:rf(cu)}}
